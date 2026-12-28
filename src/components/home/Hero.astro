@@ -1,7 +1,7 @@
 ---
 import HomePreview from './HomePreview.astro';
 import ButtonLink from '../ui/ButtonLink.astro';
-import { site } from '../../config/site';
+import { appHref } from '../../config/site';
 ---
 <section aria-labelledby="intro">
   <div class="wrap">
@@ -12,8 +12,8 @@ import { site } from '../../config/site';
         <ButtonLink href="#features">기능 둘러보기
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
         </ButtonLink>
-        <ButtonLink href={site.appUrl ?? '/guide/'} variant="secondary">
-          {site.appUrl ? '앱 열기' : '사용 가이드'}
+        <ButtonLink href={appHref ?? '/guide/'} variant="secondary">
+          {appHref ? '앱 열기' : '사용 가이드'}
         </ButtonLink>
       </div>
     </div>

@@ -1,11 +1,13 @@
 ---
+import { appHref } from '../../config/site';
+
 interface Props {
   href: string;
   variant?: 'primary' | 'secondary' | 'compact';
 }
 const { href, variant = 'primary' } = Astro.props;
 ---
-<a href={href} class={variant}><slot /></a>
+<a href={href} data-app-link={href === appHref || undefined} class={variant}><slot /></a>
 
 <style>
   a {

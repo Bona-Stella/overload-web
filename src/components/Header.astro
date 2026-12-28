@@ -1,16 +1,16 @@
 ---
-import { site } from '../config/site';
+import { appHref } from '../config/site';
 import Wordmark from './ui/Wordmark.astro';
 import ButtonLink from './ui/ButtonLink.astro';
 ---
 <header>
   <nav class="wrap" aria-label="주 메뉴">
     <Wordmark />
-    <div class:list={['links', { connected: site.appUrl }]}>
+    <div class:list={['links', { connected: appHref }]}>
       <a href="/#features">기능 소개</a>
       <a href="/guide/" aria-current={Astro.url.pathname.replace(/\/$/, '') === '/guide' ? 'page' : undefined}>사용 가이드</a>
       <a class="install" href="/guide/#install">설치 안내</a>
-      {site.appUrl && <ButtonLink variant="compact" href={site.appUrl}>앱 열기</ButtonLink>}
+      {appHref && <ButtonLink variant="compact" href={appHref}>앱 열기</ButtonLink>}
     </div>
   </nav>
 </header>

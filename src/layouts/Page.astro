@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { site } from '../config/site';
+import AppDialog from '../components/AppDialog.astro';
+import { site, appHref } from '../config/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -37,6 +38,7 @@ const pageTitle = Astro.url.pathname === '/' ? `${site.name} — ${title}` : `${
     <Header />
     <main id="main" class:list={{ home: Astro.url.pathname === '/' }} tabindex="-1"><slot /></main>
     <Footer />
+    {appHref && <AppDialog href={appHref} />}
   </body>
 </html>
 

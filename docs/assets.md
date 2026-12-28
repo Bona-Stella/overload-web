@@ -11,6 +11,7 @@
 | `public/fonts/PretendardVariable.woff2` | PWA `src/assets/PretendardVariable.woff2` |
 | `public/licenses/Pretendard-OFL.txt` | PWA `public/licenses/Pretendard-OFL.txt` |
 | `public/licenses/Astro-MIT.txt` | 설치한 Astro 패키지의 `LICENSE` 전체 |
+| `public/licenses/qrcode-generator-MIT.txt` | 빌드용 qrcode-generator 2.0.4의 [배포 리비전 LICENSE](https://raw.githubusercontent.com/kazuhikoarase/qrcode-generator/83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8/LICENSE) 전체 |
 
 ## 교체 기준
 
