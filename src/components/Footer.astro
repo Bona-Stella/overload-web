@@ -1,0 +1,40 @@
+---
+import Wordmark from './ui/Wordmark.astro';
+import { site } from '../config/site';
+---
+<footer>
+  <div class="wrap">
+    <Wordmark />
+    <nav aria-label="서비스">
+      <a href="/guide/">사용 가이드</a>
+      <a href="/guide/#install">설치 안내</a>
+      {site.contactEmail && <a href={`mailto:${site.contactEmail}`}>이메일 문의</a>}
+    </nav>
+    <nav aria-label="정책 및 라이선스">
+      <a href="/terms/">이용약관</a>
+      <a href="/privacy/"><strong>개인정보 처리방침</strong></a>
+      <a href="/licenses/">오픈소스 라이선스</a>
+    </nav>
+    <small>© 2026 OVERLOAD. All rights reserved.</small>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); background: #0e0f13; padding-bottom: env(safe-area-inset-bottom); }
+  .wrap {
+    --logo-width: 9rem;
+    padding-block: clamp(1.5rem, 3.4vw, 2.75rem);
+    font-size: .875rem;
+    color: var(--muted);
+  }
+  nav { display: flex; flex-wrap: wrap; gap: 0 clamp(.825rem, 2vw, 1.625rem); }
+  a { display: flex; align-items: center; min-height: var(--touch); }
+  a:hover { color: white; }
+  strong { color: var(--text); font-weight: 650; }
+  small { display: block; margin-top: .75rem; font-size: .8125rem; letter-spacing: 0; }
+  @media (min-width: 48rem) {
+    .wrap { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .65rem var(--gap); }
+    nav:first-of-type { justify-content: flex-end; color: var(--secondary); font-size: .9375rem; }
+    small { text-align: right; margin-top: 0; }
+  }
+</style>

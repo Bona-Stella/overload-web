@@ -1,0 +1,38 @@
+---
+import Page from './Page.astro';
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+---
+<Page {...Astro.props}>
+  <article class="wrap">
+    <nav aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span>{Astro.props.title}</nav>
+    <h1>{Astro.props.title}</h1>
+    <div class="body"><slot /></div>
+  </article>
+</Page>
+
+<style>
+  article { --content: 47rem; padding-block: clamp(2rem, 6vw, 5rem) 6rem; }
+  nav { display: flex; align-items: center; gap: .8rem; color: var(--muted); font-size: .9375rem; }
+  nav a { display: inline-flex; align-items: center; min-height: var(--touch); min-width: var(--touch); }
+  nav a:hover { color: var(--text); }
+  h1 {
+    margin: .75rem 0 2rem;
+    padding-bottom: 1.75rem;
+    font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+    font-weight: 780;
+    letter-spacing: -.06em;
+    line-height: 1.23;
+    border-bottom: 1px solid var(--line);
+  }
+  .body { font-size: 1.0625rem; color: var(--secondary); line-height: 1.8; }
+  .body :global(h2) { color: var(--text); font-size: 1.5rem; margin-block: 2rem .75rem; letter-spacing: -.04em; }
+  .body :global(h3) { color: var(--text); font-size: 1.125rem; margin-block: 1.5rem .5rem; }
+  .body :global(ol) { padding-left: 1.5rem; }
+  .body :global(li::marker) { color: var(--highlight); font-weight: 650; }
+  .body :global(strong) { color: var(--text); font-weight: 650; }
+  .body :global(a) { display: inline-flex; align-items: center; min-height: var(--touch); color: #79bcff; text-decoration: underline; text-underline-offset: .22em; }
+</style>

@@ -1,0 +1,37 @@
+---
+import { site } from '../config/site';
+import Wordmark from './ui/Wordmark.astro';
+import ButtonLink from './ui/ButtonLink.astro';
+---
+<header>
+  <nav class="wrap" aria-label="주 메뉴">
+    <Wordmark />
+    <div class="links">
+      <a href="/guide/" aria-current={Astro.url.pathname.replace(/\/$/, '') === '/guide' ? 'page' : undefined}>사용 가이드</a>
+      <a href="/guide/#install">설치 안내</a>
+      {site.appUrl && <ButtonLink variant="compact" href={site.appUrl}>앱 열기</ButtonLink>}
+    </div>
+  </nav>
+</header>
+
+<style>
+  header { border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+  nav, .links { display: flex; flex-wrap: wrap; align-items: center; }
+  nav {
+    --logo-width: clamp(6.5rem, 34vw, 11.125rem);
+    justify-content: space-between;
+    min-height: clamp(4rem, 7vw, 4.875rem);
+    padding-block: .5rem;
+    gap: .25rem .75rem;
+  }
+  .links { gap: 0 clamp(.875rem, 3.6vw, 2.375rem); }
+  .links > a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch);
+    font-size: clamp(.875rem, 1.4vw, 1rem);
+    font-weight: 550;
+    color: var(--secondary);
+  }
+  .links > a:hover, .links > a[aria-current] { color: var(--text); }
+</style>
