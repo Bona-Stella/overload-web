@@ -1,0 +1,46 @@
+---
+import WorkoutDemo from './WorkoutDemo.astro';
+import { bench, deload } from './demo';
+---
+<div class="sequence">
+<div class="comparison">
+  <div class="heading">
+    <svg viewBox="21 16 34 34"><path d="M37.7 22.5C32 22.7 27.8 27.1 27.6 32.5C27.3 38.4 31.7 43 37.6 43.1C42.1 43.2 45.3 40.8 47 37.3C41.2 36.6 37.3 33 36.7 28.6C36.5 26 37 23.5 37.7 22.5Z"/></svg>
+    <b>{bench.name}</b>
+  </div>
+  <div class="pair labels"><b>일반 운동</b><b>디로딩 추천</b></div>
+  {deload.map(({before,after,unit}, i) => <div class="pair" data-row={i}>
+    <b>{before}<small> {unit}</small></b>
+    <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    <b>{after}<small> {unit}</small></b>
+  </div>)}
+  <div class="note">직접 시작을 확정하면 디로딩 기간에만 적용돼요.</div>
+</div>
+  <div class="applied"><WorkoutDemo recovery /></div>
+</div>
+<style>
+  .sequence { display: grid; align-items: center; }
+  .sequence > div { grid-area: 1 / 1; min-width: 0; }
+  .sequence:not([data-applied]) .applied, [data-applied] .comparison { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-applied] .applied { animation: apply .35s ease-out; }
+    @keyframes apply { from { opacity: .12; transform: translateY(.45em); } }
+  }
+  .comparison { --tone: var(--deload); }
+  .comparison[data-initial] { --tone: var(--accent); }
+  .heading { display: flex; align-items: center; gap: .35em; font-size: 1.26em; }
+  svg { width: 1.55em; stroke: var(--tone); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .pair { display: grid; grid-template-columns: 1fr 1.65em 1fr; place-items: center; min-height: 5em; border-top: 1px solid var(--line); text-align: center; }
+  .labels { border: 0; min-height: 3.8em; margin-top: .5em; color: #9fbce3; }
+  .pair b:last-child { grid-column: 3; color: var(--deload); }
+  .pair svg { stroke-width: 1.8; }
+  [data-row] b { font-size: 1.84em; }
+  small { font-size: .58em; font-weight: 540; }
+  .note { margin-top: 1.05em; padding: .85em .45em; border-radius: .6em; color: #b6deca; background: #78b89a11; text-align: center; font-size: .94em; }
+  .pair b:first-child { color: #9fbce3; }
+  .comparison[data-initial] .labels b:last-child, .comparison[data-initial] .note,
+  .comparison [data-waiting] :is(svg, b:last-child) { opacity: 0; transform: translateX(-.35em); transition: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    svg, .pair b:last-child, .note { transition: opacity .36s, transform .36s, stroke .35s; }
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+import { gauge, monday, routines, week } from './demo';
+const { name, weights, cardio } = routines.PUSH;
+const nav = [
+  'm3 10 9-7 9 7v11h-6v-7H9v7H3Z',
+  'M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01',
+  'M3 12a9 9 0 1 0 3-6.7M3 3v5h5M12 7v5l3 2',
+  'M9.5 3h5l.7 2.6 1.4.8 2.6-.7 2.5 4.3-1.9 1.9v1.6l1.9 1.9-2.5 4.3-2.6-.7-1.4.8-.7 2.2h-5l-.7-2.2-1.4-.8-2.6.7-2.5-4.3 1.9-1.9v-1.6L2.3 10l2.5-4.3 2.6.7 1.4-.8Z M14.6 12.5a2.6 2.6 0 1 0-5.2 0 2.6 2.6 0 1 0 5.2 0Z',
+];
+---
+<div class="app" role="img" aria-label={`OVERLOAD 홈 예시. 월요일 ${name}, ${weights[0].name} ${weights[0].kg}kg 등 웨이트 ${weights.length}종목과 러닝 ${cardio[0].minutes}분.`}>
+  <div class="brand">
+    <img src="/brand/wordmark.png" width="3624" height="428" alt=""/>
+    <svg viewBox="21 16 34 34"><path d="M37.7 22.5C32 22.7 27.8 27.1 27.6 32.5C27.3 38.4 31.7 43 37.6 43.1C42.1 43.2 45.3 40.8 47 37.3C41.2 36.6 37.3 33 36.7 28.6C36.5 26 37 23.5 37.7 22.5Z"/></svg>
+    <b>{gauge.weeks}/{gauge.threshold}주</b><i style={{'--fill': (100 * gauge.weeks / gauge.threshold) + '%'}}></i>
+  </div>
+  <div class="today">
+    <div class="label">TODAY'S ROUTINE <b>{week[0]}</b><span>{monday.getUTCMonth()+1}.{monday.getUTCDate()} 월</span></div>
+    <strong>{name}</strong>
+    <div class="label">WEIGHT <span>총 {weights.length}종목</span></div>
+    {weights.map((item, i) => <div class="row">
+      <span>{i+1}.  {item.name}{'equipment' in item && <small> · {item.equipment}</small>}</span>
+      <b>{item.kg}kg · {item.sets}세트 · {item.min}~{item.max}회</b>
+    </div>)}
+    <div class="label">CARDIO <span>총 {cardio.length}종목</span></div>
+    {cardio.map((item, i) => <div class="row"><span>{i+1}.  {item.name}</span><b>{item.minutes}:00 · {item.km}km</b></div>)}
+  </div>
+  <div class="start">운동 시작</div>
+  <div class="nav">{nav.map(d => <span><svg viewBox="0 0 24 24"><path d={d}/></svg></span>)}</div>
+</div>
+<style>
+  .app {
+    font-size: clamp(10.5px, 3.95cqi, 14px);
+    font-weight: 620;
+    line-height: 1.4;
+    padding: 0 4% .7em;
+    letter-spacing: -.035em;
+  }
+  .brand, .row, .label, .nav { display: flex; align-items: center; gap: .42em; }
+  .brand { padding: .95em 0 1.15em; font-size: .93em; }
+  .brand img { width: 40%; }
+  .brand svg { color: var(--accent); width: 1.55em; stroke-width: 2.4; }
+  .brand i { flex: 1; height: .4em; border-radius: 1em; background: linear-gradient(to right,var(--accent) var(--fill),#353941 var(--fill)); }
+  .today { border: 1px solid #3b4453; border-radius: 5px; background: linear-gradient(142deg,#272d37,#222832 50%,#1c212a); padding: 1em .8em .6em; }
+  .label { color: #83a9dc; font-size: .95em; font-weight: 760; letter-spacing: .015em; margin-bottom: .4em; }
+  .label b { background: #6c93c621; color: white; border-radius: .45em; padding: .1em .5em; font-size: .85em; }
+  .label span { font-size: .92em; margin-left: auto; color: var(--secondary); font-weight: 500; }
+  .label:not(:first-child) { margin-top: .8em; padding-top: 1em; border-top: 1px solid #ffffff18; }
+  strong { display: block; font-size: 1.46em; padding-block: .15em; }
+  .row { flex-wrap: wrap; justify-content: space-between; padding-block: .52em; }
+  .row b { font-size: .93em; margin-left: auto; font-weight: 620; }
+  small { color: var(--secondary); }
+  .start { margin-block: .85em; padding: .76em 0; font-size: 1.1em; font-weight: 720; text-align: center; color: #111820; border-radius: 4em; background: var(--accent); }
+  .nav { margin: 0 2%; padding: .26em; background: #090a0d; border-radius: 4em; border: 1px solid #25282e; }
+  .nav span { display: grid; place-items: center; flex: 1; height: 3.2em; border-radius: 3em; }
+  svg { width: 1.7em; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+  .nav span:first-child { background: var(--accent); }
+  .nav span:first-child svg { fill: black; stroke: black; }
+</style>

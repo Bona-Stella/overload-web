@@ -37,6 +37,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
 body, h1, h2, h3, p, figure, ul, ol { margin: 0; }
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
 main:not(.home), .home + footer { flex-grow: 1; }
@@ -58,5 +60,5 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  a { transition: color .16s ease, background-color .16s ease; }
+  a, button { transition: color .16s ease, background-color .16s ease; }
 }

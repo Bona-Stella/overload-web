@@ -7,7 +7,7 @@
 | `public/brand/wordmark.png` | PWA `src/assets/OVERLOAD_white_transparent_4x.png` |
 | `public/brand/symbol.png` | PWA `docs/product/assets/branding/logo-transparent.png` |
 | `public/brand/icon-512.png`, `apple-touch-icon.png`, `favicon-32.png` 및 `public/favicon.ico` | PWA `public/icons/official-v1/`의 동일 파일명 |
-| `public/app/home.png` | B-03의 첫 화면과 바이트가 같은 합성 검수 PNG. PWA 로컬 자료 `logs/work01-ui/after/home393.png` |
+| `public/brand/symbol.svg` | 공식 투명 PNG의 내부·외부 알파 경계를 따라 만든 웹용 벡터. 동일한 1024×1024 뷰박스 및 Electric Blue |
 | `public/fonts/PretendardVariable.woff2` | PWA `src/assets/PretendardVariable.woff2` |
 | `public/licenses/Pretendard-OFL.txt` | PWA `public/licenses/Pretendard-OFL.txt` |
 | `public/licenses/Astro-MIT.txt` | 설치한 Astro 패키지의 `LICENSE` 전체 |
@@ -15,7 +15,9 @@
 ## 교체 기준
 
 - 워드마크는 가로세로 비율과 투명도를 유지합니다. Electric Blue O 심벌과 검은 바탕의 앱 아이콘은 용도를 구분합니다. 로고와 화면 자료는 오픈소스 소프트웨어 고지와 별도로 관리합니다.
-- `public/` 파일은 그대로 제공됩니다. 화면 원본 전체에 개인정보·계정 정보·비밀값이 없는지 확인하고 공개 사용 승인을 구분합니다. 현재 홈은 합성 검수 예시입니다. B-03처럼 393×852 중 아래쪽 540px을 CSS로 보여 줍니다. 원본 상단에는 합성 검수용 선택 영역이 있어 정식 공개 전 최종 이미지로 교체할 때 확인합니다.
-- 이미지 교체 시 `src/components/home/Hero.astro`에서 고유 치수와 표시 비율, 대체 텍스트를 함께 확인합니다. 주소창이 오르내려도 휴대폰과 화면 이미지의 크기는 고정된 너비에 맞춥니다.
+- 홈 목업과 네 시연은 웹 전용 정적 마크업을 사용합니다. 앱 화면 PNG, PWA 런타임, 인증·API·저장소 접근은 필요하지 않습니다. 기존 검수 PNG를 공개 폴더에 넣지 않습니다. 이전 커밋에 있는 원본은 Git 이력에 남습니다.
+- `src/components/home/demo.ts`에서 운동 사례를 바꿉니다. 표준 종목명과 주동근은 카탈로그 기준입니다. 인클라인 프레스의 장비는 덤벨로 표시합니다. 첫 주 월요일은 마지막 승인 중량 스냅샷과 같은 날짜입니다. 주 5일 PPL 루틴의 월·화·수는 PUSH·PULL·LEGS이며 각각 완료·부분 달성·미수행을 표시합니다. 등 우선 3분할 루틴은 PULL로 시작합니다. UTC 달력 연산으로 3주차의 연도 변경까지 처리합니다. 홈 누적 주수와 표시 비율은 gauge에서 함께 계산합니다.
+- 운동 수행값과 공식 승인 중량은 별도 값입니다. 두 번째 세트를 마친 뒤 휴식을 일찍 종료하고, 마지막 세트 후에는 다음 종목의 준비 화면으로 이동합니다. 승인 중량은 주별 스냅샷 8개를 같은 간격으로 배치합니다. 변동 없는 주를 새 승인 사건으로 집계하지 않습니다. 그래프 좌표와 증감량은 동일한 배열에서 계산합니다. 그래프는 각 주차에서 수평 접선을 갖는 곡선으로 연결합니다. 주차 수를 바꾸면 playback.ts에서 마지막 감량과 회복 구간의 도착 시각도 확인합니다. 디로딩은 DL-40·42·43의 원판 운동 예시로, 일반 루틴과 승인 중량을 변경하지 않습니다.
+- 화면 표현은 PWA의 WelcomeScreen, WeekDateGrid, PresetControls, WeightFocus, Growth, DeloadMiniature와 테마를 참고했습니다. 홈 내비게이션과 달 아이콘은 PWA의 navigation 및 thick_white_crescent_moon 경로를 사용합니다. 앱을 바꿀 때 웹의 숫자·단위·시연 순서·대체 설명도 대조합니다.
 - Pretendard Variable 1.3.9는 SIL Open Font License 1.1입니다. 저작권, Reserved Font Name 및 라이선스 원문을 글꼴과 함께 보존합니다. 글꼴을 바꾸면 전역 선언과 레이아웃의 preload를 함께 점검합니다.
 - Astro 업데이트 시 배포본의 라이선스와 추가 고지를 대조합니다. 라이선스 파일의 경로를 변경하면 `/licenses/`에서 원문이 열리는지 확인합니다.

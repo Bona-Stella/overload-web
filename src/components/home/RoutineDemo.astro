@@ -1,0 +1,113 @@
+---
+import { routines, schedules, weekdays } from './demo';
+const shortDate = (iso: string) => iso.slice(2).replaceAll('-', '.');
+const results = [
+  { status: 'complete', path: 'M4 12l5 5L20 6' },
+  { status: 'partial', path: 'M12 4 3 20h18Z' },
+  { status: 'missed', path: 'M5 5l14 14M19 5 5 19' },
+];
+---
+<div class="routine">
+  <div class="weeks">
+    {schedules.map(({number, name, days}, index) => (
+      <div data-week={index} data-selected={index===0 || undefined}>
+        <div class="sheet">
+          <b class="name"><span>{number}</span>{name}</b>
+          <div class="range">{shortDate(days[0].date)} – {shortDate(days[6].date)}</div>
+          <div class="calendar">
+            {days.map(({plan,date,day},i) => <div data-day={i} data-selected={i===0 || undefined}>
+              <span>{weekdays[i]}</span>
+              <b>
+                <time datetime={date}>{day}</time>
+                {index===0 && results[i] && <svg class={results[i].status} viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={results[i].path}/>
+                </svg>}
+              </b>
+              <small>{plan}</small>
+            </div>)}
+          </div>
+        </div>
+        <span class="rotate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-3m0 6v-6h6"/></svg>
+          자동 순환
+        </span>
+      </div>
+    ))}
+  </div>
+  <div class="plans">
+    {Object.entries(routines).map(([key,plan]) => {
+      const extra = plan.weights.length + ('cardio' in plan ? plan.cardio.length : 0) - 3;
+      return <div data-plan={key} data-selected={key==='PUSH' || undefined}>
+        <div class="heading">
+          <b><span data-weekday>월요일</span> <em>{key}</em></b>
+          <strong>{plan.name}{extra>0 && <small> 외 {extra}종목</small>}</strong>
+        </div>
+        {plan.weights.slice(0,3).map((item,j) => <div class="exercise">
+          <span>0{j+1}</span>
+          <div><b>{item.name}</b><small>{item.muscle}{'equipment' in item && ' · '+item.equipment}</small></div>
+          <div><b>{item.kg}kg</b><small>{item.sets}세트 · {item.min}~{item.max}회</small></div>
+        </div>)}
+      </div>;
+    })}
+  </div>
+</div>
+<style>
+  .heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35em; }
+  .heading > b { font-size: 1.15em; }
+  .weeks, .plans { overflow: clip; }
+  .weeks { display: grid; margin-inline: -.4em; }
+  [data-week] { grid-area: 1 / 1; position: relative; min-width: 0; }
+  .sheet { padding-inline: .4em; }
+  .name span { display: grid; place-items: center; width: 1.85em; height: 1.85em; background: #25282e; border: 1px solid var(--line); border-radius: 5px; font-size: .78em; }
+  [data-week]:not([data-selected]) { visibility: hidden; }
+  .heading > b, .rotate { display: flex; align-items: center; gap: .36em; }
+  .name { display: flex; align-items: center; gap: .36em; font-size: min(1.16em, 6.4cqi); line-height: 1.45; }
+  .rotate { z-index: 1; position: absolute; inset: 0 0 auto auto; padding: .24em .44em .24em .68em; background: var(--card); font-weight: 620; color: #a9c9f5; font-size: min(.9em, 5cqi); }
+  .rotate svg { width: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .range { margin-top: .5em; }
+  .range, small { color: var(--muted); font-size: .88em; }
+  .calendar { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); margin: .6em -.4em .85em; }
+  [data-day] { padding: .65em 0; display: grid; gap: .32em; text-align: center; border-radius: 4em; }
+  [data-day] b { display: grid; place-items: center; height: 1.35em; }
+  [data-day] svg { display: none; width: 1.3em; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  [data-marked] time { display: none; }
+  [data-marked] svg { display: block; }
+  .complete { color: var(--done); }
+  .partial { color: #d6bc65; }
+  .missed { color: #b17b83; }
+  [data-day] span { color: var(--muted); font-size: .88em; }
+  [data-day] small { font-size: min(.76em, 4.25cqi); font-weight: 650; color: var(--secondary); }
+  [data-day][data-selected] { box-shadow: inset 0 0 0 2px var(--accent); background: #6c93c611; }
+  [data-day][data-selected] b, [data-day][data-selected] small, .plans .heading b { color: #a9c9f5; }
+  .plans { display: grid; border-top: 1px solid var(--line); padding-top: 1em; }
+  [data-plan] { grid-area: 1 / 1; }
+  [data-plan]:not([data-selected]) { visibility: hidden; }
+  .plans .heading { margin-bottom: .55em; }
+  strong { font-weight: 600; }
+  em { font: 700 .77em 'Pretendard Variable',sans-serif; margin-left: .18em; }
+  .exercise { display: grid; align-items: baseline; grid-template-columns: auto 1fr auto; gap: .62em; padding: .73em 0; }
+  .exercise + .exercise { border-top: 1px solid var(--line); }
+  .exercise:last-child { padding-bottom: .1em; }
+  .exercise span { color: var(--accent); font-weight: 700; font-size: .86em; }
+  .exercise b { color: var(--text); font-size: 1.06em; }
+  .exercise div:last-child { text-align: right; }
+  .exercise small { display: block; margin-top: .23em; color: var(--muted); }
+  @container (width < 19em) {
+    .exercise { grid-template-columns: auto 1fr; gap: .35em; }
+    .exercise div:last-child { grid-column: 2; text-align: left; }
+    .exercise div:last-child small { display: inline; margin-left: .5em; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-marked] svg { animation: mark .25s ease-out; }
+    .routine[data-rotating] [data-selected] > .rotate svg { animation: spin .6s ease-in-out; }
+    [data-arriving] > .sheet, [data-plan][data-arriving] { animation: slide-in .5s cubic-bezier(.32,0,.18,1) both; }
+    :global([data-state]) [data-leaving] > .sheet, :global([data-state]) [data-plan][data-leaving] { animation: slide-out .5s cubic-bezier(.32,0,.18,1) both; }
+    @keyframes spin { from { transform: rotate(-1turn); } }
+    @keyframes mark { from { transform: scale(.58); } }
+    @keyframes slide-in { from { transform: translateX(105%); } }
+    @keyframes slide-out {
+      from { visibility: visible; transform: translateX(0); }
+      to { visibility: hidden; transform: translateX(-105%); }
+    }
+  }
+</style>

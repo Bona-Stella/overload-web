@@ -1,0 +1,36 @@
+---
+import ButtonLink from '../ui/ButtonLink.astro';
+import { site } from '../../config/site';
+---
+<section aria-labelledby="start">
+  <div class="wrap">
+    <img src="/brand/apple-touch-icon.png" alt="" width="180" height="180" loading="lazy" />
+    <div>
+      <h2 id="start">홈 화면에서 바로 시작하세요.</h2>
+      <p>휴대폰 홈 화면에 OVERLOAD를 추가하면<br /> 운동할 때 한 번에 열 수 있어요.</p>
+    </div>
+    <div class="actions">
+      {site.appUrl && <ButtonLink href={site.appUrl}>앱 열기</ButtonLink>}
+      <ButtonLink variant={site.appUrl ? 'secondary' : 'primary'} href="/guide/#install">
+        설치 방법 보기
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </ButtonLink>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { background: radial-gradient(ellipse at 50% 120%, #0d325c, transparent 70%), #16191f; border-top: 1px solid var(--line); }
+  .wrap { display: flex; align-items: center; text-align: center; flex-direction: column; gap: 1.35rem; padding-block: clamp(3rem, 6vw, 4.5rem); }
+  img { width: clamp(3.75rem, 8vw, 5rem); border-radius: 23%; box-shadow: 0 .5rem 2rem #0003; }
+  h2 { font-size: clamp(1.45rem, 5vw, 2.25rem); letter-spacing: -.05em; line-height: 1.3; }
+  p { margin-top: .6rem; color: var(--secondary); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+  svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (min-width: 60rem) {
+    section { background: radial-gradient(ellipse at 80% 135%, #0d325c, transparent 65%), #16191f; }
+    .wrap { flex-direction: row; text-align: left; gap: 2rem; }
+    br { display: none; }
+    .actions { margin-left: auto; }
+  }
+</style>

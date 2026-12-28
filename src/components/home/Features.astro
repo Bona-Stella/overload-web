@@ -1,0 +1,180 @@
+---
+import RoutineDemo from './RoutineDemo.astro';
+import WorkoutDemo from './WorkoutDemo.astro';
+import GrowthDemo from './GrowthDemo.astro';
+import DeloadDemo from './DeloadDemo.astro';
+import { bench, incline, approvals, deload, schedules } from './demo';
+
+const features = [
+  {
+    id: 'routine', name: '루틴 관리',
+    icon: 'M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM8 3v4m8-4v4M3 10h18M9 15l2 2 4-4',
+    title: '요일별로 루틴을 준비하세요',
+    lines: ['요일마다 운동할 루틴을 정하고', '여러 주간 일정을 자동으로 순환하세요.'],
+    Demo: RoutineDemo, alt: schedules[0].name + '의 월요일은 완료, 화요일은 부분 달성, 수요일은 미수행입니다. 다음 주에는 ' + schedules[1].name + '으로 바뀌고 그다음 주에 원래 루틴으로 돌아옵니다.',
+  },
+  {
+    id: 'workout', name: '운동 기록',
+    icon: 'M3 15l6 6 2-2-6-6Zm10-10 6 6 2-2-6-6ZM7 15l8-8m-6 10 8-8M2 18l4 4M18 2l4 4',
+    title: '한 세트씩 기록하세요',
+    lines: ['이전 기록과 목표를 보며 중량과 횟수를 적고', '세트를 마치면 휴식 시간을 확인하세요.'],
+    Demo: WorkoutDemo, alt: bench.name+' '+bench.kg+'kg, 두 세트 완료 후 휴식하고 세 번째 세트를 마칩니다. 다음 종목 '+incline.name+' '+incline.kg+'kg은 시작을 기다립니다.',
+  },
+  {
+    id: 'growth', name: '성장 분석',
+    icon: 'M3 3v16q0 2 2 2h16M6 15l5-6 4 3 6-8',
+    title: '승인한 중량의 변화를 한눈에',
+    lines: ['운동 결과를 보고 직접 승인한 중량이', '어떻게 변했는지 기간별로 확인하세요.'],
+    Demo: GrowthDemo, alt: bench.name+' 공식 승인 중량이 '+approvals.length+'주 동안 '+approvals[0].kg+'kg에서 유지와 증감 과정을 거쳐 '+approvals.at(-1)!.kg+'kg으로 회복한 예시',
+  },
+  {
+    id: 'deload', name: '디로딩',
+    icon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
+    title: '루틴은 그대로, 강도는 낮게',
+    lines: ['기존 루틴과 승인 중량은 유지하면서', '중량·세트·횟수를 조절한 계획을 추천해요.'],
+    Demo: DeloadDemo, alt: bench.name+' 디로딩 시작 확정 후 적용 예시. 기존 승인 중량은 유지합니다. '+deload.map(d => d.before+d.unit+'에서 '+d.after+d.unit).join(', '),
+  },
+];
+---
+<section id="features" aria-label="핵심 기능" class="features">
+  <div class="wrap">
+    <div role="tablist" aria-label="앱 기능">
+      {features.map(({ id, name, icon }, i) => (
+        <button role="tab" id={id} aria-controls={id + '-panel'} aria-selected={i === 0} tabindex={i ? -1 : 0}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
+          {name}
+        </button>
+      ))}
+    </div>
+    <div class="panels">
+      {features.map(({ id, title, lines, Demo, alt }, i) => (
+        <div id={id + '-panel'} role="tabpanel" aria-labelledby={id} inert={i !== 0}>
+          <div class="copy">
+            <h2>{title}</h2>
+            <p>{lines[0]}<br/>{lines[1]}</p>
+          </div>
+          <div class="stage" role="img" aria-label={alt}>
+            <div class="sample"><Demo /></div>
+          </div>
+          <button class="playback" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="pause" d="M8 5v14m8-14v14"/>
+              <path class="play" d="M7 4l12 8-12 8Z"/>
+              <path class="replay" d="M3 4v6h6M3.5 10a9 9 0 1 1 1.5 8"/>
+            </svg>
+            <span>다시 재생</span>
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupFeatures } from './features';
+  setupFeatures(document.querySelector<HTMLElement>('#features')!);
+</script>
+
+<style>
+  .features {
+    background: #16181e;
+    border-block: 1px solid var(--line);
+    scroll-margin-top: 0;
+    --tint: #64b1ff;
+  }
+  .wrap { --content: 58rem; }
+  [role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid #383b45;
+  }
+  [role="tab"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    min-height: 4.35rem;
+    padding-block: .65rem;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: clamp(.81rem, 3.65vw, .95rem);
+    line-height: 1.35;
+  }
+  svg { flex: none; width: 1.4em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  [role="tab"]:hover { color: white; }
+  [role="tab"][aria-selected="true"] { color: var(--tint); font-weight: 720; }
+  [aria-selected="true"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: currentColor; }
+  #deload, #deload-panel { --tint: #86cfab; }
+  /* Shared grid tracks reserve the tallest copy even when text wraps. */
+  .panels { display: grid; grid-template-columns: minmax(0,1fr); padding-block: 1.6rem 1.25rem; touch-action: pan-y pinch-zoom; }
+  [role="tabpanel"] {
+    display: grid;
+    grid-row: 1 / span 3;
+    grid-column: 1;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0,1fr);
+    text-align: center;
+    justify-items: center;
+    align-items: center;
+  }
+  [inert] { visibility: hidden; pointer-events: none; }
+  h2 { font-size: clamp(1.42rem, 6.35vw, 2rem); letter-spacing: -.05em; line-height: 1.3; text-wrap: balance; }
+  p { font-size: clamp(.88rem, 3.95vw, 1.06rem); color: var(--secondary); margin-top: .7rem; line-height: 1.6; letter-spacing: -.035em; }
+  .stage {
+    --line: #353941;
+    --done: #74a68a;
+    width: min(100%, 24rem);
+    margin-block: 1.25rem .65rem;
+    padding: min(1.15em, 4vw);
+    container-type: inline-size;
+    text-align: left;
+    font-size: clamp(.8rem, 3.7vw, .97rem);
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.025em;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1.125rem;
+    box-shadow: 0 0 0 4px #090a0d, 0 0 0 5px #41464f, 0 1rem 2rem #05080d55;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sample { font-size: min(1em, 6.5cqi); }
+  [inert] .stage :global(*), [data-state="paused"] .stage :global(*) {
+    transition: none;
+    animation-play-state: paused;
+  }
+  .playback {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .97rem;
+    font-weight: 620;
+    min-height: var(--touch);
+    padding-inline: .5rem;
+    color: var(--tint);
+  }
+  .playback svg { width: 1.15em; }
+  .playback:hover { color: white; }
+  .playback path { display: none; }
+  [data-state="running"] .pause, [data-state="paused"] .play, [data-state="complete"] .replay { display: block; }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .playback { visibility: hidden; }
+  }
+  @media (min-width: 48rem) {
+    [role="tab"] { flex-direction: row; min-height: 4.875rem; gap: .6rem; font-size: 1.1rem; }
+    .panels { padding-block: 2.2rem; }
+    [role="tabpanel"] { grid-row: 1 / span 2; grid-template-columns: 47% 49%; gap: 0 4%; text-align: left; justify-items: start; }
+    .stage { grid-area: 1 / 1 / 3; width: min(94%, 24rem); justify-self: center; margin: 0; }
+    .copy { grid-area: 1 / 2; align-self: end; }
+    h2 { font-size: clamp(1.8rem, 3vw, 2.55rem); }
+    p { font-size: clamp(1rem, 1.65vw, 1.15rem); margin-top: 1rem; }
+    .playback { grid-area: 2 / 2; align-self: start; margin: 1rem 0 0 -.5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [role="tabpanel"]:not([inert]) { animation: reveal .18s ease-out; }
+    @keyframes reveal { from { opacity: .38; } }
+  }
+</style>

@@ -1,0 +1,28 @@
+<section class="wrap" aria-labelledby="steps">
+  <h2 id="steps">집에서 준비하고,<br /> 운동에 집중하세요.</h2>
+  <ol>
+    <li><strong>운동 전</strong>요일별 루틴과 목표를 정해요.</li>
+    <li><strong>운동 중</strong>세트마다 중량과 횟수를 기록해요.</li>
+    <li><strong>운동 후</strong>기록을 보고 다음 운동을 준비해요.</li>
+  </ol>
+</section>
+
+<style>
+  section { display: grid; gap: 1rem; align-items: center; padding-block: clamp(1.75rem, 4vw, 3rem); }
+  h2 { font-size: clamp(1.18rem, 4.9vw, 1.7rem); line-height: 1.35; letter-spacing: -.045em; }
+  br { display: none; }
+  ol { display: grid; padding: 0; list-style: none; gap: .55rem; }
+  li { display: flex; align-items: baseline; gap: .875rem; color: var(--secondary); font-size: clamp(.9rem, 3.9vw, 1rem); }
+  strong { flex: none; color: #88c6ff; font-weight: 650; }
+  li:last-child strong { color: #8eceb0; }
+  @media (min-width: 45rem) {
+    ol { grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
+    li { display: block; }
+    strong { display: flex; align-items: center; gap: 1rem; margin-block-end: .35rem; }
+    strong::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: .25; }
+  }
+  @media (min-width: 62rem) {
+    section { grid-template-columns: 1fr 2.5fr; gap: 4%; }
+    br { display: inline; }
+  }
+</style>

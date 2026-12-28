@@ -1,0 +1,84 @@
+---
+import { bench, clock, lighter, totalExercises, workout } from './demo';
+interface Props { recovery?: boolean }
+const { recovery = false } = Astro.props;
+const item = recovery ? lighter : bench;
+const count = recovery ? 0 : 1;
+---
+<div class="workout" data-recovery={recovery || undefined}>
+  {recovery ?
+    <div class="mode"><b>디로딩 진행 중</b><span>시작 확정 후 적용</span></div> :
+    <div class="clock">
+      <div>전체 운동 시간<b data-elapsed>{clock(workout.elapsed)}</b></div>
+      <div>운동 진행<strong>현재 <span data-position>1</span> / {totalExercises}종목</strong>
+        <i style={{'--total':totalExercises}}></i>
+      </div>
+      <div><span data-phase>현재 세트 시간</span><b data-time>{clock(workout.setTime)}</b></div>
+    </div>}
+  <div class="body">
+    <div class="exercise">
+      <b data-name>{item.name}</b>
+      <span data-caption>{recovery ? '기존 승인 중량 ' : '승인 중량 '}{bench.kg}kg</span>
+      <strong><span data-kg>{item.kg}</span><small> kg</small></strong>
+    </div>
+    <div class="heading"><b>세트 기록</b>
+      <span data-target>{recovery ? item.max : item.min+'–'+item.max}회 × {item.sets}세트</span>
+      <b><span data-count>{count}</span>/{item.sets}</b>
+    </div>
+    <div class="progress" style={{'--filled': count/item.sets}}><i></i></div>
+    <div class="row labels"><span>세트</span><span>기존 기록</span><span>이번 기록</span><span>상태</span></div>
+    {Array.from({length:item.sets},(_,i) => <div class="row" data-set={i+1} data-checked={i<count || undefined}>
+      <b>0{i+1}</b><span data-prior>{recovery ? '—' : workout.previous[i]+'회'}</span>
+      <div class="value"><b><span data-reps>{i<count ? workout.first : item.min}</span>회</b></div>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 4 5 6-11"/></svg>
+    </div>)}
+    <div class="action">{recovery ? '운동 시작하기' : '2세트 진행 중'}</div>
+  </div>
+</div>
+<style>
+  .workout { --position: 1; }
+  .workout[data-recovery] { --accent: var(--deload); }
+  .mode { display: flex; align-items: center; justify-content: space-between; margin: .25em 0 1.1em; }
+  .mode b { color: var(--accent); font-size: 1.15em; }
+  .mode span { color: var(--secondary); font-size: .91em; }
+  .clock { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; margin: -.32em -.4em .85em; padding: .72em 0; background: var(--onyx); border-radius: .7em; }
+  .clock div { font-size: min(.82em, 5cqi); text-align: center; color: var(--secondary); }
+  .clock div + div { border-left: 1px solid var(--line); }
+  .clock b, .clock strong { display: block; color: var(--text); padding-top: .22em; }
+  .clock b { font-size: min(1.42em, 7cqi); }
+  [data-rest] [data-time] { color: #b9d3fa; }
+  .clock i { display: block; margin: .38em 10% 0; height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--accent) calc(100% * var(--position) / var(--total)), #353941 0); }
+  .exercise { display: grid; grid-template-columns: 1fr auto; background: linear-gradient(142deg,#272d37,#1c212a); border: 1px solid #3b4453; padding: .8em; border-radius: .75em; }
+  .exercise b { font-size: 1.15em; }
+  .exercise > span { margin-top: .16em; color: var(--secondary); font-size: .9em; }
+  .exercise strong { grid-area: 1 / 2 / span 2; align-self: center; font-size: 1.78em; }
+  small { font-size: .62em; }
+  .heading { display: flex; justify-content: space-between; align-items: center; margin: .85em 0 .52em; font-weight: 620; }
+  .heading b { font-size: 1.06em; }
+  .progress { background: #2b3442; border-radius: 3px; overflow: hidden; }
+  .progress i { display: block; height: 4px; background: var(--accent); transform-origin: left; transform: scaleX(var(--filled)); }
+  .row { display: grid; grid-template-columns: 14% 24% 48% 14%; place-items: center; text-align: center; min-height: 3.47em; border-top: 1px solid var(--line); }
+  .labels { min-height: 3.1em; font-size: .86em; border: none; color: var(--muted); }
+  .row > span { color: var(--secondary); }
+  .value { display: flex; align-items: center; justify-content: center; gap: .6em; }
+  .value b { max-width: 27cqi; padding: .48em 0; width: 4.4em; border-radius: .65em; }
+  .exercise > b { align-self: center; }
+  [data-recovery] .exercise { background: linear-gradient(145deg,#283830,#1d2825); border-color: #40594e; }
+  [data-recovery] .exercise strong { color: #a3d8bd; }
+  [data-set]:not([data-checked]) .value b { box-shadow: inset 0 0 0 1px var(--line); }
+  [data-set]:not([data-checked]) .value::before { content: '−'; }
+  [data-set]:not([data-checked]) .value::after { content: '+'; }
+  [data-active] .value b { color: #b9d3fa; background: #6c93c61c; outline: 1px solid var(--accent); }
+  svg { width: 1.65em; stroke: #565b64; fill: none; }
+  path { opacity: 0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  [data-checked] svg { stroke: var(--done); }
+  [data-checked] path { opacity: 1; }
+  .action { display: grid; place-items: center; min-height: 2.4em; margin-top: .38em; border-radius: 2em; background: #6c93c615; color: #b9d3fa; font-weight: 650; }
+  [data-ready] .action, [data-recovery] .action, [data-rest] .action { background: var(--accent); color: #111820; }
+  [data-complete] .action { color: #a2d4b7; background: #74a68a18; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-checked] path, .workout:not([data-ready]) .progress i { transition: opacity .15s, transform .25s ease-out; }
+    [data-ready] .body { animation: move .28s cubic-bezier(.2,.7,.3,1); }
+    @keyframes move { from { opacity: .18; transform: translateX(6%); } }
+  }
+</style>

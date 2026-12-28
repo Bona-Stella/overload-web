@@ -6,9 +6,10 @@ import ButtonLink from './ui/ButtonLink.astro';
 <header>
   <nav class="wrap" aria-label="주 메뉴">
     <Wordmark />
-    <div class="links">
+    <div class:list={['links', { connected: site.appUrl }]}>
+      <a href="/#features">기능 소개</a>
       <a href="/guide/" aria-current={Astro.url.pathname.replace(/\/$/, '') === '/guide' ? 'page' : undefined}>사용 가이드</a>
-      <a href="/guide/#install">설치 안내</a>
+      <a class="install" href="/guide/#install">설치 안내</a>
       {site.appUrl && <ButtonLink variant="compact" href={site.appUrl}>앱 열기</ButtonLink>}
     </div>
   </nav>
@@ -34,4 +35,10 @@ import ButtonLink from './ui/ButtonLink.astro';
     color: var(--secondary);
   }
   .links > a:hover, .links > a[aria-current] { color: var(--text); }
+  @media (max-width: 29rem) {
+    .links > .install { display: none; }
+  }
+  @media (max-width: 38rem) {
+    .connected > .install, .connected > a[href="/guide/"] { display: none; }
+  }
 </style>

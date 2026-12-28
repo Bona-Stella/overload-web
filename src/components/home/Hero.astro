@@ -1,5 +1,7 @@
 ---
+import HomePreview from './HomePreview.astro';
 import ButtonLink from '../ui/ButtonLink.astro';
+import { site } from '../../config/site';
 ---
 <section aria-labelledby="intro">
   <div class="wrap">
@@ -7,17 +9,16 @@ import ButtonLink from '../ui/ButtonLink.astro';
       <h1 id="intro">기록하고,<br /><span>더 강해지다.</span></h1>
       <p>나만의 루틴부터 세트 기록, 중량 변화까지.<br />오늘의 기록으로 다음 운동을 준비하세요.</p>
       <div class="actions">
-        <ButtonLink href="/guide/">사용 가이드
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        <ButtonLink href="#features">기능 둘러보기
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
         </ButtonLink>
-        <ButtonLink href="/guide/#install" variant="secondary">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-          설치 안내
+        <ButtonLink href={site.appUrl ?? '/guide/'} variant="secondary">
+          {site.appUrl ? '앱 열기' : '사용 가이드'}
         </ButtonLink>
       </div>
     </div>
     <figure>
-      <img class="symbol" src="/brand/symbol.png" width="1024" height="1024" alt="" />
+      <img class="symbol" src="/brand/symbol.svg" width="1024" height="1024" alt="" />
       <div class="phone">
         <div class="screen">
           <div class="status" aria-hidden="true">
@@ -29,8 +30,7 @@ import ButtonLink from '../ui/ButtonLink.astro';
               <path d="M71 6v4" stroke="currentColor" stroke-width="1.5"/>
             </svg>
           </div>
-          <img class="app" src="/app/home.png" width="393" height="852" fetchpriority="high"
-            alt="OVERLOAD 홈에서 오늘의 상체 푸시와 러닝 루틴, 벤치 프레스 목표와 운동 시작 버튼을 확인하는 예시" />
+          <HomePreview />
         </div>
       </div>
     </figure>
@@ -66,7 +66,7 @@ import ButtonLink from '../ui/ButtonLink.astro';
   }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem; }
   .actions svg {
-    width: 1.13em;
+    width: 1rem;
     flex: none;
     fill: none;
     stroke: currentColor;
@@ -86,7 +86,7 @@ import ButtonLink from '../ui/ButtonLink.astro';
   .symbol {
     position: absolute;
     z-index: -1;
-    width: 191%;
+    width: 205%;
     max-width: none;
     top: 52%;
     left: 50%;
@@ -95,15 +95,15 @@ import ButtonLink from '../ui/ButtonLink.astro';
   }
   .phone {
     position: relative;
-    width: min(72%, 17.5rem);
+    width: min(87%, 19rem);
     padding: clamp(8px, .95vw, 13px);
     background: linear-gradient(120deg, #afb2b9, #5a606d 3%, #20232b 8%, #a9afbd 24%, #303541 42%, #0c0f15 54%, #565a62 74%, #12141b);
-    border-radius: 16% 16% 0 0 / 11% 11% 0 0;
+    border-radius: 16% 16% 0 0 / 9% 9% 0 0;
     box-shadow: inset 0 0 0 1px #a6adba80, 0 1.5rem 4rem #000a;
-    margin-bottom: -4%;
+    margin-bottom: 0;
   }
   .phone::before { content: ''; position: absolute; inset: 3px; background: #050609; border-radius: inherit; }
-  .screen { position: relative; border-radius: 14% 14% 0 0 / 10% 10% 0 0; overflow: hidden; background: var(--onyx); }
+  .screen { container-type: inline-size; position: relative; border-radius: 14% 14% 0 0 / 8% 8% 0 0; overflow: hidden; background: var(--onyx); }
   .status {
     display: flex;
     align-items: center;
@@ -122,8 +122,7 @@ import ButtonLink from '../ui/ButtonLink.astro';
     background: radial-gradient(circle at 86% 50%, #141928 2%, #010102 5%);
   }
   .status svg { width: 22%; }
-  /* B-03 shows only the bottom 540 pixels of the 393 × 852 review capture. */
-  .app { width: 100%; aspect-ratio: 393 / 540; object-fit: cover; object-position: bottom; }
+
   @media (min-width: 55rem) {
     section { background: radial-gradient(ellipse 45% 90% at 75% 75%, #07244966, transparent); }
     .wrap { grid-template-columns: 48% 52%; min-height: clamp(31rem, 49vw, 41rem); }

@@ -22,12 +22,16 @@ const { href, variant = 'primary' } = Astro.props;
     text-align: center;
   }
   a:focus-visible { border-radius: 99rem; }
-  .primary { background: color-mix(in srgb, var(--electric-blue) 84%, #002756); color: white; }
+  .primary { background: #0071dd; color: white; }
   .secondary { background: #282b32; }
   .compact { min-height: var(--touch); padding: .5rem 1.25rem; background: var(--text); color: var(--onyx); font-size: .94rem; }
   @media (hover: hover) {
     .primary:hover { background: #0062c7; }
     .secondary:hover { background: #383c46; }
     .compact:hover { background: #d6e9ff; }
+  }
+  .primary:active { background: #005ab8; }
+  @media (max-width: 40rem) {
+    a { min-height: var(--touch); padding: .625rem 1.125rem; font-weight: 630; gap: .375rem; }
   }
 </style>
