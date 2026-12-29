@@ -22,6 +22,7 @@ sections:
         answer: 수정한 실제 활동 시간의 편집 화면에서 ‘자동 기록으로 복원’을 누르세요. 자동 측정 원본이 1초 이상 24시간 이내일 때 쓸 수 있어요.
   - id: distance
     short: 거리 자동 추정
+    aliases: [유산소 거리 계산]
     title: 속도와 시간으로 거리 구하기
     path: 설정 › 유산소 거리 자동 추정
     questions:

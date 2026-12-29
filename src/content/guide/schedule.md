@@ -22,6 +22,7 @@ sections:
   - id: swap
     title: 두 요일의 루틴 맞바꾸기
     short: 요일 맞바꾸기
+    aliases: [요일 변경, 요일 교체]
     path: 루틴 › 주간 루틴 일정
     questions:
       - question: 요일을 눌렀더니 다른 루틴이 사라졌어요
@@ -31,6 +32,7 @@ sections:
   - id: weeks
     title: 주마다 다른 일정 쓰기
     short: 자동 순환 원리
+    aliases: [루틴 순환, 주간 루틴 순환, 일정 순환]
     questions:
       - question: 월요일인데 아직 지난주 일정이 보여요
         answer: 월요일 0시는 전환 기준이라 화면에 바로 반영되지 않을 수 있어요. 운동을 진행 중이면 그 운동이 끝난 뒤 전환해요. 이미 시작한 운동은 시작할 때의 계획을 따라요.

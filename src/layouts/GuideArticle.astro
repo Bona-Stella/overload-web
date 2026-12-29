@@ -46,6 +46,18 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
 <script>
   const menu = document.querySelector<HTMLDetailsElement>('.article-layout aside details')!;
   const links = [...menu.querySelectorAll('a')];
+  function revealQuestion() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!(target instanceof HTMLDetailsElement) || !target.closest('article')) return;
+    target.open = true;
+    target.querySelector('summary')?.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+  }
+  window.addEventListener('hashchange', revealQuestion);
+  // Let native fragment navigation finish before moving focus to the question.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) requestAnimationFrame(revealQuestion);
+  });
   const desktop = matchMedia('(min-width: 57rem)');
   const setMenu = () => { menu.open = desktop.matches; };
   desktop.addEventListener('change', setMenu);

@@ -7,7 +7,7 @@ const target = topics.find(item => item.id === topic && item.url)!;
 ---
 <a href={target.url + '#' + anchor}><span><slot /></span><Icon name="next" /></a>
 <style>
-  a { display: inline-flex; align-items: center; gap: .3rem; min-height: var(--touch); margin-top: .4rem; color: var(--link); font-weight: 620; }
+  a { display: flex; width: fit-content; align-items: center; gap: .3rem; min-height: var(--touch); margin-top: .4rem; color: var(--link); font-weight: 620; }
   a:hover span { text-decoration: underline; }
   a :global(svg) { width: 1.1rem; flex: none; }
 </style>

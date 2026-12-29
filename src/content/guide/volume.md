@@ -4,6 +4,7 @@ related: [bars, again]
 sections:
   - id: routine
     short: 주간 루틴 달성률
+    aliases: [달성률 계산법]
     title: 일주일에 3일을 계획했다면
     path: 기록 › 운동 현황 › 주간 루틴 달성
     questions:

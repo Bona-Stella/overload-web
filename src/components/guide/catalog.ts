@@ -1,5 +1,14 @@
 import { frontmatter } from '../../content/guide/catalog.md';
 
+export interface Section {
+  id: string;
+  title: string;
+  short: string;
+  path?: string;
+  aliases?: string[];
+  questions?: { question: string; answer: string }[];
+}
+
 interface Entry {
   title: string;
   keywords: string;
@@ -30,15 +39,6 @@ export const topics = categories.flatMap(category => category.topics);
 export const tips = groups.flatMap(group => group.tips);
 export const featured = tips.filter(tip => tip.caption);
 
-export const results = [
-  ...tips.map(tip => ({
-    ...tip, label: '사용 팁', href: '#tip-' + tip.id, ready: true,
-    keywords: [tip.path, tip.keywords, tip.how, tip.result].join(' '),
-  })),
-  ...categories.flatMap(category => category.topics.map(topic => ({
-    ...topic, label: topic.url ? '상세 가이드' : '상세 가이드 · 준비 중',
-    href: topic.url ?? '#topic-' + topic.id, ready: Boolean(topic.url),
-    keywords: category.title + ' ' + topic.keywords,
-  }))),
-  { ...install, label: '설치 안내', href: '#install', ready: true },
-];
+export function questionId(section: string, index: number) {
+  return section + '-faq-' + (index + 1);
+}

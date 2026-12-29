@@ -1,5 +1,5 @@
 ---
-import { results } from './catalog';
+import { results } from './search-index';
 import Icon from './Icon.astro';
 ---
 <div role="search" hidden>
@@ -12,8 +12,12 @@ import Icon from './Icon.astro';
   <p role="status"></p>
   <div class="results" hidden>
     {results.map(item => (
-      <a href={item.href} data-keywords={item.keywords} data-ready={String(item.ready)}>
-        <span><small>{item.label}</small><strong>{item.title}</strong></span>
+      <a href={item.href} data-fields={JSON.stringify(item.fields)}>
+        <span class="copy">
+          <small>{item.label}</small>
+          <strong>{item.title}</strong>
+          <span class="question"></span>
+        </span>
         <Icon name="next" />
       </a>
     ))}
@@ -21,29 +25,54 @@ import Icon from './Icon.astro';
 </div>
 
 <script>
+  import type { SearchField } from './search-index';
   const search = document.querySelector<HTMLElement>('[role="search"]')!;
   const input = search.querySelector('input')!;
   const clear = search.querySelector('button')!;
   const status = search.querySelector('p')!;
   const results = search.querySelector<HTMLElement>('.results')!;
   const browse = document.getElementById('browse')!;
-  const normalize = (value: string) => value.normalize('NFC').toLowerCase().replace(/[\s·›]+/g, '');
+  // Each field competes on its own. Only the best destination per article is shown.
+  const scores: Record<SearchField['kind'], [exact: number, partial: number]> = {
+    title: [120, 75], heading: [110, 78], question: [115, 47], path: [100, 70],
+    alias: [95, 65], keyword: [90, 60], category: [85, 40], description: [35, 20],
+  };
+  const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const entries = [...results.querySelectorAll('a')].map(link => {
-    const title = normalize(link.querySelector('strong')!.textContent);
-    return { link, title, index: title + ' ' + normalize(link.dataset.keywords!) };
+    const fields: SearchField[] = JSON.parse(link.dataset.fields!);
+    const label = link.querySelector('small')!;
+    return {
+      link, label, baseLabel: label.textContent, href: link.getAttribute('href')!,
+      question: link.querySelector<HTMLElement>('.question')!,
+      fields: fields.map(field => ({ ...field, normalized: normalize(field.text) })),
+    };
   });
 
   function update() {
     const query = normalize(input.value);
-    const words = input.value.trim().split(/\s+/).map(normalize);
     const matches: { link: HTMLAnchorElement; rank: number }[] = [];
-    for (const { link, title, index } of entries) {
-      link.hidden = !query || !(index.includes(query) || words.every(word => index.includes(word)));
-      if (!link.hidden) {
-        const rank = (title === query ? 4 : 0) + (link.dataset.ready === 'true' ? 2 : 0)
-          + (title.includes(query) ? 1 : 0);
-        matches.push({ link, rank });
+    for (const { link, label, question, baseLabel, href, fields } of entries) {
+      let rank = 0;
+      let best: SearchField | undefined;
+      if (!query) {
+        link.hidden = true;
+        continue;
       }
+      for (const field of fields) {
+        if (!field.normalized.includes(query)) continue;
+        const score = scores[field.kind][field.normalized === query ? 0 : 1];
+        if (score > rank) {
+          rank = score;
+          best = field;
+        }
+      }
+      link.hidden = !best;
+      if (!best) continue;
+      link.setAttribute('href', best.anchor ? href + '#' + best.anchor : href);
+      const detail = best.section ? ' · ' + best.section : '';
+      label.textContent = baseLabel + detail;
+      question.textContent = best.kind === 'question' ? best.text : '';
+      matches.push({ link, rank });
     }
     results.append(...matches.sort((a, b) => b.rank - a.rank).map(match => match.link));
     const count = matches.length;
@@ -63,12 +92,17 @@ import Icon from './Icon.astro';
     if (event.key === 'Escape' && !event.isComposing) reset();
   });
   // History entries keep the query local to this visit, including non-BFCache returns.
-  window.addEventListener('pagehide', () => {
-    history.replaceState({ ...history.state, guideQuery: input.value }, '');
-  });
+  function saveSearch() {
+    history.replaceState({ ...history.state, guideQuery: input.value, guideTop: window.scrollY }, '');
+  }
+  results.addEventListener('click', saveSearch);
+  window.addEventListener('pagehide', saveSearch);
   window.addEventListener('pageshow', () => {
-    if (history.state?.guideQuery !== undefined) input.value = history.state.guideQuery;
+    const { guideQuery, guideTop } = history.state ?? {};
+    if (guideQuery === undefined) return;
+    input.value = guideQuery;
     update();
+    if (guideQuery && !location.hash) requestAnimationFrame(() => window.scrollTo(0, guideTop));
   });
   search.hidden = false;
   update();
@@ -115,6 +149,15 @@ import Icon from './Icon.astro';
   .results:not([hidden]) { display: flex; flex-direction: column; margin-top: .75rem; }
   a:not([hidden]) { display: flex; align-items: center; gap: .75rem; padding-block: .95rem; border-bottom: 1px solid var(--line); }
   .results a :global(svg) { margin-right: 0; color: var(--muted); }
+  .copy { min-width: 0; }
+  .question:not(:empty) {
+    display: block;
+    margin-top: .3rem;
+    color: var(--secondary);
+    font-size: .925rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
   small { display: block; color: #83c1ff; margin-bottom: .1rem; }
   a:hover { color: var(--focus); }
 </style>

@@ -4,6 +4,7 @@ related: [reps, points]
 sections:
   - id: edit
     short: 기록 정정과 저장
+    aliases: [지난 기록 수정]
     title: 10회로 적은 기록을 8회로 고치기
     path: 기록 › 최근 운동 › 운동 기록 상세 › ⋮ › 기록 정정
     questions:
@@ -31,6 +32,7 @@ sections:
         answer: 이 화면에서는 마친 운동의 실제 수행값을 고쳐요. 처음 정한 목표, 종목, 수행 당시 기구와 운동 시각은 바뀌지 않아요.
   - id: delete
     short: 일부 삭제와 전체 삭제
+    aliases: [기록 삭제, 운동 기록 삭제, 기록 전체 삭제]
     title: 한 세트만 삭제하려면
     path: 운동 기록 상세 › ⋮ › 기록 정정
     questions:

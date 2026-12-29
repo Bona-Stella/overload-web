@@ -13,7 +13,7 @@ const failed = view === 'failed';
 const times: Partial<Record<Props['view'], [string, string]>> = {
   online: ['00:00:35', '00:05:35'],
   offline: ['00:01:50', '00:09:50'],
-  reconnected: ['00:01:50', '00:10:03'],
+  reconnected: ['00:01:50', '00:09:50'],
   resume: ['00:00:05', '00:13:15'],
 };
 const [weightTime, elapsed] = times[view] ?? ['00:04:20', '00:12:30'];

@@ -1,12 +1,7 @@
 ---
 import Icon from './Icon.astro';
-export interface Section {
-  id: string;
-  title: string;
-  short: string;
-  path?: string;
-  questions?: { question: string; answer: string }[];
-}
+import { questionId, type Section } from './catalog';
+export type { Section };
 interface Props { section: Section; number: number; note?: string }
 const { section, number, note } = Astro.props;
 ---
@@ -15,15 +10,17 @@ const { section, number, note } = Astro.props;
   {section.path && <div class="path">{section.path}</div>}
   <slot />
   {note && <p class="note"><Icon name="info" />{note}</p>}
-  {section.questions?.map(item => (
-    <details>
+  <slot name="after-note" />
+  {section.questions?.map((item, index) => (
+    <details id={questionId(section.id, index)}>
       <summary>{item.question}<Icon name="next" /></summary>
       <p>{item.answer}</p>
     </details>
   ))}
 </section>
 <style>
-  section { scroll-margin-top: calc(var(--touch) + 1rem + env(safe-area-inset-top)); margin-top: clamp(2.5rem, 6vw, 3.4rem); padding-top: clamp(2.25rem, 5vw, 3rem); border-top: 1px solid var(--line); }
+  section, details { scroll-margin-top: calc(var(--touch) + 1rem + env(safe-area-inset-top)); }
+  section { margin-top: clamp(2.5rem, 6vw, 3.4rem); padding-top: clamp(2.25rem, 5vw, 3rem); border-top: 1px solid var(--line); }
   section:first-of-type { margin-top: clamp(2rem, 5vw, 2.8rem); padding: 0; border: 0; }
   section:has(> details:last-child) + section { margin-top: 0; border-top: 0; }
   section:focus { outline: none; }
@@ -42,5 +39,5 @@ const { section, number, note } = Astro.props;
   summary:hover { color: var(--focus); }
   summary :global(svg) { color: var(--muted); width: 1.1rem; transform: rotate(90deg); flex: none; }
   details[open] :global(svg) { transform: rotate(-90deg); }
-  details p { padding-bottom: 1rem; }
+  details p { padding-block: 1rem; }
 </style>

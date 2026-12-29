@@ -14,7 +14,8 @@ const options: { title: string; text: string }[] = content.options;
   <GuideSection number={1} section={sections[0]}>
     <Intro />
     <TodayExample steps={content.steps} />
-    <p>{content.result}</p>
+    <p>{content.result} {content.activity}</p>
+    <RoutineLink topic="volume" anchor="routine">{content.volumeLink}</RoutineLink>
     <RoutineLink topic="schedule" anchor="swap">{content.scheduleLink}</RoutineLink>
   </GuideSection>
   <GuideSection number={2} section={sections[1]} note={content.filterNote}>

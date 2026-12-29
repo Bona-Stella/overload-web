@@ -19,6 +19,7 @@ sections:
         answer: 추천 중량은 0kg 아래로 내려가지 않아요. 계산한 중량이 지금과 같거나 1,000kg을 넘으면 변경할 항목이 생기지 않아요.
   - id: missing
     short: 추천이 없는 이유
+    aliases: [증량 추천 안 뜸]
     title: 기록은 있는데 추천이 안 보여요
     path: 운동 종료 및 요약
     questions:

@@ -4,6 +4,7 @@ related: [weeks, swap]
 sections:
   - id: finish
     short: 완료와 취소
+    aliases: [디로딩 해제, 디로딩 끝내기]
     title: 아직 운동을 안 했다면 취소할 수 있어요
     path: 홈 › 디로딩 일차 › 디로딩 상세 › 디로딩 관리
     questions:

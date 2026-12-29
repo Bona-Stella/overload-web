@@ -25,6 +25,7 @@ const sections: Section[] = content.sections;
     <GuideFigure label="현재 세션의 장비 설정에서 B사와 핀·스택식을 선택한 다음 오늘만 장비 변경 적용을 눌러요.">
       <EquipmentUI view="equipment" step={2} />
     </GuideFigure>
+    <GuideLink slot="after-note" topic="advice" anchor="missing">{content.missingLink}</GuideLink>
   </GuideSection>
   <GuideSection number={4} section={sections[3]}>
     <p>{content.loads}</p>
