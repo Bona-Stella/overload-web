@@ -21,5 +21,6 @@
 - 운동 수행값과 공식 승인 중량은 별도 값입니다. 두 번째 세트를 마친 뒤 휴식을 일찍 종료하고, 마지막 세트 후에는 다음 종목의 준비 화면으로 이동합니다. 승인 중량은 주별 스냅샷 8개를 같은 간격으로 배치합니다. 변동 없는 주를 새 승인 사건으로 집계하지 않습니다. 그래프 좌표와 증감량은 동일한 배열에서 계산합니다. 그래프는 각 주차에서 수평 접선을 갖는 곡선으로 연결합니다. 주차 수를 바꾸면 playback.ts에서 마지막 감량과 회복 구간의 도착 시각도 확인합니다. 디로딩은 DL-40·42·43의 원판 운동 예시로, 일반 루틴과 승인 중량을 변경하지 않습니다.
 - 화면 표현은 PWA의 WelcomeScreen, WeekDateGrid, PresetControls, WeightFocus, Growth, DeloadMiniature와 테마를 참고했습니다. 홈 내비게이션과 달 아이콘은 PWA의 navigation 및 thick_white_crescent_moon 경로를 사용합니다. 앱을 바꿀 때 웹의 숫자·단위·시연 순서·대체 설명도 대조합니다.
 - 주간 일정 가이드는 PWA `1d62842`의 RoutineCards, PresetControls, WeekDateGrid, PresetOrderEditor를 참고해 웹 전용 HTML·CSS·SVG로 그렸습니다. 손 모양과 점선, 강조 테두리는 조작 설명용입니다. 순환 예시의 2026년 12월 2일은 수요일이며 이후 두 월요일은 7일과 14일입니다. 설정 화면의 예시 일정과 교환 시연의 요일 배정도 함께 대조합니다.
+- 오늘의 루틴 선택과 복원·공유 가이드는 PWA `1d62842`의 HomePanel, RoutineForm, RoutineFileSettings를 참고한 웹 전용 예시입니다. 월요일의 상체 운동과 화요일의 하체 운동은 각 두 종목입니다. 파일 예시는 기구 세팅 메모를 끄고 상체 운동 한 개만 내보낸 경우입니다. 앱 연동이나 실제 파일 처리는 하지 않습니다.
 - Pretendard Variable 1.3.9는 SIL Open Font License 1.1입니다. 저작권, Reserved Font Name 및 라이선스 원문을 글꼴과 함께 보존합니다. 글꼴을 바꾸면 전역 선언과 레이아웃의 preload를 함께 점검합니다.
 - Astro 업데이트 시 배포본의 라이선스와 추가 고지를 대조합니다. 라이선스 파일의 경로를 변경하면 `/licenses/`에서 원문이 열리는지 확인합니다.

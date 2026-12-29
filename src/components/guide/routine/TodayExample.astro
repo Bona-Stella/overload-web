@@ -1,0 +1,96 @@
+---
+import GuideFigure from '../GuideFigure.astro';
+import Icon from '../Icon.astro';
+import ChoiceFilters from './ChoiceFilters.astro';
+interface Props { steps: { label: string; text: string }[] }
+const { steps } = Astro.props;
+const plans = [
+  { name: '상체 운동', days: '월·목', exercises: ['벤치 프레스', '시티드 로우'], weights: [60, 40] },
+  { name: '하체 운동', days: '화·금', exercises: ['스쿼트', '레그 프레스'], weights: [80, 100] },
+];
+---
+<div class="example">
+  <GuideFigure demo label="월요일 상체 운동에서 오늘만 다른 루틴 선택을 열고 화·금에 배정된 하체 운동을 고르면 오늘의 종목이 스쿼트와 레그 프레스로 바뀌어요.">
+    <div class="screens">
+      {plans.map((plan, index) => (
+        <div class:list={['home', index ? 'after' : 'before']}>
+          <div class="card">
+            <div class="kicker">TODAY'S ROUTINE <span>12.07 월</span></div>
+            <div class="name">{plan.name}</div>
+            <div class="group">WEIGHT <span>총 2종목</span></div>
+            {plan.exercises.map((exercise, i) => (
+              <div class="line">{exercise}<b>{plan.weights[i]}kg · 3세트 · 8~10회</b></div>
+            ))}
+            <div class="group">CARDIO <span>총 0종목</span></div>
+            <div class="empty">유산소 계획 없음</div>
+          </div>
+          <div class="start">운동 시작</div>
+          <div class="toggle">오늘만 다른 루틴 선택<Icon name="next" /></div>
+        </div>
+      ))}
+      <div class="chooser">
+        <div class="toggle">오늘만 다른 루틴 선택<Icon name="next" /></div>
+        <ChoiceFilters selected="01" />
+        <div class="item">휴식<small>오늘은 운동하지 않고 쉬어갑니다.</small></div>
+        {plans.map(plan => (
+          <div class="item">{plan.name}<span>{plan.days}</span><small>{plan.exercises.join(' · ')}</small></div>
+        ))}
+      </div>
+    </div>
+    <div slot="controls" class="steps" role="radiogroup" aria-label="예시 단계">
+      {steps.map((step, i) => (
+        <label>
+          <input type="radio" name="routine-step" checked={i === 0} aria-describedby={'step-' + i} />
+          <span>{i + 1} {step.label}</span>
+        </label>
+      ))}
+      {steps.map((step, i) => <p id={'step-' + i}>{step.text}</p>)}
+    </div>
+  </GuideFigure>
+</div>
+<style>
+  .screens { display: grid; font-size: 4cqi; font-weight: 580; line-height: 1.35; }
+  .home, .chooser { grid-area: 1/1; background: var(--onyx); border-radius: 5cqi; padding: 3.6cqi; }
+  .card, .toggle, .chooser { border: 1px solid #393e48; }
+  .card { background: var(--card); border-radius: 3.8cqi; padding: 4cqi; }
+  .kicker, .line, .toggle { display: flex; align-items: center; justify-content: space-between; }
+  .kicker, .group, .empty, small, .item span { font-size: 3.55cqi; color: var(--muted); }
+  .kicker, .group { font-weight: 680; letter-spacing: .03em; }
+  .kicker span, .group span { letter-spacing: normal; font-weight: 500; }
+  .group { margin: 3.2cqi 0 1.4cqi; }
+  .group span, .item span { margin-left: 1.5cqi; }
+  .name { margin-top: 1cqi; font-size: 5.7cqi; font-weight: 740; }
+  .line { margin-top: 1cqi; }
+  .line b { font-size: 3.55cqi; font-weight: 540; color: var(--secondary); }
+  .start, .toggle { padding: 3.4cqi 4.5cqi; font-weight: 670; border-radius: 10cqi; }
+  .start { background: var(--electric-blue); text-align: center; margin: 3cqi 0; }
+  .toggle :global(svg) { width: 4.8cqi; transform: rotate(90deg); }
+  .chooser .toggle :global(svg) { transform: rotate(-90deg); }
+  .chooser { align-self: center; }
+  .chooser .toggle { margin-bottom: 3cqi; }
+  .item:nth-last-child(2) { color: var(--link); background: #152d47; margin-bottom: 1.5cqi; }
+  .item { padding: 3cqi 4cqi; font-weight: 660; border-radius: 2.5cqi; }
+  small { display: block; font-weight: 500; margin-top: .7cqi; }
+  .before .toggle, .item:last-child { background: #173457; outline: 1.5px solid #59aeff; }
+  .after .name { color: #89c9ff; }
+  .after .card { border-color: #59aeff; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem .4rem; padding: 1rem; }
+  label { position: relative; display: grid; cursor: pointer; }
+  input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  label span { display: grid; place-items: center; font-size: .93rem; font-weight: 640; min-height: var(--touch); line-height: 1.35; text-align: center; padding: .35rem .1rem; border: 1px solid #435269; border-radius: .7rem; color: var(--secondary); }
+  input:checked + span { background: #183d63; color: #badaff; border-color: var(--highlight); }
+  input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  label:hover span { border-color: var(--focus); }
+  .steps p { grid-area: 2/1/3/-1; font-size: .95rem; }
+  .screens > *, .steps p { visibility: hidden; }
+  .example:has(label:first-child input:checked) .before,
+  .example:has(label:nth-child(2) input:checked) .chooser,
+  .example:has(label:nth-child(3) input:checked) .after,
+  .steps:has(label:first-child input:checked) p:first-of-type,
+  .steps:has(label:nth-child(2) input:checked) p:nth-of-type(2),
+  .steps:has(label:nth-child(3) input:checked) p:nth-of-type(3) { visibility: visible; }
+  @container article (max-width: 17rem) {
+    .steps { padding: .6rem; grid-template-columns: 1fr; }
+    .steps p { grid-area: 4/1; }
+  }
+</style>

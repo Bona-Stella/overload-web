@@ -9,7 +9,11 @@ categories:
     topics:
       - id: today
         title: 오늘만 다른 루틴 선택하기
-        keywords: 미배정 필터 휴식일 선택 변경 다시 시작 추가 운동
+        url: /guide/routine/today/
+        keywords: >-
+          오늘 할 루틴 선택 오늘 루틴 변경 오늘 운동 바꾸기 다른 루틴으로 운동하기
+          루틴 일정 필터 미배정 필터 휴식일 선택 변경 오늘만 쉬기 오늘의 원래 일정으로
+          주간 일정 없이 운동 다시 시작 추가 운동 하루 두 번 운동 두 번
       - id: schedule
         title: 요일 교환과 주간 일정 자동 순환
         url: /guide/routine/schedule/
@@ -19,7 +23,11 @@ categories:
           자동 순환 해제 주간 일정 변경
       - id: share
         title: 제거한 종목 복원과 루틴 공유
-        keywords: 내보내기 가져오기 파일 삭제 복구 JSON
+        url: /guide/routine/share/
+        keywords: >-
+          제거한 종목 복원 복원 후보 조회 배치 복원 삭제한 운동 복구 종목 다시 추가 삭제 복구
+          루틴 내보내기 루틴 가져오기 파일 저장 또는 공유 파일 다운로드 JSON
+          기구 세팅 메모 포함 메모 복원 승인 중량 시작 중량 루틴 복사 루틴 백업
   - id: workout
     title: 운동 수행
     subtitle: 종목 교체 · 휴식

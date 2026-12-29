@@ -1,0 +1,86 @@
+---
+import GuideFigure from '../GuideFigure.astro';
+import Icon from '../Icon.astro';
+interface Props { view: 'restore' | 'export' | 'import' }
+const { view } = Astro.props;
+const labels = {
+  restore: '유산소 종목 추가 아래에서 제거한 종목 복원을 펼치고 복원 후보 조회, 벤치 프레스 배치 복원, 변경 사항 저장 순으로 눌러요.',
+  export: '기구 세팅 메모 포함을 끄고 상체 운동만 선택한 뒤 루틴 1개 내보내기를 누르는 예시',
+  import: '파일 미리보기에 웨이트 두 종목이 있는 상체 운동 한 개가 표시돼요. 아래에 루틴 1개 가져오기가 있어요.',
+};
+const exporting = view === 'export';
+---
+<GuideFigure label={labels[view]} demo={view === 'restore'}>
+  <div class="mock">
+    {view === 'restore' ? <>
+      <div class="pill">＋ 유산소 종목 추가</div>
+      <div class="summary">▼　제거한 종목 복원</div>
+      <div class="pill">복원 후보 조회</div>
+      <div class="pill mark">벤치 프레스 배치 복원</div>
+      <div class="footer">
+        <div class="pill">취소</div>
+        <div class="pill primary">변경 사항 저장</div>
+      </div>
+    </> : <>
+      {exporting && <div class="card">
+        <div class="heading">
+          <svg viewBox="0 0 24 24"><path d="M14 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13q2 0 2-2v-8M17 3l4 4-10 10-5 1 1-5z"/></svg>
+          기구 세팅 메모 포함<span class="switch"></span>
+        </div>
+        <small>파일에 메모 내용이 담겨요.<br />메모는 같은 계정에서만 가져올 수 있어요.</small>
+      </div>}
+      <div class:list={{ card: !exporting }}>
+        <div class="heading">
+          {exporting ? <>루틴 선택<span>1 / 2개 선택</span><b>전체 선택</b></> : <>가져올 루틴<span>총 1개</span></>}
+        </div>
+        <div class:list={{ list: exporting }}>
+          {(exporting ? ['상체 운동', '하체 운동'] : ['상체 운동']).map((name, index) => (
+            <div class="row">
+              {exporting && (index === 0 ? <span class="checked"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></span> : <span class="check"></span>)}
+              {name}
+              <span class="count"><Icon name="workout" />2</span>
+              {exporting && <Icon name="next" />}
+            </div>
+          ))}
+        </div>
+        {!exporting && <small>파일에 기구 세팅 메모가 없어요.</small>}
+      </div>
+      {!exporting && <small>기존 루틴은 변경되지 않아요. 모든 루틴이 새로 추가돼요.</small>}
+      <div class="pill primary">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4" />
+          <path d={exporting ? 'M12 15V3m-5 5 5-5 5 5' : 'M12 3v12m-5-5 5 5 5-5'} />
+        </svg>
+        루틴 1개 {exporting ? '내보내기' : '가져오기'}
+      </div>
+    </>}
+  </div>
+</GuideFigure>
+<style>
+  .mock { background: var(--onyx); padding: 4cqi; border: 1px solid #393e48; border-radius: 4.5cqi; font-size: 4cqi; font-weight: 610; line-height: 1.4; }
+  .pill, .heading, .row, .count, .footer { display: flex; align-items: center; gap: 2cqi; }
+  .pill { justify-content: center; padding: 3.3cqi 2cqi; border-radius: 9cqi; border: 1px solid #474d59; font-weight: 670; }
+  .primary { background: var(--electric-blue); border-color: transparent; }
+  .mock > .primary { margin-top: 4cqi; }
+  .mark { margin-block: 2.6cqi; color: #b9ddff; background: #173457; border-color: #59aeff; }
+  .summary { padding: 4cqi 1cqi; font-size: 3.55cqi; color: var(--secondary); }
+  .footer { border-top: 1px solid var(--line); margin-top: 5cqi; padding-top: 3cqi; }
+  .footer .pill { flex: 1; }
+  .card, .list { background: var(--card); padding: 3.8cqi; border-radius: 3.4cqi; }
+  .card + div { margin-top: 5cqi; }
+  .heading { font-weight: 670; font-size: 4.25cqi; }
+  .heading span, small, .count { font-size: 3.6cqi; font-weight: 500; color: var(--muted); }
+  .heading b { margin-left: auto; color: var(--link); font-size: 3.7cqi; }
+  .switch { background: #474d59; border-radius: 9cqi; width: 11.5cqi; padding: .9cqi; margin-left: auto; }
+  .switch::before { content: ''; display: block; width: 5cqi; height: 5cqi; background: white; border-radius: 50%; }
+  small { display: block; margin-top: 2.3cqi; }
+  .list { margin-top: 2.3cqi; padding-block: 0; }
+  .row { gap: 3cqi; min-height: 14cqi; }
+  .row + .row { border-top: 1px solid #353944; }
+  .checked, .check { display: grid; place-items: center; width: 6cqi; height: 6cqi; border-radius: 50%; }
+  .checked { background: var(--electric-blue); outline: .5cqi solid #8bc8ff; outline-offset: .9cqi; }
+  .check { border: 1.5px solid #7a808d; }
+  .count { gap: 1cqi; margin-left: auto; }
+  svg, .row :global(svg) { width: 5cqi; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .row > :global(svg) { color: var(--muted); margin-left: 2cqi; }
+</style>

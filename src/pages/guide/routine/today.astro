@@ -1,0 +1,56 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import TodayExample from '../../../components/guide/routine/TodayExample.astro';
+import ChoiceFilters from '../../../components/guide/routine/ChoiceFilters.astro';
+import RoutineLink from '../../../components/guide/routine/RoutineLink.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/today.md';
+
+const sections: Section[] = content.sections;
+const options: { title: string; text: string }[] = content.options;
+---
+<GuideArticle topic="today" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]}>
+    <Intro />
+    <TodayExample steps={content.steps} />
+    <p>{content.result}</p>
+    <RoutineLink topic="schedule" anchor="swap">{content.scheduleLink}</RoutineLink>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]} note={content.filterNote}>
+    <p>{content.filters}</p>
+    <dl>
+      {options.map(option => (
+        <div><dt>{option.title}</dt><dd><p>{option.text}</p></dd></div>
+      ))}
+    </dl>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <p>{content.rest}</p>
+    <GuideFigure label="휴식 필터 아래의 휴식 행을 누르면 오늘만 쉬어요. 선택을 취소하려면 목록 맨 아래 오늘의 원래 일정으로를 누르세요.">
+      <div class="rest">
+        <ChoiceFilters selected="휴식" />
+        <div class="selected">휴식<small>오늘은 운동하지 않고 쉬어갑니다.</small></div>
+        <div class="reset">오늘의 원래 일정으로</div>
+      </div>
+    </GuideFigure>
+    <p>{content.reset}</p>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]} note={content.active}>
+    <p>{content.again}</p>
+  </GuideSection>
+</GuideArticle>
+<style>
+  dl { margin-block: 1.25rem; }
+  dl div { display: flex; align-items: baseline; gap: .8rem; margin-top: .9rem; }
+  dt { flex: 0 0 4.5rem; color: var(--link); font-size: .94rem; text-align: center; padding: .32rem 0; border-radius: 2rem; background: #172a40; font-weight: 640; }
+  dd { margin: 0; }
+  @container article (max-width: 18rem) {
+    dl div { flex-direction: column; gap: .4rem; }
+    dt { flex: none; width: 4.5rem; }
+  }
+  .rest { background: var(--card); border: 1px solid #393e48; border-radius: 4cqi; padding: 3.6cqi; font-size: 4cqi; line-height: 1.35; font-weight: 640; }
+  .selected { color: var(--link); background: #152d47; margin-bottom: 2cqi; border-radius: 2.5cqi; padding: 3cqi 4cqi; }
+  small { display: block; font-size: 3.55cqi; color: var(--secondary); font-weight: 500; margin-top: .7cqi; }
+  .reset { padding: 3cqi; border-radius: 8cqi; text-align: center; outline: 1.5px solid #59aeff; }
+</style>
