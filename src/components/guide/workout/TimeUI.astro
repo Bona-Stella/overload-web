@@ -78,5 +78,18 @@ const intervals = [['1~5회','03:30'],['6~10회','03:00'],['11~15회','02:00'],[
   .parts span:last-child { background: #343944; }
   .summary { grid-template-columns: repeat(3,1fr); }
   .summary b { margin-top: 2.5cqi; font-size: 5.2cqi; }
-  .summary small { font-size: 3.2cqi; }
+  .summary small { font-size: max(3.2cqi, min(.78rem, 5.5cqi)); }
+  @container (max-width: 18rem) {
+    .intervals { grid-template-columns: 1fr 1fr; }
+    .clock b, .rule b, .summary b, .intervals b { font-size: 1em; }
+    .screen { min-height: 8em; }
+    .compact span { top: 3.25em; }
+  }
+  @container (max-width: 14rem) {
+    .toggle, .summary { grid-template-columns: 1fr; }
+    .summary > div { display: grid; grid-template-columns: 1fr 1fr; gap: .25em; }
+    .summary b { grid-column: 1; margin: 0; }
+    .summary small { text-align: left; }
+    .rule { grid-template-columns: 1fr; }
+  }
 </style>

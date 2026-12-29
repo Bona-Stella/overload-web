@@ -74,4 +74,10 @@ const descriptions: Record<string, string> = {
   .save, .lookup { background: #086eca; border-radius: 2em; text-align: center; padding: .72em; margin-top: 1.1em; font-weight: 680; }
   .lookup { background: #292e36; margin: 0 0 .5em; font-size: .95em; }
   .lookup + .choice { --x: 74%; justify-content: center; }
+  @container (max-width: 16rem) {
+    .routine { padding: .8em; }
+    .line { flex-wrap: wrap; gap: .4em; }
+    .line small { flex-basis: 100%; }
+    .week { margin-inline: -.65em; }
+  }
 </style>

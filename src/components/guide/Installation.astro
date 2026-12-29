@@ -43,7 +43,11 @@ const devices = [
       }
     }
     buttons.forEach((button, index) => {
-      button.addEventListener('click', () => select(button.getAttribute('aria-controls')!));
+      button.addEventListener('click', () => {
+        const guideDevice = button.getAttribute('aria-controls')!;
+        select(guideDevice);
+        history.replaceState({ ...history.state, guideDevice }, '');
+      });
       button.addEventListener('keydown', event => {
         const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buttons.length - 1 };
         if (!Object.hasOwn(next, event.key)) return;
@@ -53,7 +57,8 @@ const devices = [
         target.click();
       });
     });
-    select(device() ?? 'iphone');
+    const saved = history.state?.guideDevice;
+    select(buttons.some(button => button.getAttribute('aria-controls') === saved) ? saved : device() ?? 'iphone');
     group.hidden = false;
   }
 </script>

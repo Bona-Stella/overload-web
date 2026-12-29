@@ -75,7 +75,7 @@ const { id, playback, expanded, inline } = Astro.props;
   .tip-demo.expanded {
     display: flex; flex-direction: column; isolation: isolate;
     width: 100%; height: auto; padding: 0; margin: 1rem 0;
-    font-size: clamp(12px, 4.6cqi, 1rem);
+    font-size: clamp(min(.875rem, 6.5cqi), 4.6cqi, 1rem);
     background: #13161c; border-color: #343e4c; box-shadow: none;
   }
   .expanded .bar {
@@ -86,6 +86,9 @@ const { id, playback, expanded, inline } = Astro.props;
   .expanded .status svg { flex: none; }
   .expanded .status[data-phase="initial"] { color: var(--secondary); }
   .expanded button { width: 2.35em; height: 2.35em; background: #254666; color: #cce6ff; flex: none; }
-  .expanded button[data-mode="again"], .expanded button:hover { background: #086eca; color: white; }
+  .expanded button[data-mode="again"] { background: #086eca; color: white; }
+  @media (hover: hover) {
+    .expanded button:hover { background: #086eca; color: white; }
+  }
   .expanded button svg { width: 1.35em; }
 </style>

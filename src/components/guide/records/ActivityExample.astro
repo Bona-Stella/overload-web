@@ -10,23 +10,31 @@ const total = values.reduce((sum, count) => sum + count, 0);
   <div class="chart" role="group" aria-label="12월 7일부터 13일까지 요일별 완료 세트">
     <div class="ticks" aria-hidden="true">{[max, max * 2/3, max/3, 0].map(t => <span>{t}</span>)}</div>
     {days.map((day, i) => (
-      <button type="button" aria-pressed="false" aria-label={'12월 ' + (7 + i) + '일 ' + day + '요일 · ' + values[i] + '세트'}>
+      <button type="button" disabled aria-pressed="false" aria-label={'12월 ' + (7 + i) + '일 ' + day + '요일 · ' + values[i] + '세트'}>
         <span><i style={{height: values[i] / max * 100 + '%'}}>{values[i] > 0 && <b>{values[i]}</b>}</i></span>{day}
       </button>
     ))}
   </div>
-  <figcaption aria-live="polite">요일을 눌러 확인하세요.</figcaption>
+  <figcaption aria-live="polite">수요일에 가장 많은 12세트를 했어요.</figcaption>
 </figure>
 <script>
   const chart = document.querySelector<HTMLElement>('.activity-bars')!;
   const caption = chart.querySelector('figcaption')!;
-  const hint = caption.textContent;
+  const hint = '요일을 눌러 확인하세요.';
   const days = chart.querySelectorAll('button');
+  function select(day?: HTMLButtonElement) {
+    days.forEach(button => button.setAttribute('aria-pressed', String(button === day)));
+    caption.textContent = day?.getAttribute('aria-label') ?? hint;
+  }
+  days.forEach(day => day.disabled = false);
+  select(days[history.state?.guideDay]);
   days.forEach(day => day.addEventListener('click', () => {
-    const clear = day.getAttribute('aria-pressed') === 'true';
-    days.forEach(button => button.setAttribute('aria-pressed', String(button === day && !clear)));
-    caption.textContent = clear ? hint : day.getAttribute('aria-label');
+    select(day.getAttribute('aria-pressed') === 'true' ? undefined : day);
   }));
+  window.addEventListener('pagehide', () => {
+    const guideDay = [...days].findIndex(day => day.getAttribute('aria-pressed') === 'true');
+    history.replaceState({ ...history.state, guideDay }, '');
+  });
   chart.addEventListener('keydown', event => {
     const index = [...days].findIndex(button => button === event.target);
     if (event.key === 'Escape') {
@@ -49,7 +57,7 @@ const total = values.reduce((sum, count) => sum + count, 0);
   .ticks span { line-height: 0; }
   button { flex: 1; border-radius: .4rem; padding-block: 1.6em .1em; color: var(--secondary); }
   @media (hover: hover) {
-    button:hover { background: #192a40; }
+    button:enabled:hover { background: #192a40; }
   }
   button[aria-pressed=true] { background: #1d334e; color: #badeff; }
   button span { height: 9rem; display: flex; align-items: end; justify-content: center; margin-bottom: .4em;

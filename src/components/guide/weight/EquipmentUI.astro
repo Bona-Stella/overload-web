@@ -44,4 +44,17 @@ const kg = [40, 35, 30][step];
   .field :global(svg) { transform: rotate(90deg); }
   .card > .line :global(svg) { transform: none; }
   .plate { font-size: 5.4cqi; padding: 1.2cqi 2cqi; border-radius: 2.2cqi; }
+  @container (max-width: 22rem) {
+    :global(.sample):has(.fields) { font-size: .86rem; }
+    .line .title, .line .mini { font-size: .86rem; }
+    .line, .memo, .pill { font-size: .86rem; }
+    .line small, .fields small, .link { font-size: .8rem; }
+    .line { flex-wrap: wrap; }
+    .line .load { font-size: 1.55rem; }
+    .line .plate { font-size: 1rem; }
+    .line :global(svg) { width: 1.1em; }
+  }
+  @container (max-width: 14rem) {
+    .fields { grid-template-columns: 1fr; }
+  }
 </style>

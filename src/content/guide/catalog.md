@@ -1,7 +1,26 @@
 ---
 install:
   title: 앱 설치하기
-  keywords: 아이폰 iOS iPhone Safari 사파리 안드로이드 Android Chrome 크롬 PC 홈 화면에 추가 PWA
+  keywords: 아이폰 iOS iPhone Safari 사파리 안드로이드 Android Chrome 크롬 PC 홈 화면에 추가 PWA 앱 설치 방법
+relatedSearch:
+  - query: 세트 순서 변경
+    links:
+      - [exercises, order, 운동 종목 순서 변경]
+      - [exercises, sets-faq-1, 세트 추가 및 제외]
+  - query: 루틴 복구
+    links:
+      - [share, restore, 루틴 편집 중 제거한 종목 복원]
+      - [share, import, 파일에서 루틴 가져오기]
+  - query: 운동 취소
+    links:
+      - [today, reset, 오늘의 루틴 선택 취소]
+      - [exercises, sets, 세트 완료 취소]
+      - [return, finish, 디로딩 취소]
+  - query: 운동을 끝냈는데
+    links:
+      - [offline, retry-faq-2, 운동 종료 후 요약이 보이지 않아요]
+      - [correction, find, 운동 기록 찾기]
+      - [today, again, 같은 날 다시 운동하기]
 categories:
   - id: routine
     title: 루틴과 주간 일정
@@ -232,7 +251,7 @@ groups:
         steps:
           - 상세 정보가 연결된 종목의 이름을 누르세요.
         result: 운동 자세와 방법을 확인할 수 있어요. 종목은 교체되지 않아요.
-        note: 운동 중 이름 옆의 종목 보기·변경 버튼은 종목 목록을 열어요.
+        note: 운동 중 이름 옆의 ‘종목 보기/변경’ 버튼은 종목 목록을 열어요.
         keywords: 종목 제목 운동 설명
       - id: reps
         title: 완료한 세트의 횟수 고치기
@@ -303,7 +322,7 @@ groups:
         path: 운동 진행 › 상단 저장 상태
         steps:
           - 상단 가운데 ‘전송 대기’나 ‘저장 완료’를 눌러 전송 상태를 자세히 확인하세요.
-        result: 앱을 사용하는 동안 연결이 돌아오면 기기에 저장된 운동 기록이 서버로 자동 전송돼요.
+        result: 연결이 돌아왔을 때 운동이 진행 중이고 이 기기로 편집할 수 있으면 앱이 저장된 기록을 자동으로 전송해요.
         note: 입력 중인 값과 미전송 기록은 다른 기기에 자동으로 옮겨지지 않아요. 메모는 따로 전송돼요.
         keywords: 동기화 오프라인 미전송 자동으로 저장 전송되기를 기다리는 상태
 ---

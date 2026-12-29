@@ -1,6 +1,7 @@
 ---
 import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import OutcomeRows from '../../../components/guide/OutcomeRows.astro';
 import ShareExample from '../../../components/guide/routine/ShareExample.astro';
 import RoutineLink from '../../../components/guide/routine/RoutineLink.astro';
 import Icon from '../../../components/guide/Icon.astro';
@@ -14,6 +15,7 @@ const weights: { label: string; value: string }[] = content.weights;
     <Intro />
     <ShareExample view="restore" />
     <p>{content.restoreResult}</p>
+    <OutcomeRows example={content.restoreOptions} />
   </GuideSection>
   <GuideSection number={2} section={sections[1]}>
     <p>{content.export}</p>

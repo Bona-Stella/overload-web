@@ -9,9 +9,9 @@ const { expanded = false } = Astro.props;
     <div class="title">벤치 프레스<TipHand touch /></div>
     {expanded && <small>종목 보기/변경</small>}
     <div class="sheet">
-      <b><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg>운동 상세</b>
+      <b><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg>운동 상세</b>
       {expanded && <strong>벤치 프레스</strong>}
-      <span>운동 자세 및 방법<svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></span>
+      <span>운동 자세 및 방법<svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></span>
     </div>
   </div>
 </TipDemo>
@@ -38,4 +38,8 @@ const { expanded = false } = Astro.props;
   .expanded .sheet { grid-column: 1 / -1; gap: .58em; padding: .8em; }
   .expanded strong { font-size: 1.16em; }
   .expanded span { border-top: 1px solid #404652; padding-top: .6em; }
+  @container (max-width: 16rem) {
+    .expanded { grid-template-columns: 1fr; gap: .55em; padding: .75em; }
+    .expanded small { justify-self: start; padding-inline: .9em; font-size: .96em; }
+  }
 </style>

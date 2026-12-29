@@ -37,8 +37,8 @@ const { section, number, note } = Astro.props;
   details:first-of-type { margin-top: .7rem; }
   summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--touch); gap: .8rem; padding: 1rem 0; list-style: none; cursor: pointer; font-weight: 630; }
   summary::-webkit-details-marker { display: none; }
-  summary:hover { color: var(--focus); }
+  @media (hover: hover) { summary:hover { color: var(--focus); } }
   summary :global(svg) { color: var(--muted); width: 1.1rem; transform: rotate(90deg); flex: none; }
-  details[open] :global(svg) { transform: rotate(-90deg); }
+  details[open] > summary :global(svg) { transform: rotate(-90deg); }
   details p { padding-block: 1rem; }
 </style>

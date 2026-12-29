@@ -32,7 +32,7 @@ const y = (kg: number) => 88 - (kg - 55) * 7.6;
     <div class="chart" role="img" aria-label="12월 16일 18시, 벤치 프레스 65kg 승인점이 겹쳤어요. 상체는 60kg에서 5kg, 전신은 62.5kg에서 2.5kg 늘었어요. 이전과 다음 화살표로 확인하세요.">
       <div class="head"><b>벤치 프레스</b><span>승인 중량 · kg</span></div>
       <div class="plot">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
           {series.map(row => <polyline points={row.kg.map((kg, i) => x(i) + ',' + y(kg)).join(' ')} vector-effect="non-scaling-stroke" />)}
         </svg>
         {series.map(row => row.kg.map((kg, i) =>
@@ -87,4 +87,11 @@ const y = (kg: number) => 88 - (kg - 55) * 7.6;
   }
   .entry b { text-align: right; color: #95d7b4; }
   .current { background: #162f4b; color: white; }
+  @container (max-width: 16rem) {
+    .chart { padding: .8em; }
+    .stepper { flex-wrap: wrap; justify-content: center; white-space: nowrap; }
+    .stepper b { flex-basis: 100%; text-align: center; }
+    .entry { grid-template-columns: auto 1fr auto; gap: .36em; padding-inline: .35em; }
+    .entry b { white-space: nowrap; }
+  }
 </style>

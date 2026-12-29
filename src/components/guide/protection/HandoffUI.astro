@@ -64,9 +64,18 @@ const { view } = Astro.props;
   .columns { display: grid; grid-template-columns: repeat(2,1fr); gap: 2cqi; }
   .columns > div + div { border-left: 1px solid var(--line); }
   .track { height: 1.1cqi; background: #3b424f; border-radius: 1cqi; }
-  .panel small { display: block; font-size: 3.1cqi; }
+  .panel small { display: block; font-size: clamp(.8rem, 3.5cqi, .95rem); }
   .right { margin-left: auto; text-align: right; }
   .current { background: #1e3148; border: 1px solid #40638b; }
   .panel :global(svg) { width: 6cqi; height: 6cqi; color: var(--muted); }
   .panel .accent, .line .accent, .accent, .current svg { color: var(--link); }
+  @container (max-width: 16rem) {
+    .columns { grid-template-columns: 1fr; }
+    .columns > div + div { border: 0; }
+    .panel .right { margin-left: 0; text-align: left; }
+    .panel .line > div:first-of-type small:last-child, .current small:last-child:not(.right small) { display: none; }
+    .panel .line > div:first-of-type { flex: 1; }
+    .panel .right { flex-basis: 100%; }
+    .panel .right small { display: inline; margin-left: .4em; }
+  }
 </style>

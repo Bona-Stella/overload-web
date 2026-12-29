@@ -20,7 +20,7 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
     </svg>
     {points.map((point, i) => (
       <span class="tick" aria-hidden="true" style={{top: y(point.kg) + '%'}}>{point.kg}</span>
-      <button type="button" class:list={['point', {overlap: point.entries.length > 1}]}
+      <button type="button" disabled class:list={['point', {overlap: point.entries.length > 1}]}
         aria-label={point.day + ' · ' + point.kg + 'kg · 승인 기록 ' + point.entries.length + '개'}
         aria-pressed="false" style={{left: x(i) + '%', top: y(point.kg) + '%'}}>
         <i></i>
@@ -68,10 +68,20 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
     show(0);
   }
   points.forEach((point, i) => {
+    point.disabled = false;
     point.addEventListener('click', () => selectPoint(point, i));
     point.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse' && point.getAttribute('aria-pressed') !== 'true') selectPoint(point, i);
     });
+  });
+  const saved = history.state?.guideGrowth;
+  if (saved && points[saved.point]) {
+    selectPoint(points[saved.point], saved.point);
+    show(saved.position);
+  }
+  window.addEventListener('pagehide', () => {
+    const point = points.findIndex(p => p.getAttribute('aria-pressed') === 'true');
+    history.replaceState({ ...history.state, guideGrowth: { point, position } }, '');
   });
   previous.addEventListener('click', () => show(position - 1));
   next.addEventListener('click', () => show(position + 1));
@@ -107,7 +117,7 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
   .arrows { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .45rem; }
   .arrows button { background: #223f60; }
   .arrows button:first-child { transform: rotate(180deg); }
-  .arrows button:hover { background: #335d8c; }
+  @media (hover: hover) { .arrows button:hover { background: #335d8c; } }
   .sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   @container article (max-width: 16rem) {
     figure { padding-inline: .35rem; }

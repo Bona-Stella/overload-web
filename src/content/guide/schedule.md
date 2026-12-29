@@ -22,7 +22,7 @@ sections:
   - id: swap
     title: 두 요일의 루틴 맞바꾸기
     short: 요일 맞바꾸기
-    aliases: [요일 변경, 요일 교체]
+    aliases: [요일 변경, 요일 교체, 요일 바꾸기]
     path: 루틴 › 주간 루틴 일정
     questions:
       - question: 요일을 눌렀더니 다른 루틴이 사라졌어요

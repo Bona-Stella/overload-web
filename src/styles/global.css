@@ -12,7 +12,7 @@
   --deload: #78b89a;
   --highlight: #329aff;
   --focus: #94cfff;
-  --gutter: clamp(1rem, 5.5vw, 4rem);
+  --gutter: clamp(16px, 5.5vw, 4rem);
   --content: 69rem;
   --gap: clamp(1rem, 2vw, 1.5rem);
   --touch: 2.75rem;

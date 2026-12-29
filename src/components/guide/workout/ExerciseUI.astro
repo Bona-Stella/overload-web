@@ -46,9 +46,9 @@ const done = view === 'applied' || view === 'reps' && step !== 1;
   </>}
 </Sample>
 <style>
-  .link { color: var(--link); font-size: 3.7cqi; }
+  .link { color: var(--link); font-size: max(3.7cqi, min(.8rem, 6cqi)); }
   .load { font-size: 8cqi; font-weight: 730; }
-  .load small { font-size: 4.5cqi; }
+  .load small { font-size: .65em; }
   .progress { height: 1.1cqi; border-radius: 1cqi; overflow: hidden; background: #363c47; }
   .progress div { width: 33.33%; background: var(--highlight); height: 100%; }
   .grid { display: grid; text-align: center; grid-template-columns: 13fr 26fr 42fr 19fr; align-items: center; }
@@ -60,4 +60,10 @@ const done = view === 'applied' || view === 'reps' && step !== 1;
   .completed { background: var(--electric-blue); border-color: transparent; }
   .target { outline: 1.5px solid #86c7ff; outline-offset: 1.2cqi; }
   .danger { color: #ff9e9e; }
+  @container (max-width: 16rem) {
+    .grid { grid-template-columns: 1fr 1.5fr 2.7fr 1fr; }
+    .set { min-height: 2em; }
+    .value span { display: none; }
+    .value:has(span) { justify-content: center; }
+  }
 </style>

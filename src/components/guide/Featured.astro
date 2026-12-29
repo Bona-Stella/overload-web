@@ -51,6 +51,9 @@ const featured = Object.entries(demos).map(([id, Demo]) => {
 
   function show(index: number) {
     current = (index + slides.length) % slides.length;
+    if (current !== (history.state?.guideSlide ?? 0)) {
+      history.replaceState({ ...history.state, guideSlide: current }, '');
+    }
     slides.forEach((slide, i) => {
       slide.setAttribute('aria-hidden', String(i !== current));
       controls[i].setAttribute('aria-pressed', String(i === current));
@@ -59,9 +62,7 @@ const featured = Object.entries(demos).map(([id, Demo]) => {
   controls.forEach((button, i) => button.addEventListener('click', () => show(i)));
   dots.hidden = false;
   show(history.state?.guideSlide ?? 0);
-  window.addEventListener('pagehide', () => {
-    history.replaceState({ ...history.state, guideSlide: current }, '');
-  });
+
   carousel.addEventListener('keydown', event => {
     const keys = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 };
     if (!Object.hasOwn(keys, event.key)) return;

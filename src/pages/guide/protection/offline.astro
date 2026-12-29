@@ -2,8 +2,9 @@
 import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
-import Comparison from '../../../components/guide/workout/Comparison.astro';
-import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import '../../../components/guide/protection/examples.css';
+import SetComparison from '../../../components/guide/protection/SetComparison.astro';
+import SaveLabel from '../../../components/guide/protection/SaveLabel.astro';
 import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
 import SaveUI from '../../../components/guide/protection/SaveUI.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/offline.md';
@@ -11,39 +12,48 @@ import { frontmatter as content, Content as Intro } from '../../../content/guide
 const sections: Section[] = content.sections;
 ---
 <GuideArticle topic="offline" lead={content.lead} sections={sections} related={content.related}>
-  <GuideSection number={1} section={sections[0]}>
-    <Intro />
-    <Walkthrough example={content.example}>
-      <SaveUI view="online" />
-      <SaveUI view="offline" />
-      <SaveUI view="reconnected" />
-    </Walkthrough>
-  </GuideSection>
-  <GuideSection number={2} section={sections[1]} note={content.finishNote}>
-    <p>{content.finish}</p>
-    <Comparison items={content.finishSteps} />
-    <GuideLink topic="correction" anchor="edit">{content.recordLink}</GuideLink>
-  </GuideSection>
-  <GuideSection number={3} section={sections[2]}>
-    <p>{content.resume}</p>
-    <GuideLink topic="handoff" anchor="before">{content.handoffLink}</GuideLink>
-  </GuideSection>
-  <GuideSection number={4} section={sections[3]}>
-    <p>{content.status}</p>
-    <Walkthrough example={content.details}>
-      <SaveUI view="waiting" />
-      <SaveUI view="details" />
-      <SaveUI view="saved" />
-    </Walkthrough>
-  </GuideSection>
-  <GuideSection number={5} section={sections[4]}>
-    <p>{content.retry}</p>
-    <GuideFigure label="저장 실패를 누르면 입력을 저장하지 못했다는 안내와 다시 저장 버튼이 나타날 수 있어요.">
-      <SaveUI view="failed" />
-    </GuideFigure>
-    <Comparison items={content.actions} />
-  </GuideSection>
+  <div class="protection-guide">
+    <GuideSection number={1} section={sections[0]}>
+      <Intro />
+      <Walkthrough example={content.example}>
+        <SaveUI view="online" />
+        <SaveUI view="offline" />
+        <SaveUI view="reconnected" />
+      </Walkthrough>
+    </GuideSection>
+    <GuideSection number={2} section={sections[1]} note={content.finishNote}>
+      <p>{content.finish}</p>
+      <Walkthrough example={content.finishExample}>
+        {content.finishExample.steps.map((item: { sent: number; state: string; result: string }) => (
+          <SetComparison {...item} />
+        ))}
+      </Walkthrough>
+      <GuideLink topic="correction" anchor="edit">{content.recordLink}</GuideLink>
+    </GuideSection>
+    <GuideSection number={3} section={sections[2]}>
+      <p>{content.resume}</p>
+      <GuideLink topic="handoff" anchor="before">{content.handoffLink}</GuideLink>
+    </GuideSection>
+    <GuideSection number={4} section={sections[3]}>
+      <p>{content.status}</p>
+      <div class="transient" slot="status-faq-1"><SaveLabel state="saving" /><SaveLabel state="recovering" /></div>
+      <Walkthrough example={content.details}>
+        <SaveUI view="waiting" />
+        <SaveUI view="details" />
+        <SaveUI view="saved" />
+      </Walkthrough>
+    </GuideSection>
+    <GuideSection number={5} section={sections[4]} note={content.retryNote}>
+      <p>{content.retry}</p>
+      <Walkthrough example={content.recovery}>
+        <SaveUI view="failed" />
+        <SaveUI view="details" />
+        <SaveUI view="check" />
+      </Walkthrough>
+    </GuideSection>
+  </div>
 </GuideArticle>
 <style>
   :global(#automatic > p strong) { color: var(--link); }
+  .transient { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .6rem; }
 </style>

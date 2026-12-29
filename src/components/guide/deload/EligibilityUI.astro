@@ -15,9 +15,9 @@ const recommended = weeks >= 8;
     <div class="line"><b class="title">디로딩 시작 자격</b>
       <span class:list={['mini', {blocked: trained}]}>{trained ? '시작 불가' : '시작 가능'}</span>
     </div>
-    <div>{trained ? '오늘은 이미 일반 운동을 수행했어요.' : '오늘 디로딩을 시작할 수 있어요.'}</div>
+    <div>{trained ? '내일 운동 전에 다시 확인하세요.' : '오늘 디로딩을 시작할 수 있어요.'}</div>
     <div class:list={['divider', 'check', {blocked: trained}]}>
-      <b>{trained ? '×' : '✓'}</b> 오늘 실제 일반 운동 수행 기록 없음
+      <b>{trained ? '×' : '✓'}</b> {trained ? '오늘 이미 일반 운동을 했어요.' : '오늘 실제 일반 운동 수행 기록 없음'}
     </div>
   </div>
   <div class:list={['pill', trained ? 'disabled' : 'ready']}>디로딩 시작 계획</div>

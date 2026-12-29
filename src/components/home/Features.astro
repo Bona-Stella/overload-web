@@ -38,23 +38,33 @@ const features = [
 ---
 <section id="features" aria-label="핵심 기능" class="features">
   <div class="wrap">
+    <script is:inline>
+      // Keep all four descriptions available if the interactive module cannot start.
+      {
+        const root = document.currentScript.closest('#features');
+        root.setAttribute('data-tabs', '');
+        document.addEventListener('DOMContentLoaded', () => {
+          if (!root.querySelector('[data-state]')) root.removeAttribute('data-tabs');
+        }, { once: true });
+      }
+    </script>
     <div role="tablist" aria-label="앱 기능">
       {features.map(({ id, name, icon }, i) => (
-        <button role="tab" id={id} aria-controls={id + '-panel'} aria-selected={i === 0} tabindex={i ? -1 : 0}>
+        <button disabled role="tab" id={id} aria-controls={id + '-panel'} aria-selected={i === 0} tabindex={i ? -1 : 0}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
           {name}
         </button>
       ))}
     </div>
     <div class="panels">
-      {features.map(({ id, title, lines, Demo, alt }, i) => (
-        <div id={id + '-panel'} role="tabpanel" aria-labelledby={id} inert={i !== 0}>
+      {features.map(({ id, title, lines, Demo, alt }) => (
+        <div id={id + '-panel'} class="panel" aria-labelledby={id}>
           <div class="copy">
             <h2>{title}</h2>
             <p>{lines[0]}<br/>{lines[1]}</p>
           </div>
           <div class="stage" role="img" aria-label={alt}>
-            <div class="sample"><Demo /></div>
+            <div class="sample" aria-hidden="true"><Demo /></div>
           </div>
           <button class="playback" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -62,7 +72,7 @@ const features = [
               <path class="play" d="M7 4l12 8-12 8Z"/>
               <path class="replay" d="M3 4v6h6M3.5 10a9 9 0 1 1 1.5 8"/>
             </svg>
-            <span>다시 재생</span>
+            <span>다시 보기</span>
           </button>
         </div>
       ))}
@@ -109,7 +119,7 @@ const features = [
   #deload, #deload-panel { --tint: #86cfab; }
   /* Shared grid tracks reserve the tallest copy even when text wraps. */
   .panels { display: grid; grid-template-columns: minmax(0,1fr); padding-block: 1.6rem 1.25rem; touch-action: pan-y pinch-zoom; }
-  [role="tabpanel"] {
+  .panel {
     display: grid;
     grid-row: 1 / span 3;
     grid-column: 1;
@@ -119,7 +129,11 @@ const features = [
     justify-items: center;
     align-items: center;
   }
-  [inert] { visibility: hidden; pointer-events: none; }
+  [data-tabs] .panel:not(:first-child):not([data-state]), [inert] { visibility: hidden; pointer-events: none; }
+  .panel:not([data-state]) .playback { visibility: hidden; }
+  .features:not([data-tabs]) :is([role="tablist"], .playback, .stage) { display: none; }
+  .features:not([data-tabs]) .panels { gap: 1.5rem; }
+  .features:not([data-tabs]) .panel { display: block; grid-row: auto; }
   h2 { font-size: clamp(1.42rem, 6.35vw, 2rem); letter-spacing: -.05em; line-height: 1.3; text-wrap: balance; }
   p { font-size: clamp(.88rem, 3.95vw, 1.06rem); color: var(--secondary); margin-top: .7rem; line-height: 1.6; letter-spacing: -.035em; }
   .stage {
@@ -167,7 +181,7 @@ const features = [
   @media (min-width: 48rem) {
     [role="tab"] { flex-direction: row; min-height: 4.875rem; gap: .6rem; font-size: 1.1rem; }
     .panels { padding-block: 2.2rem; }
-    [role="tabpanel"] { grid-row: 1 / span 2; grid-template-columns: 47% 49%; gap: 0 4%; text-align: left; justify-items: start; }
+    .panel { grid-row: 1 / span 2; grid-template-columns: 47% 49%; gap: 0 4%; text-align: left; justify-items: start; }
     .stage { grid-area: 1 / 1 / 3; width: min(94%, 24rem); justify-self: center; margin: 0; }
     .copy { grid-area: 1 / 2; align-self: end; }
     h2 { font-size: clamp(1.8rem, 3vw, 2.55rem); }
@@ -175,7 +189,7 @@ const features = [
     .playback { grid-area: 2 / 2; align-self: start; margin: 1rem 0 0 -.5rem; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .panels[data-changed] [role="tabpanel"]:not([inert]) { animation: reveal .18s ease-out; }
+    .panels[data-changed] .panel:not([inert]) { animation: reveal .18s ease-out; }
     @keyframes reveal { from { opacity: .38; } }
   }
 </style>

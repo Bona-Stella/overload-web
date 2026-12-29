@@ -32,6 +32,8 @@ export interface Tip extends Topic {
   note: string;
 }
 
+export const relatedSearch: { query: string; links: [topic: string, anchor: string, title: string][] }[] =
+  frontmatter.relatedSearch;
 export const categories: Category[] = frontmatter.categories;
 export const groups: { title: string; tips: Tip[] }[] = frontmatter.groups;
 export const install: Entry = frontmatter.install;

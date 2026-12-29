@@ -41,7 +41,7 @@ const initial = example.presets[0].reps;
   const presets = [...figure.querySelectorAll<HTMLButtonElement>('[data-reps]')];
   const rows = [...figure.querySelectorAll<HTMLElement>('.row')];
   const result = figure.querySelector<HTMLElement>('.answer')!;
-  const reps = rows.map(row => Number(row.querySelector('b span')!.textContent));
+  const reps: number[] = history.state?.guideReps ?? rows.map(row => Number(row.querySelector('b span')!.textContent));
   function showAdvice() {
     const ranges = reps.map(count => count < 8 ? 'low' : count >= 10 ? 'high' : 'inside');
     const mode = ranges.includes('low') ? 'down' : ranges.includes('inside') ? 'same' : 'up';
@@ -78,6 +78,10 @@ const initial = example.presets[0].reps;
     showAdvice();
   }));
   showAdvice();
+  figure.dataset.ready = '';
+  window.addEventListener('pagehide', () => {
+    history.replaceState({ ...history.state, guideReps: reps }, '');
+  });
 </script>
 <style>
   figure { border: 1px solid #344b66; background: linear-gradient(155deg,#1c3450,#152236 65%); border-radius: 1.15rem; margin-block: 1.2rem; padding: clamp(.75rem, 4cqi, 1.4rem); }
@@ -107,10 +111,8 @@ const initial = example.presets[0].reps;
   @container article (max-width: 22rem) {
     .answer strong { font-size: 1.05rem; }
   }
-  @media (scripting: none) {
-    .row button, .presets, .hint { display: none; }
-    .advice .row { grid-template-columns: 1fr 1fr; }
-  }
+  .advice:not([data-ready]) :is(.row button, .presets, .hint) { display: none; }
+  .advice:not([data-ready]) .row { grid-template-columns: 1fr 1fr; }
   .hint { color: #aebed1; margin-top: .7rem; padding-top: .6rem; border-top: 1px solid #354963; font-size: .88rem; }
   @container article (max-width: 16rem) {
     .presets { grid-template-columns: 1fr; }

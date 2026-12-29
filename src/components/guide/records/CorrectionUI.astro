@@ -47,8 +47,11 @@ const reps = step === 0 || deleting ? 10 : 8;
   .action { display: grid; place-items: center; width: 9cqi; height: 9cqi; border-radius: 50%; }
   svg { width: 5cqi; }
   .fields { display: grid; gap: 3cqi; grid-template-columns: 1fr 1fr; }
-  .fields .mini { margin-top: 1.5cqi; font-size: 4cqi; }
-  .danger { color: #ff9d9d; font-size: 3.6cqi; }
+  .fields .mini { margin-top: 1.5cqi; font-size: 1em; }
+  .danger { color: #ff9d9d; font-size: .92em; }
   .updated { color: var(--link); }
   .disabled { opacity: .55; }
+  @container (max-width: 16rem) {
+    .fields { grid-template-columns: 1fr; }
+  }
 </style>

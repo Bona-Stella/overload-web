@@ -2,7 +2,7 @@ import { createPlayback } from './playback';
 
 export function setupFeatures(root: HTMLElement) {
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+  const panels = [...root.querySelectorAll<HTMLElement>('.panel')];
   const gallery = root.querySelector<HTMLElement>('.panels')!;
   const playback = createPlayback(panels);
   let active = -1;
@@ -10,7 +10,10 @@ export function setupFeatures(root: HTMLElement) {
   function select(index: number, focus = false) {
     const next = (index + tabs.length) % tabs.length;
     if (next === active) return;
-    if (active !== -1) gallery.setAttribute('data-changed', '');
+    if (active !== -1) {
+      gallery.setAttribute('data-changed', '');
+      history.replaceState({ ...history.state, homeFeature: tabs[next].id, homePlayback: null }, '');
+    }
     active = next;
     tabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(i === active));
@@ -23,11 +26,10 @@ export function setupFeatures(root: HTMLElement) {
 
   // Restore the selected feature before painting a recreated history entry.
   select(Math.max(0, tabs.findIndex(tab => tab.id === history.state?.homeFeature)));
-  window.addEventListener('pagehide', () => {
-    history.replaceState({ ...history.state, homeFeature: tabs[active].id }, '');
-  });
 
   tabs.forEach((tab, i) => {
+    tab.disabled = false;
+    panels[i].setAttribute('role', 'tabpanel');
     // A touch browser can suppress the first click immediately after a swipe.
     tab.addEventListener('pointerup', event => {
       if (event.pointerType === 'touch' && event.isPrimary &&

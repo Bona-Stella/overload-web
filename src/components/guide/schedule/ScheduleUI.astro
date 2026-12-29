@@ -52,16 +52,16 @@ const snapshots = [
   </div>}
 </div>
 <style>
-  .mock { color: #f0f1f4; line-height: 1.35; font-size: 4cqi; font-weight: 560; }
+  .mock { color: #f0f1f4; line-height: 1.35; font-size: max(min(.85rem, 5.6cqi), 4cqi); font-weight: 560; }
   .card { background: var(--card); padding: 4.2cqi; border-radius: 3.6cqi; border: 1px solid #3a404b; }
   [data-view="week"] .card { box-shadow: 0 3cqi 8cqi #050f1e42; }
   .line, .tools, .row, .numbers { display: flex; align-items: center; }
-  .line { color: var(--muted); font-size: 3.65cqi; gap: 2cqi; }
-  .active { display: inline-flex; align-items: center; justify-content: center; width: 21cqi; height: 8.8cqi; margin-left: auto; gap: 1cqi; color: var(--text); font-size: 3.3cqi; font-weight: 650; border-radius: 20cqi; background: #132d4b; border: 1px solid var(--electric-blue); }
+  .line { color: var(--muted); font-size: max(min(.8rem, 5cqi), 3.65cqi); gap: 2cqi; }
+  .active { display: inline-flex; align-items: center; justify-content: center; width: max(3.9em, 21cqi); height: max(1.85em, 8.8cqi); margin-left: auto; gap: 1cqi; color: var(--text); font-size: max(min(.75rem, 4.7cqi), 3.3cqi); font-weight: 650; border-radius: 20cqi; background: #132d4b; border: 1px solid var(--electric-blue); }
   .active svg { width: 4cqi; color: #78dbaa; }
-  .identity { font-size: 4.5cqi; color: var(--text); margin-top: 2cqi; }
+  .identity { font-size: max(min(.9rem, 6cqi), 4.5cqi); color: var(--text); margin-top: 2cqi; }
   .number, .tools span, .handle, .numbers span { display: grid; place-items: center; }
-  .number { width: 7cqi; height: 7cqi; border-radius: 1.4cqi; background: #25282f; border: 1px solid #393e48; font-size: 3.35cqi; }
+  .number { width: 7cqi; height: 7cqi; border-radius: 1.4cqi; background: #25282f; border: 1px solid #393e48; font-size: max(min(.75rem, 4.7cqi), 3.35cqi); }
   .tools { gap: 4.25cqi; color: var(--muted); margin-left: auto; }
   .tools span, .handle { width: 9cqi; height: 9cqi; }
   .tools :global(svg) { width: 4.8cqi; }
@@ -75,16 +75,16 @@ const snapshots = [
   .menu { margin: 1.5cqi 0 0 auto; width: 59cqi; padding: 1cqi; background: #262930; border-radius: 3cqi; box-shadow: 0 1cqi 4cqi #0004; }
   .menu div { padding: 2.7cqi 3cqi; }
   .menu div:last-child { color: #a58185; }
-  .group { font-weight: 670; font-size: 4.3cqi; }
-  small { font-size: 3.35cqi; color: var(--muted); font-weight: 500; }
+  .group { font-weight: 670; font-size: max(1em, 4.3cqi); }
+  small { font-size: max(min(.75rem, 4.7cqi), 3.35cqi); color: var(--muted); font-weight: 500; }
   .card + .card { margin-top: 2cqi; }
   .snapshot + .snapshot { margin-top: 5cqi; }
-  .label { color: var(--link); font-size: 4cqi; font-weight: 650; margin-bottom: 2cqi; }
+  .label { color: var(--link); font-size: max(min(.85rem, 5.6cqi), 4cqi); font-weight: 650; margin-bottom: 2cqi; }
   .row { gap: 2.4cqi; margin-top: 3.5cqi; }
-  .row .number { width: 9cqi; height: 9cqi; font-size: 3.8cqi; }
+  .row .number { width: 9cqi; height: 9cqi; font-size: max(min(.75rem, 4.7cqi), 3.8cqi); }
   .info { flex: 1; min-width: 0; }
-  .info small { display: block; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-top: .7cqi; }
-  .chip { background: #2b2e36; padding: 1.2cqi 3cqi; border-radius: 6cqi; font-size: 3.5cqi; }
+  .info small { display: block; text-wrap: pretty; margin-top: .7cqi; }
+  .chip { background: #2b2e36; padding: 1.2cqi 3cqi; border-radius: 6cqi; font-size: max(min(.75rem, 4.7cqi), 3.5cqi); }
   .handle { color: var(--muted); font-size: 6cqi; }
   .disabled { opacity: .35; }
   .mark { background: #173457; color: #a3d3ff; border-radius: 2cqi; outline: 1.5px solid #59aeff; }

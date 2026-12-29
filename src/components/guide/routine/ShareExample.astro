@@ -83,4 +83,13 @@ const exporting = view === 'export';
   .count { gap: 1cqi; margin-left: auto; }
   svg, .row :global(svg) { width: 5cqi; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .row > :global(svg) { color: var(--muted); margin-left: 2cqi; }
+  @container (max-width: 22rem) {
+    .mock, .heading { font-size: .88rem; }
+    .summary, .heading span, small, .count, .heading b { font-size: .82rem; }
+    .heading, .row, .footer { flex-wrap: wrap; }
+    .footer .pill { flex-basis: 6rem; }
+    .heading svg, .row :global(svg), .pill svg { flex: none; width: 1.15em; }
+    .switch { min-width: 1.6rem; }
+    .pill { text-align: center; }
+  }
 </style>

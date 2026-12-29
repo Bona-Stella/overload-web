@@ -90,31 +90,55 @@ const steps = [
     frame = elapsed < end ? requestAnimationFrame(tick) : 0;
     if (!frame) controls();
   }
+  let resumeWhenVisible = false;
+  let visible = true;
   function pause() {
     cancelAnimationFrame(frame);
     frame = 0;
     controls();
   }
+  function play() {
+    origin = performance.now() - elapsed;
+    frame = requestAnimationFrame(tick);
+    controls();
+  }
   button.addEventListener('click', () => {
+    resumeWhenVisible = false;
     if (frame) return pause();
     if (reduced.matches) {
       elapsed = phase === 3 ? 0 : phase === 2 ? end : times[phase + 1];
       draw();
     } else {
       if (elapsed >= end) { elapsed = 0; draw(); }
-      origin = performance.now() - elapsed;
-      frame = requestAnimationFrame(tick);
+      return play();
     }
     controls();
   });
   reduced.addEventListener('change', () => {
+    resumeWhenVisible = false;
     if (phase >= 3) elapsed = end;
     else if (reduced.matches) elapsed = times[phase];
     pause();
     draw();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); }).observe(demo);
+  const dialog = document.querySelector<HTMLDialogElement>('.guide-dialog')!;
+  function syncVisibility() {
+    if (document.hidden || !visible || dialog.open) {
+      if (frame) {
+        resumeWhenVisible = true;
+        pause();
+      }
+    } else if (resumeWhenVisible) {
+      resumeWhenVisible = false;
+      play();
+    }
+  }
+  document.addEventListener('visibilitychange', syncVisibility);
+  new MutationObserver(syncVisibility).observe(dialog, { attributeFilter: ['open'] });
+  new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    syncVisibility();
+  }).observe(demo);
   draw();
   controls();
   player.hidden = false;
@@ -125,13 +149,13 @@ const steps = [
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .8cqi;
     margin: 4cqi 0 10cqi; position: relative;
   }
-  .day { display: grid; position: relative; justify-items: center; align-content: center; gap: 1.6cqi; height: 22cqi; border-radius: 10cqi; font-size: 3.9cqi; }
-  .date { height: 4cqi; display: grid; place-items: center; font-size: 3cqi; color: var(--muted); }
+  .day { display: grid; position: relative; justify-items: center; align-content: center; gap: 1.6cqi; height: max(22cqi, 4.5em); border-radius: 10cqi; font-size: max(3.9cqi, min(.875rem, 6cqi)); }
+  .date { height: 1.1em; display: grid; place-items: center; font-size: max(3cqi, min(.72rem, 4.7cqi)); color: var(--muted); }
   .source { box-shadow: inset 0 0 0 1px #454951; }
   .day b { color: var(--muted); }
   .source b { color: var(--highlight); }
   .source .date::before { content: ''; width: 1.7cqi; height: 1.7cqi; border-radius: 50%; background: var(--electric-blue); }
-  small { font-size: 2.95cqi; }
+  small { font-size: max(min(.75rem, 5.2cqi), 3.5cqi); }
   .after, [data-phase="3"] :is(.target,.source) small:not(.after) { display: none; }
   [data-phase="3"] .after { display: block; }
   .finger {

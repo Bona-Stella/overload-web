@@ -18,7 +18,7 @@ const tabs = [
       <div>미지정</div>
       <div class="selected">A사<Icon name="keep" /></div>
       <div>B사</div>
-      <div class="edit"><svg viewBox="0 0 24 24"><path d={tabs[3]} /></svg>제조사 목록 수정<TipHand touch /></div>
+      <div class="edit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d={tabs[3]} /></svg>제조사 목록 수정<TipHand touch /></div>
     </div>
   </div>}
   {id === 'weeks' && <div class="sample" role="img" aria-label="홈 상단의 달 아이콘 옆 2/8주를 누르면 디로딩 상세에서 훈련 주기 현황과 시작 자격을 볼 수 있어요.">
@@ -34,7 +34,7 @@ const tabs = [
     <div class="options"><span>운동 현황</span><span>성장 추적</span><span>주간 근육 계획</span><span>주간 근육 통계</span></div>
     <div class="tabs">
       {tabs.map((path, i) => <div class:list={{ active: i === 2 }}>
-        <svg viewBox="0 0 24 24"><path d={path} /></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>
         {i === 2 && <TipHand touch />}
       </div>)}
     </div>

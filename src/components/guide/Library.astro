@@ -16,6 +16,15 @@ const { tipIds } = Astro.props;
 const demos = { swap: SwapTip, swipe: SwipeTip, reps: RepsTip, info: InfoTip, sync: SyncTip };
 ---
 <div class="library">
+  <script is:inline>
+    // Keep ordinary anchor navigation if the modal module fails to load.
+    {
+      const library = document.currentScript.parentElement;
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!library.hidden) library.classList.add('fallback');
+      }, { once: true });
+    }
+  </script>
   {!tipIds && <section id="tips">
     <small>전체 {tips.length}개</small>
     <h2>알아두면 편리한 기능</h2>
@@ -80,7 +89,7 @@ const demos = { swap: SwapTip, swipe: SwipeTip, reps: RepsTip, info: InfoTip, sy
 
 <style>
   @media (scripting: enabled) {
-    .library { display: none; }
+    .library:not(:global(.fallback)) { display: none; }
   }
   .library > section { margin-top: 3rem; }
   :global(html:has(.guide-dialog[open])) { overflow: hidden; }
@@ -109,7 +118,7 @@ const demos = { swap: SwapTip, swipe: SwipeTip, reps: RepsTip, info: InfoTip, sy
   .close { margin-left: auto; }
   .back { color: #83c1ff; font-size: .925rem; }
   .back :global(svg) { transform: rotate(180deg); width: 1.25rem; }
-  .panels { padding: 0 clamp(1rem, 5vw, 1.5rem) 1.5rem; }
+  .panels { padding: 0 clamp(16px, 5vw, 1.5rem) 1.5rem; }
   .panels :global(h2), h2 { font-size: 1.45rem; line-height: 1.35; letter-spacing: -.04em; }
   small { display: block; font-size: .9rem; color: #83c1ff; margin-bottom: .4rem; }
   h3 { margin: 1.55rem 0 .2rem; color: var(--secondary); font-weight: 600; font-size: .9rem; }
@@ -129,5 +138,6 @@ const demos = { swap: SwapTip, swipe: SwipeTip, reps: RepsTip, info: InfoTip, sy
   li:has(a) { padding: 0; }
   li a { width: 100%; color: var(--focus); border: 0; }
   em { display: inline-block; flex: none; border-radius: .4rem; color: var(--secondary); background: #2c3038; font-size: .8rem; font-style: normal; padding: .2rem .5rem; }
-  li:target, li[aria-current], a:hover { color: var(--focus); }
+  li:target, li[aria-current] { color: var(--focus); }
+  @media (hover: hover) { a:hover { color: var(--focus); } }
 </style>

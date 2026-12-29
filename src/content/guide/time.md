@@ -5,7 +5,7 @@ cardioLink: 유산소 운동 시간 고치기
 sections:
   - id: intervals
     short: 휴식 시간 결정 기준
-    aliases: [쉬는 시간 설정]
+    aliases: [쉬는 시간 설정, 휴식 시간 바꾸기]
     title: 같은 8회인데 왜 다르게 쉬나요?
     path: 설정 › 세트 사이 휴식 › 편집
     questions:

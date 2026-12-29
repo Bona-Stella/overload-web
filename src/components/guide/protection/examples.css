@@ -1,0 +1,18 @@
+/* Keep the guide's status and handoff text legible when the example is narrow. */
+.protection-guide .app .sample { font-size: clamp(.84rem, 4cqi, 1rem); min-width: 0; }
+.protection-guide .app .sample .title { font-size: clamp(.95rem, 5.1cqi, 1.25rem); }
+.protection-guide .app .sample :is(small, .mini) { font-size: clamp(.8rem, 3.55cqi, .95rem); }
+.protection-guide .app .sample .line { flex-wrap: wrap; }
+.protection-guide .app .sample .line > * { min-width: 0; }
+@container article (max-width: 30rem) {
+  .protection-guide #finish [role=group]:not([hidden]) { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
+}
+@container article (max-width: 16rem) {
+  .protection-guide .walkthrough [role=group]:not([hidden]) { grid-auto-flow: row; }
+  .protection-guide #finish [role=group]:not([hidden]) { grid-template-columns: 1fr; }
+}
+@container (max-width: 16rem) {
+  .protection-guide .app .sample .line { row-gap: .2rem; }
+  .protection-guide .app .sample .mini { display: none; }
+  .protection-guide .app .sample .line > svg { width: 1em; height: 1em; }
+}

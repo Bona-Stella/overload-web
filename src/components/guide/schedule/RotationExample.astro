@@ -29,12 +29,18 @@ const { title, hint, dates, plans } = Astro.props.example;
   const figure = document.querySelector<HTMLElement>('.rotation')!;
   const buttons = [...figure.querySelectorAll('button')];
   const answers = [...figure.querySelectorAll<HTMLElement>('.answers div')];
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
+  function select(index: number) {
     buttons.forEach((item, i) => {
       item.setAttribute('aria-pressed', String(index === i));
       answers[i].style.visibility = index === i ? 'visible' : 'hidden';
     });
+  }
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    select(index);
+    history.replaceState({ ...history.state, guideWeek: index }, '');
   }));
+  select(history.state?.guideWeek ?? 0);
+  figure.dataset.ready = '';
 </script>
 <style>
   figure { background: var(--card); margin-block: 1.3rem; padding: clamp(.85rem, 4cqi, 1.3rem); border-radius: 1rem; }
@@ -43,7 +49,7 @@ const { title, hint, dates, plans } = Astro.props.example;
   .dates { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; margin-block: 1rem; }
   button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .32rem; font-size: .875rem; font-weight: 550; padding: .8rem .1rem; color: var(--secondary); border: 1px solid #3b424e; border-radius: .75rem; line-height: 1.35; }
   b { font-size: 1.03rem; }
-  button:hover { border-color: var(--focus); }
+  @media (hover: hover) { button:hover { border-color: var(--focus); } }
   button[aria-pressed="true"] { background: #152f4d; color: #97cbff; border-color: var(--highlight); }
   button[aria-pressed="true"] b { color: white; }
   .answers { display: grid; }
@@ -56,9 +62,7 @@ const { title, hint, dates, plans } = Astro.props.example;
     .dates { grid-template-columns: 1fr; }
     button { flex-direction: row; flex-wrap: wrap; }
   }
-  @media (scripting: none) {
-    .dates { display: none; }
-    .answers div:not(:first-child), .answers div { visibility: visible; grid-area: auto; margin-top: 1rem; }
-    .answers span { display: inline; }
-  }
+  .rotation:not([data-ready]) .dates { display: none; }
+  .rotation:not([data-ready]) .answers div { visibility: visible; grid-area: auto; margin-top: 1rem; }
+  .rotation:not([data-ready]) .answers span { display: inline; }
 </style>

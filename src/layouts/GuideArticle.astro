@@ -46,6 +46,14 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
 <script>
   const menu = document.querySelector<HTMLDetailsElement>('.article-layout aside details')!;
   const links = [...menu.querySelectorAll('a')];
+  const questions = [...document.querySelectorAll<HTMLDetailsElement>('article details[id]')];
+  for (const question of questions) {
+    if (history.state?.guideQuestions?.includes(question.id)) question.open = true;
+  }
+  window.addEventListener('pagehide', () => {
+    const guideQuestions = questions.filter(item => item.open).map(item => item.id);
+    history.replaceState({ ...history.state, guideQuestions }, '');
+  });
   function revealQuestion() {
     const target = document.getElementById(location.hash.slice(1));
     if (!(target instanceof HTMLDetailsElement) || !target.closest('article')) return;
@@ -114,7 +122,7 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
   .related :global(svg) { color: var(--link); }
   .return { margin-top: 1.75rem; }
   .return :global(svg) { transform: rotate(180deg); }
-  a:hover, summary:hover { color: var(--focus); }
+  @media (hover: hover) { a:hover, summary:hover { color: var(--focus); } }
   @media (max-width: 56.999rem) {
     .article-layout { --content: 41rem; }
     .desktop { display: none; }

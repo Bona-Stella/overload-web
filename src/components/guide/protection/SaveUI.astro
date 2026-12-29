@@ -1,7 +1,8 @@
 ---
+import SaveLabel from './SaveLabel.astro';
 import Sample from '../workout/Sample.astro';
 import BenchSets from './BenchSets.astro';
-interface Props { view: 'online' | 'offline' | 'reconnected' | 'waiting' | 'details' | 'saved' | 'failed' | 'resume' }
+interface Props { view: 'online' | 'offline' | 'reconnected' | 'waiting' | 'details' | 'saved' | 'failed' | 'resume' | 'check' }
 const { view } = Astro.props;
 const automatic = view === 'online' || view === 'offline' || view === 'reconnected';
 const allDone = view === 'offline' || view === 'reconnected';
@@ -23,13 +24,7 @@ const [weightTime, elapsed] = times[view] ?? ['00:04:20', '00:12:30'];
     <div class="clock">
       <div><small>{weightTime}</small><b>{elapsed}</b></div>
       <div class:list={{mark: view === 'waiting'}}>
-        <span class:list={['status', {saved, failed}]}>
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            {saved ? <path d="M3 10l5 5L17 5" /> : failed ? <><circle cx="10" cy="10" r="8" /><path d="M10 6v5m0 3h.01" /></> :
-              <path d="M2 2l16 16M4 6l-2 1.5M8 4.5Q13 4 18 8M5 11q2-2 4-2m1 6h.1" />}
-          </svg>
-          {saved ? '저장 완료' : failed ? '저장 실패' : '전송 대기'}
-        </span>
+        <SaveLabel state={saved ? 'saved' : failed ? 'failed' : view === 'check' ? 'check' : 'waiting'} />
         <b>현재 1 / {automatic ? 1 : 2}종목</b><i class:list={{single: automatic}}></i>
       </div>
       <div><small>{allDone ? '운동 상태' : resume ? '현재 세트 시간' : '휴식 시간'}</small>
@@ -43,12 +38,14 @@ const [weightTime, elapsed] = times[view] ?? ['00:04:20', '00:12:30'];
           <div>입력값은 화면에 남아 있어요.<br />화면을 떠나기 전에 다시 저장해 주세요.</div>
           <div class="pill mark">다시 저장</div>
         </> : saved ? <div>확정한 운동 기록을 서버에 저장했어요.</div> : <>
-          <div>확정한 수행 기록은 이 기기에 저장됐어요.<br />서버 전송이 남아 있어요.</div>
+          {view === 'check' ? <div>서버에 저장됐는지 아직 확인하지 못했어요.<br />이 기기에 저장한 운동 기록은 유지돼요.</div> :
+            <div>확정한 수행 기록은 이 기기에 저장됐어요.<br />서버 전송이 남아 있어요.</div>}
           <div class="pill primary">저장 결과 확인</div>
         </>}
         <small>미완료 입력은 이 기기에만 남고 메모는 따로 저장돼요.</small>
       </div>}
   </Sample>
+  {resume && <div class="ownership"><span>휴대전화 · 편집 불가</span><b>태블릿 · 편집 가능</b></div>}
   {automatic && <div class="counts">
     {[completed, sent].map((value, i) => <div>
       <span>{i === 0 ? '이 기기' : '서버'}</span>
@@ -59,21 +56,26 @@ const [weightTime, elapsed] = times[view] ?? ['00:04:20', '00:12:30'];
 </div>
 <style>
   .frame { display: grid; }
-  .clock { display: grid; grid-template-columns: repeat(3,1fr); background: var(--card); border-radius: 2cqi; }
+  .clock { display: grid; grid-template-columns: 1fr 1.25fr 1fr; text-align: center; font-variant-numeric: tabular-nums; background: var(--card); border-radius: 2cqi; }
   .clock > div { display: grid; place-items: center; align-content: center; padding: 2.5cqi 0; gap: 1cqi; border-radius: 2cqi; }
-  .clock > div:nth-child(2) { border-inline: 1px solid var(--line); font-size: 3.6cqi; }
+  .clock > div:nth-child(2) { border-inline: 1px solid var(--line); font-size: clamp(.8rem, 3.6cqi, .93rem); }
   .clock + .card { margin-bottom: auto; }
-  .status { display: flex; align-items: center; gap: .8cqi; color: #f2c17f; }
-  svg { width: 3.6cqi; height: 3.6cqi; }
-  .saved { color: #8adaaf; }
-  .failed { color: #ff9898; }
+  .ownership { display: flex; flex-wrap: wrap; justify-content: space-between; padding: .75rem .25rem 0; gap: .35rem; font-size: .9rem; color: var(--secondary); }
+  .ownership b { color: #8adaaf; }
   i { width: 77%; height: 1cqi; background: linear-gradient(90deg, var(--highlight) 48%,transparent 48% 52%,#414854 52%); border-radius: 1cqi; }
   i.single { background: var(--highlight); }
-  .counts { display: grid; gap: 2cqi; padding: 3.5cqi 3cqi 0; font-size: 4.3cqi; }
-  .counts > div { display: grid; grid-template-columns: 16cqi 1fr 12cqi; align-items: center; gap: 3cqi; }
+  .counts { display: grid; gap: 2cqi; padding: 3.5cqi 3cqi 0; font-size: clamp(.9rem, 4.3cqi, 1rem); }
+  .counts > div { display: grid; grid-template-columns: 3.2em 1fr 3em; align-items: center; gap: 3cqi; }
   .counts b { text-align: right; }
   .segments { display: flex; gap: 1cqi; }
   .segments span { flex: 1; height: 2cqi; border-radius: 1cqi; background: #445774; }
   .segments .filled { background: #81c3ff; }
   .counts > div:last-child .filled { background: #8adaaf; }
+  @container (max-width: 16rem) {
+    .clock { grid-template-columns: 1fr; }
+    .clock > div:not(:nth-child(2)) { display: none; }
+    .segments { min-width: 0; }
+    .counts > div { grid-template-columns: 1fr auto; gap: 1cqi; }
+    .segments { grid-row: 2; grid-column: 1/-1; }
+  }
 </style>

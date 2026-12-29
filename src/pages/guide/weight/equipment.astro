@@ -5,6 +5,7 @@ import GuideFigure from '../../../components/guide/GuideFigure.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
 import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
 import Comparison from '../../../components/guide/workout/Comparison.astro';
+import OutcomeRows from '../../../components/guide/OutcomeRows.astro';
 import EquipmentUI from '../../../components/guide/weight/EquipmentUI.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/equipment.md';
 
@@ -25,6 +26,7 @@ const sections: Section[] = content.sections;
     <GuideFigure label="현재 세션의 장비 설정에서 B사와 핀·스택식을 선택한 다음 오늘만 장비 변경 적용을 눌러요.">
       <EquipmentUI view="equipment" step={2} />
     </GuideFigure>
+    <OutcomeRows example={content.sessionResult} />
     <GuideLink slot="after-note" topic="advice" anchor="missing">{content.missingLink}</GuideLink>
   </GuideSection>
   <GuideSection number={4} section={sections[3]}>
@@ -33,6 +35,24 @@ const sections: Section[] = content.sections;
       <EquipmentUI view="plate" />
     </GuideFigure>
     <Comparison items={content.types} />
+    <figure class="assist">
+      <figcaption>{content.assist.title}</figcaption>
+      {[content.assist.more, content.assist.less].map((label, i) => (
+        <div><b>{label}</b><span aria-hidden="true">{Array.from({ length: 6 }, (_, n) => <i class:list={{empty: n === 5 && i === 1}} />)}</span></div>
+      ))}
+      <strong>{content.assist.result}</strong>
+    </figure>
     <GuideLink topic="advice" anchor="amount">{content.adviceLink}</GuideLink>
   </GuideSection>
 </GuideArticle>
+<style>
+  .assist { margin: 1rem 0; padding: 1rem; display: grid; gap: .7rem; background: var(--card); border-radius: 1rem; }
+  figcaption { color: var(--secondary); font-size: .93rem; }
+  .assist div, .assist span { display: flex; gap: .3rem; align-items: center; }
+  .assist div { flex-wrap: wrap; gap: .5rem; }
+  .assist span { flex: 1 1 8rem; }
+  .assist b { font-variant-numeric: tabular-nums; }
+  i { flex: 1; height: .65rem; background: #82c4ff; border-radius: .2rem; }
+  i.empty { background: #394452; }
+  .assist strong { color: var(--link); }
+</style>

@@ -22,15 +22,18 @@ const { example, swipe } = Astro.props;
   </GuideFigure>
 </div>
 <script>
-  for (const demo of document.querySelectorAll<HTMLElement>('.walkthrough')) {
+  const demos = [...document.querySelectorAll<HTMLElement>('.walkthrough')];
+  const steps: number[] = [];
+  for (const [index, demo] of demos.entries()) {
     const frames = demo.querySelector<HTMLElement>('.frames')!;
     const controls = demo.querySelector<HTMLElement>('[role="group"]')!;
     const buttons = [...controls.querySelectorAll('button')];
     const captions = [...demo.querySelectorAll<HTMLElement>('.captions p')];
     let current = 0;
-    function select(index: number, animate = true) {
+    function select(next: number, animate = true) {
       if (animate) frames.classList.add('changed');
-      current = Math.min(buttons.length - 1, Math.max(0, index));
+      current = Math.min(buttons.length - 1, Math.max(0, next));
+      steps[index] = current;
       [...frames.children].forEach((frame, i) => {
         (frame as HTMLElement).style.setProperty('--offset', (i - current) * 100 + '%');
       });
@@ -39,7 +42,7 @@ const { example, swipe } = Astro.props;
         captions[i].style.visibility = current === i ? 'visible' : 'hidden';
       });
     }
-    select(0, false);
+    select(history.state?.guideSteps?.[index] ?? 0, false);
     controls.hidden = false;
     buttons.forEach((button, i) => {
       button.addEventListener('click', () => select(i));
@@ -88,6 +91,9 @@ const { example, swipe } = Astro.props;
     frames.addEventListener('pointerup', release);
     frames.addEventListener('lostpointercapture', release);
   }
+  window.addEventListener('pagehide', () => {
+    history.replaceState({ ...history.state, guideSteps: steps }, '');
+  });
 </script>
 <style>
   .frames { display: grid; overflow: hidden; border-radius: 4.5cqi; }
@@ -102,7 +108,7 @@ const { example, swipe } = Astro.props;
   [role="group"]:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .45rem; margin-bottom: .6rem; }
   button { min-height: var(--touch); font-size: .93rem; font-weight: 630; border-radius: .7rem; color: var(--secondary); border: 1px solid #435269; padding: .4rem .2rem; line-height: 1.4; }
   button[aria-pressed="true"] { background: #183d63; color: #badaff; border-color: var(--highlight); }
-  button:hover { border-color: var(--focus); }
+  @media (hover: hover) { button:hover { border-color: var(--focus); } }
   .captions { display: grid; gap: .5rem; font-size: .95rem; }
   [role="group"]:not([hidden]) + .captions p { grid-area: 1/1; }
   @container article (max-width: 16rem) {

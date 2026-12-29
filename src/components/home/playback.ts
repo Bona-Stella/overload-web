@@ -158,7 +158,13 @@ export function createPlayback(panels: HTMLElement[]) {
 
   function control(state: 'running' | 'waiting' | 'paused' | 'complete') {
     scene.panel.dataset.state = state;
-    scene.label.textContent = { running: '일시 정지', waiting: '일시 정지', paused: '이어서 재생', complete: '다시 재생' }[state];
+    scene.label.textContent = { running: '일시 정지', waiting: '일시 정지', paused: '이어서 재생', complete: '다시 보기' }[state];
+  }
+
+  // Save only at user and navigation boundaries, never on animation frames.
+  function remember() {
+    const homePlayback = { id: scene.panel.id, elapsed, paused };
+    history.replaceState({ ...history.state, homePlayback }, '');
   }
 
   function tick() {
@@ -168,6 +174,7 @@ export function createPlayback(panels: HTMLElement[]) {
     if (ms === scene.end) {
       stop();
       control('complete');
+      remember();
     } else if (scene.continuous) {
       frame = requestAnimationFrame(tick);
     } else {
@@ -207,8 +214,11 @@ export function createPlayback(panels: HTMLElement[]) {
     observer.disconnect();
     delete scene.panel.dataset.state;
     scene = scenes[index];
-    visible = paused = false;
-    elapsed = 0;
+    visible = false;
+    const saved = history.state?.homePlayback;
+    const restore = saved?.id === scene.panel.id;
+    paused = restore && saved.paused;
+    elapsed = restore ? Math.min(saved.elapsed, scene.end) : 0;
     sync();
     observer.observe(scene.stage);
   }
@@ -222,7 +232,12 @@ export function createPlayback(panels: HTMLElement[]) {
       paused = !paused;
     }
     sync();
+    remember();
   }));
+  window.addEventListener('pagehide', () => {
+    stop();
+    remember();
+  });
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('fontsettled', sync, { once: true });
   window.addEventListener('pageshow', sync);

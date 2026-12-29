@@ -1,0 +1,49 @@
+---
+interface Props { sent: number; state: string; result: string; handoff?: boolean }
+const { sent, state, result, handoff } = Astro.props;
+---
+<div class="comparison">
+  <div class="heading"><b>벤치 프레스</b><span>{state}</span></div>
+  {[handoff ? '휴대전화' : '완료한 세트', '서버 저장'].map((label, i) => (
+    <div class="row">
+      <span>{label}</span>
+      {Array.from({length:3}, (_, index) => {
+        const done = index < (i ? sent : handoff ? 2 : 3);
+        const draft = handoff && !i && index === 2;
+        return <div class:list={{done, draft}}>
+          <small>{index + 1}세트</small>
+          <b>{done ? '✓ ' + (index === 2 ? 9 : 10) + '회' : draft ? '9회 입력' : '—'}</b>
+        </div>;
+      })}
+    </div>
+  ))}
+  <div class="outcome" data-transfer={handoff ? (sent < 2 ? 'missing' : 'ready') : undefined}>
+    <span>{handoff ? '가져온 태블릿' : '서버 기록'} <b>{sent}/3세트</b></span>
+    <strong>{result}</strong>
+  </div>
+</div>
+<style>
+  .comparison { display: grid; gap: .8rem; align-content: center; background: var(--onyx); padding: 4cqi; border-radius: 4cqi; font-size: clamp(.82rem, 4cqi, 1rem); font-variant-numeric: tabular-nums; }
+  .heading, .outcome { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem; }
+  .heading span { color: var(--secondary); }
+  .row { display: grid; grid-template-columns: 1.15fr repeat(3, 1fr); align-items: center; gap: 1.5cqi; text-align: center; }
+  .row span { text-align: left; }
+  .row div { display: grid; gap: .2em; padding: .5em 0; border-radius: .6em; background: var(--card); color: var(--muted); }
+  .row small { font-size: .94em; }
+  .row .done { background: #132e4b; color: #abd6ff; }
+  .row:nth-child(3) .done { background: #17352c; color: #9ee8c4; }
+  .row .draft { color: #f2c17f; }
+  .outcome { border-top: 1px solid #374252; padding-top: .6rem; }
+  .outcome span { display: flex; gap: .35em; flex-wrap: wrap; align-items: baseline; }
+  .outcome b { color: var(--link); font-size: 1.22em; }
+  [data-transfer=missing] strong { color: #f2c17f; }
+  [data-transfer=ready] strong { color: #8adaaf; }
+  @container (max-width: 19rem) {
+    .row { grid-template-columns: repeat(3, 1fr); }
+    .row span { grid-column: 1/-1; }
+  }
+  @container (max-width: 13rem) {
+    .row { grid-template-columns: 1fr; }
+    .row div { display: flex; padding: .3em; justify-content: space-between; flex-wrap: wrap; }
+  }
+</style>

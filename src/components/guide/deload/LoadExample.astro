@@ -33,6 +33,8 @@ const target = original * percent / 100;
     figure.querySelector('[data-target]')!.textContent = target + 'kg';
     figure.querySelector('strong')!.textContent = Math.floor(target / unit) * unit + 'kg';
   }
+  // The browser may restore the slider after the module runs.
+  window.addEventListener('pageshow', () => requestAnimationFrame(update));
   update();
   input.addEventListener('input', update);
   input.disabled = false;

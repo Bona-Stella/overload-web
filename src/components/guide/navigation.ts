@@ -69,7 +69,9 @@ document.addEventListener('click', event => {
     panelTop: dialog.scrollTop,
     guideOpener: link.getAttribute('href'),
   }, '');
-  history.pushState({ guideDepth: depth + 1 }, '', link.hash);
+  history.pushState({
+    ...history.state, guideDepth: depth + 1, panelTop: 0, guideOpener: undefined,
+  }, '', link.hash);
   render();
 });
 

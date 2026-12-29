@@ -49,19 +49,19 @@ const plans = [
   </GuideFigure>
 </div>
 <style>
-  .screens { display: grid; font-size: 4cqi; font-weight: 580; line-height: 1.35; }
+  .screens { display: grid; font-size: max(4cqi, min(.88rem, 7cqi)); font-weight: 580; line-height: 1.35; }
   .home, .chooser { grid-area: 1/1; background: var(--onyx); border-radius: 5cqi; padding: 3.6cqi; }
   .card, .toggle, .chooser { border: 1px solid #393e48; }
   .card { background: var(--card); border-radius: 3.8cqi; padding: 4cqi; }
   .kicker, .line, .toggle { display: flex; align-items: center; justify-content: space-between; }
-  .kicker, .group, .empty, small, .item span { font-size: 3.55cqi; color: var(--muted); }
+  .kicker, .group, .empty, small, .item span { font-size: max(3.55cqi, min(.8rem, 6cqi)); color: var(--muted); }
   .kicker, .group { font-weight: 680; letter-spacing: .03em; }
   .kicker span, .group span { letter-spacing: normal; font-weight: 500; }
   .group { margin: 3.2cqi 0 1.4cqi; }
   .group span, .item span { margin-left: 1.5cqi; }
-  .name { margin-top: 1cqi; font-size: 5.7cqi; font-weight: 740; }
+  .name { margin-top: 1cqi; font-size: 1.4em; font-weight: 740; }
   .line { margin-top: 1cqi; }
-  .line b { font-size: 3.55cqi; font-weight: 540; color: var(--secondary); }
+  .line b { font-size: max(3.55cqi, min(.8rem, 6cqi)); font-weight: 540; color: var(--secondary); }
   .start, .toggle { padding: 3.4cqi 4.5cqi; font-weight: 670; border-radius: 10cqi; }
   .start { background: var(--electric-blue); text-align: center; margin: 3cqi 0; }
   .toggle :global(svg) { width: 4.8cqi; transform: rotate(90deg); }
@@ -80,7 +80,7 @@ const plans = [
   label span { display: grid; place-items: center; font-size: .93rem; font-weight: 640; min-height: var(--touch); line-height: 1.35; text-align: center; padding: .35rem .1rem; border: 1px solid #435269; border-radius: .7rem; color: var(--secondary); }
   input:checked + span { background: #183d63; color: #badaff; border-color: var(--highlight); }
   input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
-  label:hover span { border-color: var(--focus); }
+  @media (hover: hover) { label:hover span { border-color: var(--focus); } }
   .steps p { grid-area: 2/1/3/-1; font-size: .95rem; }
   .screens > *, .steps p { visibility: hidden; }
   .example:has(label:first-child input:checked) .before,

@@ -1,6 +1,17 @@
 ---
 import { results } from './search-index';
+import { relatedSearch, topics } from './catalog';
 import Icon from './Icon.astro';
+
+// Resolve and validate destinations against the same Markdown index as ordinary results.
+const suggestions = relatedSearch.flatMap(({ query, links }) => links.map(([id, anchor, title]) => {
+  const topic = topics.find(item => item.id === id);
+  const article = results.find(item => item.href === topic?.url);
+  if (!topic?.url || !article?.fields.some(field => field.anchor === anchor)) {
+    throw new Error(`Unknown guide destination: ${id}#${anchor}`);
+  }
+  return { query, title, label: topic.title, href: topic.url + '#' + anchor };
+}));
 ---
 <div role="search" hidden>
   <div class="field">
@@ -21,6 +32,12 @@ import Icon from './Icon.astro';
         <Icon name="next" />
       </a>
     ))}
+    {suggestions.map(item => (
+      <a href={item.href} data-related={item.query} hidden>
+        <span class="copy"><small>{item.label}</small><strong>{item.title}</strong></span>
+        <Icon name="next" />
+      </a>
+    ))}
   </div>
 </div>
 
@@ -38,7 +55,8 @@ import Icon from './Icon.astro';
     alias: [95, 65], keyword: [90, 60], category: [85, 40], description: [35, 20],
   };
   const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
-  const entries = [...results.querySelectorAll('a')].map(link => {
+  const related = [...results.querySelectorAll<HTMLAnchorElement>('a[data-related]')];
+  const entries = [...results.querySelectorAll<HTMLAnchorElement>('a[data-fields]')].map(link => {
     const fields: SearchField[] = JSON.parse(link.dataset.fields!);
     const label = link.querySelector('small')!;
     return {
@@ -75,11 +93,15 @@ import Icon from './Icon.astro';
       matches.push({ link, rank });
     }
     results.append(...matches.sort((a, b) => b.rank - a.rank).map(match => match.link));
-    const count = matches.length;
+    let count = matches.length;
+    for (const link of related) {
+      link.hidden = matches.length > 0 || normalize(link.dataset.related!) !== query;
+      if (!link.hidden) count++;
+    }
     clear.hidden = !input.value;
     browse.hidden = Boolean(query);
     results.hidden = count === 0;
-    status.textContent = !query ? '' : count ? '검색 결과 ' + count + '개' : '검색 결과가 없어요. 다른 단어로 검색해 보세요.';
+    status.textContent = !query ? '' : count ? (matches.length ? '검색 결과 ' : '관련 가이드 ') + count + '개' : '검색 결과가 없어요. 다른 단어로 검색해 보세요.';
   }
   function reset() {
     input.value = '';
@@ -92,17 +114,30 @@ import Icon from './Icon.astro';
     if (event.key === 'Escape' && !event.isComposing) reset();
   });
   // History entries keep the query local to this visit, including non-BFCache returns.
-  function saveSearch() {
-    history.replaceState({ ...history.state, guideQuery: input.value, guideTop: window.scrollY }, '');
+  function saveSearch(guideResult?: string | null) {
+    history.replaceState({ ...history.state, guideResult, guideQuery: input.value, guideTop: window.scrollY }, '');
   }
-  results.addEventListener('click', saveSearch);
-  window.addEventListener('pagehide', saveSearch);
+  results.addEventListener('click', event => {
+    const link = event.target instanceof Element ? event.target.closest('a') : null;
+    // Keyboard users return to the link. Touch navigation only restores the list and scroll.
+    const guideResult = event.detail === 0 && link && link.pathname !== location.pathname
+      ? link.getAttribute('href') : undefined;
+    saveSearch(guideResult);
+  });
+  window.addEventListener('pagehide', () => saveSearch(history.state?.guideResult));
   // Restore the result list before the browser restores the page's scroll position.
   const { guideQuery, guideTop } = history.state ?? {};
   if (guideQuery !== undefined) input.value = guideQuery;
   search.hidden = false;
   update();
-  if (guideQuery && !location.hash) window.scrollTo(0, guideTop);
+  if (guideQuery && !location.hash) {
+    window.scrollTo(0, guideTop);
+    const result = history.state?.guideResult;
+    if (result) {
+      [...results.querySelectorAll<HTMLAnchorElement>('a:not([hidden])')]
+        .find(link => link.getAttribute('href') === result)?.focus({ preventScroll: true });
+    }
+  }
 </script>
 
 <style>
@@ -159,5 +194,5 @@ import Icon from './Icon.astro';
     text-wrap: pretty;
   }
   small { display: block; color: #83c1ff; margin-bottom: .1rem; }
-  a:hover { color: var(--focus); }
+  @media (hover: hover) { a:hover { color: var(--focus); } }
 </style>
