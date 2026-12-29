@@ -97,15 +97,12 @@ import Icon from './Icon.astro';
   }
   results.addEventListener('click', saveSearch);
   window.addEventListener('pagehide', saveSearch);
-  window.addEventListener('pageshow', () => {
-    const { guideQuery, guideTop } = history.state ?? {};
-    if (guideQuery === undefined) return;
-    input.value = guideQuery;
-    update();
-    if (guideQuery && !location.hash) requestAnimationFrame(() => window.scrollTo(0, guideTop));
-  });
+  // Restore the result list before the browser restores the page's scroll position.
+  const { guideQuery, guideTop } = history.state ?? {};
+  if (guideQuery !== undefined) input.value = guideQuery;
   search.hidden = false;
   update();
+  if (guideQuery && !location.hash) window.scrollTo(0, guideTop);
 </script>
 
 <style>
@@ -136,6 +133,9 @@ import Icon from './Icon.astro';
   input::-webkit-search-cancel-button { display: none; }
   input::placeholder { color: var(--muted); }
   [role="search"] { container-type: inline-size; }
+  @media (scripting: enabled) {
+    [role="search"][hidden] { display: block; visibility: hidden; }
+  }
   .field span { display: none; }
   @container (max-width: 16rem) {
     .field { padding-left: .45rem; gap: .25rem; position: relative; }

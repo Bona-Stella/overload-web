@@ -1,0 +1,77 @@
+---
+import TipDemo from './TipDemo.astro';
+import TipHand from './TipHand.astro';
+import Icon from './Icon.astro';
+interface Props { id: string }
+const { id } = Astro.props;
+const filter = id === 'filter';
+const plans = ['상체', '하체', '휴식', '상체', '하체', '휴식', '휴식'];
+const descriptions: Record<string, string> = {
+  filter: '선택된 월요일을 다시 짧게 누르면 상체만 보이던 목록에 하체도 보여요. 월요일은 여전히 상체예요.',
+  preview: '오늘은 월요일입니다. 화요일을 선택하면 하체 운동과 상세보기가 나타나요.',
+  again: '오늘 할 루틴 선택 목록에서 상체 운동을 직접 고른 뒤 운동 시작을 누르세요.',
+  restore: '벤치 프레스 배치 복원을 누르면 편집 목록에 같은 종목이 돌아와요. 변경 사항을 저장하세요.',
+};
+---
+<TipDemo id={id} expanded>
+  <div class="routine" role="img" aria-label={descriptions[id]}>
+    {(filter || id === 'preview') && <>
+      <div class="head"><b>{filter ? '기본 일정' : '이번 주 일정'}</b><small>{filter ? '월요일 선택 중' : '오늘은 월요일'}</small></div>
+      <div class="week">
+        {Array.from('월화수목금토일', (day, i) => (
+          <div class:list={{ chosen: i === (filter ? 0 : 1) }}>
+            <small>{i ? '0' + (i + 1) : <i />}</small>
+            <b>{day}</b>{plans[i]}
+            {i === (filter ? 0 : 1) && <TipHand touch />}
+          </div>
+        ))}
+      </div>
+      {filter ?
+        <div class="line"><small>다시 누르면</small><b>전체 목록</b><span>상체 · 하체</span></div> :
+        <div class="line"><small>화요일</small><b>하체 운동</b><span>상세보기 <Icon name="next" /></span></div>}
+    </>}
+    {id === 'again' && <>
+      <div class="head"><b>오늘 할 루틴 선택</b><Icon name="next" /></div>
+      <div class="filters"><small>전체</small><small>01</small><small>미배정</small></div>
+      <div class="choice"><b>상체 운동</b><span>웨이트 2종목</span><TipHand touch /></div>
+      <div class="save">운동 시작</div>
+    </>}
+    {id === 'restore' && <>
+      <div class="head"><b>제거한 종목 복원</b><Icon name="next" /></div>
+      <div class="lookup">복원 후보 조회</div>
+      <div class="choice">벤치 프레스 배치 복원<TipHand touch /></div>
+      <div class="line"><small>편집 목록</small><b>02. 벤치 프레스</b><span>복원됨</span></div>
+    </>}
+  </div>
+</TipDemo>
+
+<style>
+  .routine { padding: 1em; font-weight: 550; }
+  .head, .line, .choice, span, .filters { display: flex; align-items: center; gap: .5em; }
+  .head { justify-content: space-between; margin-bottom: .85em; }
+  .head b { font-size: 1.16em; }
+  .routine :global(svg:not(.touch)) { width: 1.15em; color: #99ceff; }
+  .head :global(svg) { transform: rotate(-90deg); }
+  small, span { font-size: .93em; color: var(--secondary); }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-inline: -.55em; }
+  .week div { display: grid; justify-items: center; color: var(--secondary); gap: .45em; font-size: .94em; padding: .65em 0; }
+  .week b { font-size: 1.18em; }
+  .week small { display: grid; place-items: center; height: 1.2em; color: var(--muted); }
+  i { width: .55em; aspect-ratio: 1; border-radius: 50%; background: var(--highlight); }
+  .week .chosen, .choice {
+    position: relative; color: white; border-radius: 2em; background: #14375c;
+    box-shadow: inset 0 0 0 1px var(--highlight); --x: 82%; --y: 88%;
+  }
+  .chosen b { color: #86c5ff; }
+  .line {
+    margin-top: 1.3em; padding: .85em; border-radius: .66em; background: #242933;
+  }
+  .line > :last-child { margin-left: auto; color: #a6d5ff; gap: .15em; }
+  .filters { margin-bottom: .55em; }
+  .filters small { padding: .32em .72em; background: #2b3039; border-radius: 1em; }
+  .filters small:first-child { background: #cbe5ff; color: #122238; }
+  .choice { justify-content: space-between; border-radius: .66em; padding: .9em; --x: 40%; --y: 68%; }
+  .save, .lookup { background: #086eca; border-radius: 2em; text-align: center; padding: .72em; margin-top: 1.1em; font-weight: 680; }
+  .lookup { background: #292e36; margin: 0 0 .5em; font-size: .95em; }
+  .lookup + .choice { --x: 74%; justify-content: center; }
+</style>

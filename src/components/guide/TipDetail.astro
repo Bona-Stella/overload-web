@@ -10,10 +10,10 @@ const { tip, topic } = Astro.props;
   <h2>{tip.title}</h2>
   <slot />
   <ol>
-    {(tip.steps ?? [tip.how]).map(step => <li>{step}</li>)}
+    {tip.steps.map(step => <li>{step}</li>)}
   </ol>
-  {tip.scope ? <dl>
-    {tip.scope.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}
+  {Array.isArray(tip.result) ? <dl>
+    {tip.result.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}
   </dl> : <p>{tip.result}</p>}
   <p class="note">{tip.note}</p>
   {topic?.url && <a href={topic.url}>
@@ -39,7 +39,8 @@ const { tip, topic } = Astro.props;
   dl div + div { margin-top: .38em; }
   dt { font-weight: 650; color: #a6d5ff; }
   dd { margin: 0; }
-  .note { color: var(--secondary); font-size: .9rem; text-wrap: balance; }
+  ol + p { margin-top: 1rem; border-top: 1px solid #343945; padding-top: .85rem; color: #a6d5ff; }
+  .note { margin-top: .65rem; color: var(--secondary); font-size: .9rem; text-wrap: balance; }
   a {
     border-top: 1px solid #343945; margin-top: 1rem; padding-top: .85rem;
     display: flex; align-items: center; justify-content: space-between; gap: .5rem;

@@ -1,12 +1,6 @@
-@font-face {
-  font-family: 'Pretendard Variable';
-  src: url('/fonts/PretendardVariable.woff2') format('woff2');
-  font-weight: 45 930;
-  font-display: swap;
-}
-
 :root {
   color-scheme: dark;
+  scrollbar-gutter: stable;
   --onyx: #111216;
   --card: #1b1d22;
   --text: #f0f1f4;
@@ -22,8 +16,9 @@
   --content: 69rem;
   --gap: clamp(1rem, 2vw, 1.5rem);
   --touch: 2.75rem;
-  font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+  --system-font: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
     'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  font-family: 'Pretendard Variable', var(--system-font);
   font-synthesis: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -36,6 +31,15 @@
   overflow-wrap: anywhere;
 }
 
+:root[data-font="pending"], :root[data-font="fallback"] { font-family: var(--system-font); }
+/* Keep layout and fragment positioning active while the font decodes. */
+:root[data-font="pending"] body,
+:root[data-font="pending"] dialog,
+:root[data-font="pending"] dialog::backdrop {
+  opacity: 0;
+  pointer-events: none;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
@@ -44,7 +48,15 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 main:not(.home), .home + footer { flex-grow: 1; }
 img, svg { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
-a, button, summary { touch-action: manipulation; }
+/* Native tap overlays can outlive the link and cover the next dialog. */
+a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+dialog:focus { outline: none; }
+dialog .close:focus-visible {
+  outline: none;
+  border-radius: 50%;
+  color: #111216;
+  background: var(--focus);
+}
 a:focus-visible, summary:focus-visible, button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
@@ -59,6 +71,6 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
   padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a, button { transition: color .16s ease, background-color .16s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover, button:hover { transition: color .16s ease, background-color .16s ease; }
 }

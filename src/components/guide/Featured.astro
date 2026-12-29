@@ -128,6 +128,9 @@ const featured = Object.entries(demos).map(([id, Demo]) => {
   .more { display: flex; gap: .2rem; align-items: center; margin-top: .95rem; color: #8cc9ff; font-size: .9rem; font-weight: 650; }
   .more :global(svg) { width: 1em; }
   .dots:not([hidden]) { display: flex; justify-content: center; flex-wrap: wrap; }
+  @media (scripting: enabled) {
+    .dots[hidden] { display: flex; visibility: hidden; }
+  }
   button { display: grid; place-items: center; min-width: min(20%, var(--touch)); min-height: var(--touch); }
   button::before { content: ''; width: .46rem; height: .46rem; border-radius: 1rem; background: #535a67; }
   button[aria-pressed="true"]::before { width: 1.35rem; background: var(--highlight); }

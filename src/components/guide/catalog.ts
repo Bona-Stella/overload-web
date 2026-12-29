@@ -27,11 +27,9 @@ export interface Tip extends Topic {
   caption?: string;
   topic?: string;
   path: string;
-  how: string;
-  result: string;
+  steps: string[];
+  result: string | [string, string][];
   note: string;
-  steps?: string[];
-  scope?: [string, string][];
 }
 
 export const categories: Category[] = frontmatter.categories;

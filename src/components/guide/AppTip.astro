@@ -1,0 +1,74 @@
+---
+import TipDemo from './TipDemo.astro';
+import TipHand from './TipHand.astro';
+import Icon from './Icon.astro';
+interface Props { id: string }
+const { id } = Astro.props;
+const tabs = [
+  'm3 10 9-7 9 7v11h-6v-7H9v7H3Z',
+  'M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01',
+  'M3 12a9 9 0 1 0 3-6.7M3 3v5h5M12 7v5l3 2',
+  'M9.5 3h5l.7 2.6 1.4.8 2.6-.7 2.5 4.3-1.9 1.9v1.6l1.9 1.9-2.5 4.3-2.6-.7-1.4.8-.7 2.2h-5l-.7-2.2-1.4-.8-2.6.7-2.5-4.3 1.9-1.9v-1.6L2.3 10l2.5-4.3 2.6.7 1.4-.8Z M14.6 12.5a2.6 2.6 0 1 0-5.2 0 2.6 2.6 0 1 0 5.2 0Z',
+];
+---
+<TipDemo id={id} expanded>
+  {id === 'maker' && <div class="sample" role="img" aria-label="제조사 드롭다운에서 미지정과 제조사 이름 아래에 있는 제조사 목록 수정을 누르세요.">
+    <div class="field"><b>제조사 · 선택</b><span>A사 <Icon name="next" /></span></div>
+    <div class="menu">
+      <div>미지정</div>
+      <div class="selected">A사<Icon name="keep" /></div>
+      <div>B사</div>
+      <div class="edit"><svg viewBox="0 0 24 24"><path d={tabs[3]} /></svg>제조사 목록 수정<TipHand touch /></div>
+    </div>
+  </div>}
+  {id === 'weeks' && <div class="sample" role="img" aria-label="홈 상단의 달 아이콘 옆 2/8주를 누르면 디로딩 상세에서 훈련 주기 현황과 시작 자격을 볼 수 있어요.">
+    <div class="gauge"><Icon name="deload" /><b>2/8주</b><i></i><TipHand touch /></div>
+    <div class="panel">
+      <b>디로딩 상세</b>
+      <div>훈련 주기 현황<span>기준 8 유효 주</span></div>
+      <div>디로딩 시작 자격<span class="ok">시작 가능</span></div>
+    </div>
+  </div>}
+  {id === 'refresh' && <div class="sample" role="img" aria-label="기록 첫 화면에서 하단 메뉴의 선택된 기록 아이콘을 다시 누르세요.">
+    <b>기록</b>
+    <div class="options"><span>운동 현황</span><span>성장 추적</span><span>주간 근육 계획</span><span>주간 근육 통계</span></div>
+    <div class="tabs">
+      {tabs.map((path, i) => <div class:list={{ active: i === 2 }}>
+        <svg viewBox="0 0 24 24"><path d={path} /></svg>
+        {i === 2 && <TipHand touch />}
+      </div>)}
+    </div>
+  </div>}
+</TipDemo>
+
+<style>
+  .sample { padding: 1em; font-weight: 550; }
+  b { font-size: 1.13em; }
+  .field, .menu div, .gauge, .panel div, span { display: flex; align-items: center; justify-content: space-between; }
+  .field span, .options span { border-radius: .55em; background: #272b33; padding: .62em .8em; }
+  .field span { width: 48%; color: white; }
+  .sample :global(svg:not(.touch)) { width: 1.25em; }
+  .field :global(svg) { transform: rotate(-90deg); }
+  svg { stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; fill: none; }
+  .menu, .panel { margin-top: .5em; background: #23272f; border-radius: .72em; border: 1px solid #373e4a; }
+  .menu div { padding: .55em .85em; }
+  .selected { color: #99ceff; }
+  .menu .edit, .gauge {
+    position: relative; gap: .55em; background: #153453; color: #a6d5ff;
+    box-shadow: inset 0 0 0 1px #397dbb; --x: 74%; --y: 57%;
+  }
+  .menu .edit { border-radius: 0 0 .72em .72em; padding-block: .8em; justify-content: start; }
+  .gauge { padding: .8em; border-radius: 2em; --x: 31%; --y: 73%; }
+  .gauge i { flex: 1; height: .56em; border-radius: 2em; background: linear-gradient(90deg, var(--highlight) 25%, #384c64 25%); }
+  .panel { padding: .95em; margin-top: 1.25em; }
+  .panel div { margin-top: .7em; border-top: 1px solid #3b414c; padding-top: .7em; }
+  .panel span { font-size: .9em; color: var(--secondary); }
+  .panel .ok { color: #91d5b2; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: .46em; margin: .75em 0 1.15em; font-size: .95em; }
+  .tabs { background: #272b33; padding: .32em; margin-bottom: .65em; display: flex; border-radius: 3em; color: var(--secondary); }
+  .tabs div { flex: 1; display: grid; place-items: center; height: 2.75em; }
+  .tabs div:first-child { color: white; }
+  .tabs :global(svg:not(.touch)) { width: 1.55em; }
+  .active { position: relative; color: #080b10; background: var(--accent); border-radius: 2em; --x: 73%; --y: 73%; }
+  .active svg { stroke-width: 3; }
+</style>

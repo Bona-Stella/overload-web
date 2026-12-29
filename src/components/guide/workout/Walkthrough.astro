@@ -28,7 +28,8 @@ const { example, swipe } = Astro.props;
     const buttons = [...controls.querySelectorAll('button')];
     const captions = [...demo.querySelectorAll<HTMLElement>('.captions p')];
     let current = 0;
-    function select(index: number) {
+    function select(index: number, animate = true) {
+      if (animate) frames.classList.add('changed');
       current = Math.min(buttons.length - 1, Math.max(0, index));
       [...frames.children].forEach((frame, i) => {
         (frame as HTMLElement).style.setProperty('--offset', (i - current) * 100 + '%');
@@ -38,7 +39,7 @@ const { example, swipe } = Astro.props;
         captions[i].style.visibility = current === i ? 'visible' : 'hidden';
       });
     }
-    select(0);
+    select(0, false);
     controls.hidden = false;
     buttons.forEach((button, i) => {
       button.addEventListener('click', () => select(i));
@@ -77,6 +78,7 @@ const { example, swipe } = Astro.props;
       const fast = Math.abs(dx) >= 24 && event.timeStamp - start.lastAt <= 100 && start.velocity * Math.sign(dx) >= .55;
       const move = Math.abs(dx) >= start.width * .35 || fast;
       start = undefined;
+      frames.classList.add('changed');
       frames.classList.remove('dragging');
       frames.style.removeProperty('--drag');
       if (event.type === 'pointerup' && move && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -94,7 +96,7 @@ const { example, swipe } = Astro.props;
   [data-swipe] .frames { touch-action: pan-y pinch-zoom; user-select: none; cursor: grab; }
   [data-swipe] .frames:active { cursor: grabbing; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-swipe] .frames:not(.dragging) > :global(*) { transition: transform .24s ease-out; }
+    [data-swipe] .frames.changed:not(.dragging) > :global(*) { transition: transform .24s ease-out; }
   }
   .controls { padding: .95rem; }
   [role="group"]:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .45rem; margin-bottom: .6rem; }

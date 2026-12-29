@@ -1,11 +1,14 @@
 ---
 import TipDemo from './TipDemo.astro';
 import TipHand from './TipHand.astro';
+interface Props { expanded?: boolean }
+const { expanded = false } = Astro.props;
 ---
-<TipDemo id="reps" playback={{ name: '세트 횟수 수정', result: '수정 완료' }}>
-  <div class="sets" role="img" data-phase="done" aria-label="1세트 10회 완료 체크를 눌러 취소를 확인합니다. 더하기를 두 번 눌러 12회로 고친 뒤 빈 원을 눌러 다시 완료합니다.">
+<TipDemo expanded={expanded} id="reps" playback={{ name: '세트 횟수 수정', result: expanded ? '1세트 12회 완료' : '수정 완료' }}>
+  <div class:list={['sets', { expanded }]} role="img" data-phase="done" aria-label="1세트 10회 완료 체크를 눌러 취소를 확인합니다. 더하기를 두 번 눌러 12회로 고친 뒤 빈 원을 눌러 다시 완료합니다.">
+    {expanded && <div class="heading"><b>세트 기록</b><span>8–12회 × 3세트</span></div>}
     <div class="entry">
-      <div class="line"><b>1세트</b><span class="recorded">완료</span><span class="draft">입력 중</span></div>
+      <div class="line"><b>1세트{expanded && ' · 이번 기록'}</b><span class="recorded">완료</span><span class="draft">입력 중</span></div>
       <div class="row">
         <span class="step">−</span>
         <strong><span class="value">12</span>회</strong>
@@ -17,15 +20,16 @@ import TipHand from './TipHand.astro';
         </span>
       </div>
     </div>
-    <div class="confirm"><span>취소할까요?</span><b>완료 취소 확인</b></div>
+    <div class="confirm"><span>{expanded ? '세트 완료를 취소할까요?' : '취소할까요?'}</span><b>완료 취소 확인</b></div>
     <TipHand touch />
   </div>
 </TipDemo>
 
 <script>
   import { playTip } from './tip-playback';
-  const value = document.querySelector<HTMLElement>('[data-demo="reps"] .value')!;
   playTip('reps', 7200, (scene, elapsed, ease) => {
+    const value = scene.querySelector<HTMLElement>('.value')!;
+    const expanded = scene.classList.contains('expanded');
     const reps = elapsed < 3800 ? '10' : elapsed < 4720 ? '11' : '12';
     if (value.textContent !== reps) value.textContent = reps;
 
@@ -34,12 +38,12 @@ import TipHand from './TipHand.astro';
     const touch = tap(1550) + tap(2850) + tap(3800) + tap(4720) + tap(6070);
     scene.style.setProperty('--touch', String(touch));
     scene.style.setProperty('--scale', String(1.1 - .21 * touch));
-    if (elapsed < 1150) return { phase: 'initial', label: '세트 기록' };
+    if (elapsed < 1150) return { phase: 'initial', label: expanded ? '1세트 10회 완료' : '세트 기록' };
     if (elapsed < 1690) return { phase: 'undo', label: '체크 누르기' };
     if (elapsed < 2990) return { phase: 'confirm', label: '완료 취소' };
-    if (elapsed < 5420) return { phase: 'edit', label: '횟수 수정' };
+    if (elapsed < 5420) return { phase: 'edit', label: expanded ? '횟수 수정 · 미완료' : '횟수 수정' };
     if (elapsed < 6070) return { phase: 'check', label: '다시 완료' };
-    return { phase: 'done', label: '수정 완료' };
+    return { phase: 'done', label: expanded ? '1세트 12회 완료' : '수정 완료' };
   });
 </script>
 
@@ -73,4 +77,19 @@ import TipHand from './TipHand.astro';
   .confirm { display: grid; align-content: center; text-align: center; gap: .4em; }
   .confirm b { font-size: .98em; line-height: 2.38; border-radius: 2em; color: white; background: #086eca; }
   [data-phase="done"] strong { color: #96cfff; }
+  .expanded {
+    margin: 1em; height: 9.4em; --x: calc(100% - 1.75em); --y: 6.95em;
+  }
+  .heading { display: flex; justify-content: space-between; align-items: baseline; height: 2.5em; }
+  .heading b { font-size: 1.18em; }
+  .heading span { color: var(--secondary); font-weight: 500; }
+  .expanded .entry { height: 6.3em; grid-template-rows: 2em 4em; }
+  .expanded .row { grid-template-columns: 1fr 3.7em 1fr 3.5em; }
+  .expanded strong { font-size: 1.55em; }
+  .expanded .step { font-size: 1.75em; }
+  .expanded .check { font-size: 1.35em; }
+  .expanded[data-phase="edit"] { --x: calc(75% - 1.7em); }
+  .expanded[data-phase="confirm"] { --x: 78%; --y: 7.1em; }
+  .expanded .confirm { gap: .8em; background: #252933; border-radius: .8em; padding: .85em; }
+  .expanded .confirm b { line-height: 2.65; }
 </style>

@@ -1,12 +1,16 @@
 ---
 import TipDemo from './TipDemo.astro';
 import TipHand from './TipHand.astro';
+interface Props { expanded?: boolean }
+const { expanded = false } = Astro.props;
 ---
-<TipDemo id="info">
-  <div class="detail" role="img" aria-label="운동 중 벤치 프레스라는 종목명을 누르면 운동 상세에서 운동 자세 및 방법을 볼 수 있습니다.">
+<TipDemo expanded={expanded} id="info">
+  <div class:list={['detail', { expanded }]} role="img" aria-label="운동 중 벤치 프레스라는 종목명을 누르면 운동 상세에서 운동 자세 및 방법을 볼 수 있습니다.">
     <div class="title">벤치 프레스<TipHand touch /></div>
+    {expanded && <small>종목 보기/변경</small>}
     <div class="sheet">
       <b><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg>운동 상세</b>
+      {expanded && <strong>벤치 프레스</strong>}
       <span>운동 자세 및 방법<svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></span>
     </div>
   </div>
@@ -25,4 +29,13 @@ import TipHand from './TipHand.astro';
   b { gap: .15em; color: #96cdff; }
   span { justify-content: space-between; font-size: .93em; font-weight: 550; }
   svg { width: 1em; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .expanded {
+    height: auto; padding: 1em; grid-template-columns: 1fr auto; align-items: center;
+    grid-template-rows: auto auto; gap: 1.15em .65em;
+  }
+  .expanded .title { height: 2.4em; --x: 5em; --y: 79%; }
+  small { font-size: .87em; padding: .6em; background: #292e36; color: var(--secondary); border-radius: 2em; }
+  .expanded .sheet { grid-column: 1 / -1; gap: .58em; padding: .8em; }
+  .expanded strong { font-size: 1.16em; }
+  .expanded span { border-top: 1px solid #404652; padding-top: .6em; }
 </style>

@@ -19,7 +19,7 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
   <div class="wrap article-layout">
     <aside>
       <a class="category mobile" href={'/guide/#category-' + category.id}><Icon name={category.id} />{category.title}</a>
-      <details open>
+      <details>
         <summary><Icon name="contents" /> 이 글의 목차 <Icon name="next" /></summary>
         <nav aria-label="이 글의 목차">
           {sections.map(({ id, short }, i) => (
@@ -50,14 +50,11 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
     const target = document.getElementById(location.hash.slice(1));
     if (!(target instanceof HTMLDetailsElement) || !target.closest('article')) return;
     target.open = true;
-    target.querySelector('summary')?.focus({ preventScroll: true });
     target.scrollIntoView({ block: 'start' });
   }
   window.addEventListener('hashchange', revealQuestion);
-  // Let native fragment navigation finish before moving focus to the question.
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted) requestAnimationFrame(revealQuestion);
-  });
+  // Expand the answer before the browser positions the fragment.
+  revealQuestion();
   const desktop = matchMedia('(min-width: 57rem)');
   const setMenu = () => { menu.open = desktop.matches; };
   desktop.addEventListener('change', setMenu);

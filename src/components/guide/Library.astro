@@ -1,12 +1,19 @@
 ---
 import Installation from './Installation.astro';
 import Icon from './Icon.astro';
-import TipArt from './TipArt.astro';
+import RepsTip from './RepsTip.astro';
+import SwipeTip from './SwipeTip.astro';
+import InfoTip from './InfoTip.astro';
+import SyncTip from './SyncTip.astro';
+import RoutineTip from './RoutineTip.astro';
+import ChartTip from './ChartTip.astro';
+import AppTip from './AppTip.astro';
 import TipDetail from './TipDetail.astro';
 import SwapTip from './SwapTip.astro';
 import { categories, groups, tips, topics } from './catalog';
 interface Props { tipIds?: string[] }
 const { tipIds } = Astro.props;
+const demos = { swap: SwapTip, swipe: SwipeTip, reps: RepsTip, info: InfoTip, sync: SyncTip };
 ---
 <div class="library">
   {!tipIds && <section id="tips">
@@ -23,28 +30,15 @@ const { tipIds } = Astro.props;
   </section>}
   {tips.filter(tip => !tipIds || tipIds.includes(tip.id)).map(tip => {
     const topic = topics.find(topic => topic.id === tip.topic);
-    if (tip.id === 'swap') return (
-      <section id="tip-swap">
-        <TipDetail tip={tip} topic={topic}>
-          <SwapTip expanded />
-        </TipDetail>
-      </section>
-    );
+    const Demo = demos[tip.id as keyof typeof demos];
     return (
       <section id={'tip-' + tip.id}>
-        <small>{tip.path}</small>
-        <h2>{tip.title}</h2>
-        <div class="example"><TipArt id={tip.id} /></div>
-        <p>{tip.how}</p>
-        <p>{tip.result}</p>
-        <p class="note">{tip.note}</p>
-        {topic && !tipIds && <>
-          <h3>관련 가이드</h3>
-          <a href={topic.url ?? '#topic-' + topic.id}>
-            <span>{topic.title} {!topic.url && <em>준비 중</em>}</span>
-            <Icon name="next" />
-          </a>
-        </>}
+        <TipDetail tip={tip} topic={topic?.url === Astro.url.pathname ? undefined : topic}>
+          {Demo ? <Demo expanded /> :
+            ['filter', 'preview', 'again', 'restore'].includes(tip.id) ? <RoutineTip id={tip.id} /> :
+            ['points', 'bars'].includes(tip.id) ? <ChartTip id={tip.id} /> :
+            <AppTip id={tip.id} />}
+        </TipDetail>
       </section>
     );
   })}
@@ -72,7 +66,7 @@ const { tipIds } = Astro.props;
   })}
   {!tipIds && <Installation />}
 </div>
-<dialog class="guide-dialog">
+<dialog class="guide-dialog" autofocus>
   <div class="tools">
     <button type="button" class="back"><Icon name="next" />이전</button>
     <button type="button" class="close" aria-label="닫기"><Icon name="close" /></button>
@@ -136,8 +130,4 @@ const { tipIds } = Astro.props;
   li a { width: 100%; color: var(--focus); border: 0; }
   em { display: inline-block; flex: none; border-radius: .4rem; color: var(--secondary); background: #2c3038; font-size: .8rem; font-style: normal; padding: .2rem .5rem; }
   li:target, li[aria-current], a:hover { color: var(--focus); }
-  .example { display: grid; place-items: center; background: linear-gradient(114deg, #162437, #12325a); border-radius: .9rem; padding: .85rem; margin: 1.25rem 0; }
-  .example :global(svg) { max-width: 8rem; }
-  p { margin-top: .85rem; }
-  .note { color: var(--secondary); font-size: .94rem; border-left: 3px solid var(--highlight); padding-left: .75rem; }
 </style>

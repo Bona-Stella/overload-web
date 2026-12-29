@@ -156,9 +156,9 @@ export function createPlayback(panels: HTMLElement[]) {
     started = undefined;
   }
 
-  function control(state: 'running' | 'paused' | 'complete') {
+  function control(state: 'running' | 'waiting' | 'paused' | 'complete') {
     scene.panel.dataset.state = state;
-    scene.label.textContent = { running: '일시 정지', paused: '이어서 재생', complete: '다시 재생' }[state];
+    scene.label.textContent = { running: '일시 정지', waiting: '일시 정지', paused: '이어서 재생', complete: '다시 재생' }[state];
   }
 
   function tick() {
@@ -182,9 +182,10 @@ export function createPlayback(panels: HTMLElement[]) {
     if (elapsed === scene.end) {
       scene.render(reduced.matches ? scene.still : scene.end);
       control('complete');
-    } else if (paused || !visible || document.hidden) {
+    } else if (paused || !visible || document.hidden || document.documentElement.dataset.font === 'pending') {
       scene.render(elapsed);
-      control('paused');
+      // Automatic suspension does not change the user's playback choice.
+      control(paused ? 'paused' : 'waiting');
     } else {
       control('running');
       started = performance.now() - elapsed;
@@ -218,13 +219,13 @@ export function createPlayback(panels: HTMLElement[]) {
       elapsed = 0;
       paused = false;
     } else {
-      paused = scene.panel.dataset.state === 'running';
+      paused = !paused;
     }
     sync();
   }));
   document.addEventListener('visibilitychange', sync);
+  document.addEventListener('fontsettled', sync, { once: true });
   window.addEventListener('pageshow', sync);
   reduced.addEventListener('change', sync);
-  select(0);
   return { select };
 }

@@ -1,0 +1,90 @@
+---
+import TipDemo from './TipDemo.astro';
+import TipHand from './TipHand.astro';
+import Icon from './Icon.astro';
+interface Props { id: string }
+const { id } = Astro.props;
+const sets = [12, 8, 0, 6, 10, 0, 8];
+const selected = 3;
+// Distinct placements of the same exercise. Both final approvals share a timestamp and weight.
+const series = [
+  { name: '상체', kg: [55, 60, 65] },
+  { name: '전신', kg: [60, 62.5, 65] },
+];
+const x = (i: number) => 8 + 42 * i;
+const y = (kg: number) => 88 - (kg - 55) * 7.6;
+---
+<TipDemo id={id} expanded>
+  {id === 'bars' ?
+    <div class="chart" role="img" aria-label="한 주에 완료한 44세트 중 목요일 막대 위 빈 곳을 누르면 목요일 6세트가 표시됩니다.">
+      <div class="head"><b>운동량 추이</b><span>주간 합계 {sets.reduce((sum, n) => sum + n)}세트</span></div>
+      <div class="bars">
+        {sets.map((value, i) => (
+          <div class:list={{ selected: i === selected }}>
+            <i style={{ height: value / 16 * 100 + '%' }}>{value > 0 && <b>{value}</b>}</i>
+            <span>{'월화수목금토일'[i]}</span>
+            {i === selected && <TipHand touch />}
+          </div>
+        ))}
+      </div>
+      <div class="summary">목요일 · 완료 세트 <b>{sets[selected]}세트</b></div>
+    </div> :
+    <div class="chart" role="img" aria-label="12월 16일 18시, 벤치 프레스 65kg 승인점이 겹쳤어요. 상체는 60kg에서 5kg, 전신은 62.5kg에서 2.5kg 늘었어요. 이전과 다음 화살표로 확인하세요.">
+      <div class="head"><b>벤치 프레스</b><span>승인 중량 · kg</span></div>
+      <div class="plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          {series.map(row => <polyline points={row.kg.map((kg, i) => x(i) + ',' + y(kg)).join(' ')} vector-effect="non-scaling-stroke" />)}
+        </svg>
+        {series.map(row => row.kg.map((kg, i) =>
+          <i class:list={{ overlap: i === 2 }} style={{ left: x(i) + '%', top: y(kg) + '%' }} />))}
+        <b>65</b>
+      </div>
+      <div class="dates"><span>12.02</span><span>12.09</span><span>12.16</span></div>
+      <div class="stepper">
+        <b>12.16 · 18:00</b>
+        <span><Icon name="next" /></span>1 / 2<span><Icon name="next" /><TipHand touch /></span>
+      </div>
+      {series.map(({ name, kg }, i) => <div class:list={['entry', { current: !i }]}>
+        <span>{name}</span><span>{kg[1]} → {kg[2]}kg</span><b>+{kg[2] - kg[1]}kg</b>
+      </div>)}
+    </div>}
+</TipDemo>
+
+<style>
+  .chart { padding: 1em; font-weight: 560; font-variant-numeric: tabular-nums; }
+  .head, .stepper, .dates, .summary { display: flex; justify-content: space-between; align-items: center; }
+  .head b { font-size: 1.14em; }
+  .head span, .dates { color: var(--secondary); font-size: .92em; }
+  .bars, .plot {
+    position: relative; margin-top: 1em; border-bottom: 1px solid #38414d;
+    background: repeating-linear-gradient(#303742 0 1px, transparent 1px 25%);
+  }
+  .bars { height: 7em; display: flex; margin-bottom: 2.4em; }
+  .bars div { position: relative; flex: 1; display: flex; justify-content: center; align-items: end; }
+  .bars .selected { background: #163759; color: #9ed2ff; --x: 52%; --y: 14%; --scale: .85; }
+  .bars span { position: absolute; top: calc(100% + .35em); }
+  .bars i { position: relative; width: 48%; background: #368adf; border-radius: .24em .24em 0 0; }
+  .bars b { white-space: nowrap; position: absolute; bottom: calc(100% + .18em); left: 50%; transform: translateX(-50%); font-style: normal; }
+  .selected i { background: #8fcaff; }
+  .summary { padding: .72em .85em; border-radius: .6em; color: #abd6ff; background: #162f4b; }
+  .plot { height: 4.6em; }
+  .plot svg { width: 100%; height: 100%; stroke: #439eff; stroke-width: 2; fill: none; }
+  .plot i { position: absolute; width: .63em; aspect-ratio: 1; border-radius: 50%; background: #79baff; transform: translate(-50%, -50%); }
+  .plot .overlap { width: .85em; background: white; box-shadow: 0 0 0 .22em #1484fa, 0 0 0 .46em #168cff42; }
+  .plot b { position: absolute; top: -.8em; right: 15%; color: #a7d6ff; }
+  .dates { margin: .32em 1% .5em; }
+  .stepper { padding-right: .6em; gap: .55em; font-size: .95em; margin-bottom: .55em; }
+  .stepper b { margin-right: auto; }
+  .stepper span {
+    display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%;
+    position: relative; background: #254666; color: #badaff; --x: 85%; --y: 70%; --scale: .83;
+  }
+  .stepper :global(svg:not(.touch)) { width: 1.2em; }
+  .stepper span:first-of-type :global(svg) { transform: rotate(180deg); }
+  .entry {
+    display: grid; grid-template-columns: 1fr 2.3fr 1fr; padding: .46em .62em;
+    border-radius: .5em; color: var(--secondary); font-size: .97em;
+  }
+  .entry b { text-align: right; color: #95d7b4; }
+  .current { background: #162f4b; color: white; }
+</style>

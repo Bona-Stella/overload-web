@@ -51,7 +51,7 @@ function setupPlayback(demo: HTMLElement, end: number, render: Render) {
     }
     draw();
     // Opening a dialog suspends the selected slide without resetting its clock.
-    const covered = slide && dialog.open;
+    const covered = (slide && dialog.open) || document.documentElement.dataset.font === 'pending';
     if (selected && !covered && visible && !document.hidden && !paused && elapsed < end) {
       origin = performance.now() - elapsed;
       frame = requestAnimationFrame(tick);
@@ -75,6 +75,7 @@ function setupPlayback(demo: HTMLElement, end: number, render: Render) {
   const observer = new MutationObserver(sync);
   observer.observe(slide ?? panel, { attributeFilter: [slide ? 'aria-hidden' : 'hidden'] });
   observer.observe(dialog, { attributeFilter: ['open'] });
+  document.addEventListener('fontsettled', sync, { once: true });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pageshow', sync);
   reduced.addEventListener('change', sync);

@@ -5,11 +5,12 @@ export function setupFeatures(root: HTMLElement) {
   const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
   const gallery = root.querySelector<HTMLElement>('.panels')!;
   const playback = createPlayback(panels);
-  let active = 0;
+  let active = -1;
 
   function select(index: number, focus = false) {
     const next = (index + tabs.length) % tabs.length;
     if (next === active) return;
+    if (active !== -1) gallery.setAttribute('data-changed', '');
     active = next;
     tabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(i === active));
@@ -19,6 +20,12 @@ export function setupFeatures(root: HTMLElement) {
     playback.select(active);
     if (focus) tabs[active].focus({ preventScroll: true });
   }
+
+  // Restore the selected feature before painting a recreated history entry.
+  select(Math.max(0, tabs.findIndex(tab => tab.id === history.state?.homeFeature)));
+  window.addEventListener('pagehide', () => {
+    history.replaceState({ ...history.state, homeFeature: tabs[active].id }, '');
+  });
 
   tabs.forEach((tab, i) => {
     // A touch browser can suppress the first click immediately after a swipe.

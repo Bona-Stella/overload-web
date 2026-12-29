@@ -142,7 +142,7 @@ const features = [
     -webkit-user-select: none;
   }
   .sample { font-size: min(1em, 6.5cqi); }
-  [inert] .stage :global(*), [data-state="paused"] .stage :global(*) {
+  [inert] .stage :global(*), :is([data-state="paused"], [data-state="waiting"]) .stage :global(*) {
     transition: none;
     animation-play-state: paused;
   }
@@ -159,7 +159,8 @@ const features = [
   .playback svg { width: 1.15em; }
   .playback:hover { color: white; }
   .playback path { display: none; }
-  [data-state="running"] .pause, [data-state="paused"] .play, [data-state="complete"] .replay { display: block; }
+  :is([data-state="running"], [data-state="waiting"]) .pause,
+  [data-state="paused"] .play, [data-state="complete"] .replay { display: block; }
   @media (prefers-reduced-motion: reduce), (scripting: none) {
     .playback { visibility: hidden; }
   }
@@ -174,7 +175,7 @@ const features = [
     .playback { grid-area: 2 / 2; align-self: start; margin: 1rem 0 0 -.5rem; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    [role="tabpanel"]:not([inert]) { animation: reveal .18s ease-out; }
+    .panels[data-changed] [role="tabpanel"]:not([inert]) { animation: reveal .18s ease-out; }
     @keyframes reveal { from { opacity: .38; } }
   }
 </style>

@@ -45,8 +45,8 @@ export const results = [
   })),
   ...tips.map(tip => entry(tip.title, '사용 팁', '#tip-' + tip.id, tip.keywords, [
     { kind: 'path', text: tip.path },
-    { kind: 'description', text: tip.how },
-    { kind: 'description', text: tip.result },
+    { kind: 'description', text: tip.steps.join(' ') },
+    { kind: 'description', text: typeof tip.result === 'string' ? tip.result : tip.result.flat().join(' ') },
   ])),
   entry(install.title, '설치 안내', '#install', install.keywords, []),
 ];

@@ -1,18 +1,21 @@
 ---
 import TipDemo from './TipDemo.astro';
 import TipHand from './TipHand.astro';
+interface Props { expanded?: boolean }
+const { expanded = false } = Astro.props;
 const exercises = [
   { name: '벤치 프레스', kg: 60 },
   { name: '시티드 로우', kg: 40 },
 ];
 ---
-<TipDemo id="swipe" playback={{ name: '종목 이동', result: '종목 2 / 2' }}>
-  <div class="exercise" data-phase="done" role="img" aria-label="60kg 벤치 프레스에서 왼쪽으로 밀어 40kg 시티드 로우를 봅니다. 두 종목 모두 완료한 세트는 0개입니다.">
+<TipDemo expanded={expanded} id="swipe" playback={{ name: '종목 이동', result: '종목 2 / 2' }}>
+  <div class:list={['exercise', { expanded }]} data-phase="done" role="img" aria-label="60kg 벤치 프레스에서 왼쪽으로 밀어 40kg 시티드 로우를 봅니다. 두 종목 모두 완료한 세트는 0개입니다.">
     <div class="viewport">
       <div class="track">
         {exercises.map(({name, kg}, i) => (
           <div class="page">
             <b><span>0{i + 1}.</span> {name}</b>
+            {expanded && <div class="labels"><span>진행 중량</span><span>세트 기록</span></div>}
             <div class="stats"><strong>{kg}<small> kg</small></strong><span>0/3세트</span></div>
           </div>
         ))}
@@ -32,7 +35,7 @@ const exercises = [
     scene.style.setProperty('--x', (79 - 62 * drag) + '%');
     scene.style.setProperty('--touch', String(ease(1150, 220) - ease(2810, 190)));
     if (elapsed < 1150) return { phase: 'initial', label: '종목 1 / 2' };
-    if (elapsed < 3070) return { phase: 'drag', label: '왼쪽으로 밀기' };
+    if (elapsed < 3070) return { phase: 'drag', label: scene.classList.contains('expanded') ? '본문을 왼쪽으로 밀어요' : '왼쪽으로 밀기' };
     return { phase: 'done', label: '종목 2 / 2' };
   });
 </script>
@@ -50,4 +53,13 @@ const exercises = [
   .stats { display: flex; justify-content: space-between; align-items: baseline; color: var(--secondary); font-size: .94em; }
   strong { color: #93cbff; font-size: 1.35em; }
   small { font-size: .76em; }
+  .expanded { margin: .85em; --y: 78%; }
+  .expanded .page { height: 9.7em; padding: 1em; align-content: start; }
+  .expanded b { font-size: 1.28em; }
+  .labels {
+    display: flex; justify-content: space-between; border-top: 1px solid #404653;
+    padding-top: .7em; margin-top: .45em; color: var(--secondary); font-size: .93em;
+  }
+  .expanded .stats { font-size: 1.12em; color: var(--text); font-weight: 650; }
+  .expanded .stats span { align-self: center; }
 </style>
