@@ -1,0 +1,16 @@
+---
+interface Props { touch?: boolean }
+const { touch } = Astro.props;
+---
+<svg class:list={{ touch }} aria-hidden="true" viewBox="0 0 36 40" fill="white" stroke="#143353" stroke-width="1.6" stroke-linejoin="round">
+  {touch && <circle cx="13" cy="6" r="10" stroke="#329aff99" stroke-width="7" fill="#a8d7ffbb" />}
+  <path d="M10 23V6a3 3 0 0 1 6 0v11-3a3 3 0 0 1 6 0v3-1a3 3 0 0 1 6 0v4-1a3 3 0 0 1 6 0v7c0 8-5 12-12 12h-2c-6 0-9-3-12-7L2 23c-2-3 2-6 5-3Z"/>
+</svg>
+<style>
+  .touch {
+    position: absolute; z-index: 1; pointer-events: none; overflow: visible; width: 1.75em;
+    left: calc(var(--x) - .63em); top: calc(var(--y) - .29em); opacity: var(--touch, 1);
+    transform-origin: 36% 15%; transform: rotate(-18deg) scale(var(--scale, 1));
+    filter: drop-shadow(0 2px 2px #0005);
+  }
+</style>

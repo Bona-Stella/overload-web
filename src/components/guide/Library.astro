@@ -2,6 +2,8 @@
 import Installation from './Installation.astro';
 import Icon from './Icon.astro';
 import TipArt from './TipArt.astro';
+import TipDetail from './TipDetail.astro';
+import SwapTip from './SwapTip.astro';
 import { categories, groups, tips, topics } from './catalog';
 interface Props { tipIds?: string[] }
 const { tipIds } = Astro.props;
@@ -21,6 +23,13 @@ const { tipIds } = Astro.props;
   </section>}
   {tips.filter(tip => !tipIds || tipIds.includes(tip.id)).map(tip => {
     const topic = topics.find(topic => topic.id === tip.topic);
+    if (tip.id === 'swap') return (
+      <section id="tip-swap">
+        <TipDetail tip={tip} topic={topic}>
+          <SwapTip expanded />
+        </TipDetail>
+      </section>
+    );
     return (
       <section id={'tip-' + tip.id}>
         <small>{tip.path}</small>

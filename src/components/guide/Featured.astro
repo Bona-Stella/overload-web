@@ -1,7 +1,19 @@
 ---
-import { featured, tips } from './catalog';
+import { tips } from './catalog';
 import Icon from './Icon.astro';
-import TipArt from './TipArt.astro';
+import SwapTip from './SwapTip.astro';
+import SwipeTip from './SwipeTip.astro';
+import RepsTip from './RepsTip.astro';
+import InfoTip from './InfoTip.astro';
+import SyncTip from './SyncTip.astro';
+
+// The carousel has its own order, independent of the full tip library.
+const demos = { swap: SwapTip, swipe: SwipeTip, reps: RepsTip, info: InfoTip, sync: SyncTip };
+const featured = Object.entries(demos).map(([id, Demo]) => {
+  const tip = tips.find(item => item.id === id);
+  if (!tip?.caption) throw new Error(`대표 팁 문구를 확인하세요. ${id}`);
+  return { ...tip, Demo };
+});
 ---
 <section aria-labelledby="featured-heading" aria-roledescription="캐러셀">
   <div class="heading">
@@ -10,15 +22,15 @@ import TipArt from './TipArt.astro';
   </div>
   <div class="carousel">
     <div class="cards" aria-live="polite">
-      {featured.map((tip, i) => (
-        <a href={'#tip-' + tip.id} class="feature" aria-hidden={i !== 0} draggable="false">
-          <span>
-            <strong>{tip.title}</strong>
-            <span class="caption">{tip.caption}</span>
+      {featured.map(({ id, title, caption, Demo }, i) => (
+        <div class="feature" aria-hidden={i !== 0}>
+          <a href={'#tip-' + id} draggable="false">
+            <strong>{title}</strong>
+            <span class="caption">{caption}</span>
             <span class="more">방법 보기 <Icon name="next" /></span>
-          </span>
-          <span class="art"><TipArt id={tip.id} /></span>
-        </a>
+          </a>
+          <Demo />
+        </div>
       ))}
     </div>
     <div class="dots" role="group" aria-label="대표 팁 선택" hidden>
@@ -32,7 +44,7 @@ import TipArt from './TipArt.astro';
 <script>
   const carousel = document.querySelector<HTMLElement>('.carousel')!;
   const cards = carousel.querySelector<HTMLElement>('.cards')!;
-  const slides = [...cards.querySelectorAll('a')];
+  const slides = [...cards.querySelectorAll<HTMLElement>('.feature')];
   const dots = carousel.querySelector<HTMLElement>('.dots')!;
   const controls = [...dots.querySelectorAll('button')];
   let current = 0;
@@ -56,7 +68,8 @@ import TipArt from './TipArt.astro';
     event.preventDefault();
     const focusDots = dots.contains(document.activeElement);
     show(keys[event.key as keyof typeof keys]);
-    (focusDots ? controls : slides)[current].focus({ preventScroll: true });
+    const target = focusDots ? controls[current] : slides[current].querySelector('a')!;
+    target.focus({ preventScroll: true });
   });
 
   let start: Touch | undefined;
@@ -82,11 +95,13 @@ import TipArt from './TipArt.astro';
   .cards { display: grid; touch-action: pan-y pinch-zoom; }
   @container guide (max-width: 16rem) {
     .cards .feature { flex-direction: column-reverse; align-items: flex-start; padding: .7rem; }
-    .cards .art { width: 4rem; }
+    .cards .feature a { flex: 1; padding-block: 0; }
     .feature .more { margin-top: .5rem; }
     .dots button { min-height: max(44px, 1.5rem); }
   }
   .feature {
+    position: relative;
+    min-height: 8.1875rem;
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
@@ -95,14 +110,21 @@ import TipArt from './TipArt.astro';
     border: 1px solid #264668;
     background: linear-gradient(114deg, #162437, #12325a);
     border-radius: 1rem;
-    padding: clamp(.85rem, 3.6vw, 1.125rem) clamp(1rem, 4vw, 1.5rem);
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
     line-height: 1.4;
     touch-action: pan-y pinch-zoom;
   }
   .feature[aria-hidden="true"] { visibility: hidden; }
-  .art { flex: none; width: min(31%, 7.4rem); }
+  .feature a {
+    display: flex; flex-direction: column; align-self: stretch; justify-content: space-between;
+    padding-block: clamp(.85rem, 3.6vw, 1.125rem);
+    touch-action: pan-y pinch-zoom;
+  }
+  .feature a::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; z-index: 1; }
+  .feature a:focus-visible { outline: none; }
+  .feature a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 4px; }
   strong { display: block; font-size: 1.15rem; text-wrap: balance; letter-spacing: -.04em; }
-  .caption { display: block; color: #c5d8ed; font-size: .925rem; margin-top: .3rem; }
+  .caption { display: block; color: #c5d8ed; font-size: .925rem; margin-top: .3rem; text-wrap: balance; }
   .more { display: flex; gap: .2rem; align-items: center; margin-top: .95rem; color: #8cc9ff; font-size: .9rem; font-weight: 650; }
   .more :global(svg) { width: 1em; }
   .dots:not([hidden]) { display: flex; justify-content: center; flex-wrap: wrap; }
@@ -116,7 +138,6 @@ import TipArt from './TipArt.astro';
   @media (max-width: 23rem) {
     h2 { font-size: 1.075rem; }
     .heading a { font-size: .85rem; }
-    .art { width: 25%; }
     strong { font-size: 1.06rem; }
     .caption { font-size: .875rem; }
   }

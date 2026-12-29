@@ -1,0 +1,53 @@
+---
+import TipDemo from './TipDemo.astro';
+import TipHand from './TipHand.astro';
+const exercises = [
+  { name: '벤치 프레스', kg: 60 },
+  { name: '시티드 로우', kg: 40 },
+];
+---
+<TipDemo id="swipe" playback={{ name: '종목 이동', result: '종목 2 / 2' }}>
+  <div class="exercise" data-phase="done" role="img" aria-label="60kg 벤치 프레스에서 왼쪽으로 밀어 40kg 시티드 로우를 봅니다. 두 종목 모두 완료한 세트는 0개입니다.">
+    <div class="viewport">
+      <div class="track">
+        {exercises.map(({name, kg}, i) => (
+          <div class="page">
+            <b><span>0{i + 1}.</span> {name}</b>
+            <div class="stats"><strong>{kg}<small> kg</small></strong><span>0/3세트</span></div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <TipHand touch />
+  </div>
+</TipDemo>
+
+<script>
+  import { playTip } from './tip-playback';
+  playTip('swipe', 3650, (scene, elapsed, ease) => {
+    // The next page follows the drag, then settles independently on release.
+    const drag = ease(1580, 1230);
+    const settle = ease(2810, 260);
+    scene.style.setProperty('--slide', String(.62 * drag + .38 * settle));
+    scene.style.setProperty('--x', (79 - 62 * drag) + '%');
+    scene.style.setProperty('--touch', String(ease(1150, 220) - ease(2810, 190)));
+    if (elapsed < 1150) return { phase: 'initial', label: '종목 1 / 2' };
+    if (elapsed < 3070) return { phase: 'drag', label: '왼쪽으로 밀기' };
+    return { phase: 'done', label: '종목 2 / 2' };
+  });
+</script>
+
+<style>
+  .exercise { position: relative; --y: 96%; --x: 17%; --touch: 0; --slide: 1; }
+  .viewport { overflow: clip; border-radius: .6em; }
+  .track { display: flex; gap: .5em; transform: translateX(calc((-100% - .5em) * var(--slide))); }
+  .page {
+    flex: 0 0 100%; display: grid; align-content: center; gap: .32em; height: var(--scene-height);
+    background: #242933; padding-inline: .42em; border-radius: .6em;
+  }
+  b { font-size: 1.08em; letter-spacing: -.04em; }
+  b span { color: #83c1ff; }
+  .stats { display: flex; justify-content: space-between; align-items: baseline; color: var(--secondary); font-size: .94em; }
+  strong { color: #93cbff; font-size: 1.35em; }
+  small { font-size: .76em; }
+</style>

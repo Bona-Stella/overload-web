@@ -1,0 +1,81 @@
+---
+interface Props {
+  id: string;
+  expanded?: boolean;
+  playback?: { name: string; result: string };
+}
+const { id, playback, expanded } = Astro.props;
+---
+<div class:list={['tip-demo', { expanded }]} data-demo={id}>
+  {playback && <div class="bar">
+    <span class="status" data-phase="done" aria-hidden="true">
+      {id !== 'swipe' && <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m2 8 4 4 8-8"/></svg>}
+      <span>{playback.result}</span>
+    </span>
+    <button type="button" data-name={playback.name} hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+        <path class="play" d="M6 4l14 8-14 8Z"/>
+        <path class="again" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/>
+      </svg>
+    </button>
+  </div>}
+  <slot />
+</div>
+
+<style>
+  .tip-demo {
+    flex: none;
+    --scene-height: 4.46em;
+    --full-height: calc(2.36em + var(--scene-height));
+    --done: #74a68a;
+    height: calc(var(--full-height) + 1.15em + 2px);
+    width: clamp(7.4rem, 44%, 13rem);
+    font-size: clamp(.75rem, 3.6cqi, .825rem);
+    line-height: 1.25;
+    background: var(--card);
+    border: 1px solid #40526a;
+    border-radius: 1em;
+    padding: .45em .48em .7em;
+    margin-block: .65rem;
+    box-shadow: 0 .35em 1em #060f1e36;
+  }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 2em; margin: 0 .18em .36em .35em;
+  }
+  .status { display: flex; align-items: center; gap: .25em; font-size: .96em; font-weight: 650; color: #91cbff; }
+  .status[data-phase="initial"] { color: var(--secondary); }
+  .status svg { width: 1.1em; }
+  .status:not([data-phase="done"]) svg, button path { display: none; }
+  [data-mode="play"] .play, [data-mode="pause"] .pause, [data-mode="again"] .again { display: block; }
+  button {
+    position: relative; z-index: 2; width: 1.9em; height: 1.9em; border-radius: 50%;
+    background: #2b3039; color: #d2e4f8; touch-action: pan-y pinch-zoom;
+  }
+  button::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  button svg { width: 1.16em; margin: auto; }
+  button[data-mode="again"] { background: #163e66; color: #96d0ff; }
+  @media (hover: hover) {
+    button:hover { color: white; background: #1266b8; }
+  }
+  @container guide (max-width: 16rem) {
+    .tip-demo { width: min(100%, 13rem); align-self: center; margin-block: 0 1em; }
+  }
+  .tip-demo.expanded {
+    display: flex; flex-direction: column; isolation: isolate;
+    width: 100%; height: auto; padding: 0; margin: 1rem 0;
+    font-size: clamp(12px, 4.6cqi, 1rem);
+    background: #13161c; border-color: #343e4c; box-shadow: none;
+  }
+  .expanded .bar {
+    order: 1; background: #162b43; border-radius: 0 0 1em 1em;
+    min-height: 3.35em; height: auto; margin: 0; padding: .12em .5em .12em 1em; gap: .3em;
+  }
+  .expanded .status { font-size: 1em; gap: .4em; color: #a6d5ff; }
+  .expanded .status svg { flex: none; }
+  .expanded .status[data-phase="initial"] { color: var(--secondary); }
+  .expanded button { width: 2.35em; height: 2.35em; background: #254666; color: #cce6ff; flex: none; }
+  .expanded button[data-mode="again"], .expanded button:hover { background: #086eca; color: white; }
+  .expanded button svg { width: 1.35em; }
+</style>

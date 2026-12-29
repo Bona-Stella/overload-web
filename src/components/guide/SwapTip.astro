@@ -1,0 +1,137 @@
+---
+import TipDemo from './TipDemo.astro';
+import TipHand from './TipHand.astro';
+interface Props { expanded?: boolean }
+const { expanded = false } = Astro.props;
+const days = ['월', '화', '수', '목', '금', '토', '일'];
+const plans = ['상체', '하체', '휴식', '상체', '하체', '휴식', '휴식'];
+---
+<TipDemo id="swap" expanded={expanded} playback={{ name: '요일 교환', result: expanded ? '월요일 휴식 · 수요일 상체' : '교환 완료' }}>
+  {expanded && <div class="preset" aria-hidden="true">
+    <span>01</span>기본 일정
+    <span class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12l5 5L20 6"/></svg>진행중</span>
+  </div>}
+  <div class:list={['week', { expanded }]} data-phase="done" role="img" aria-label="월요일 상체를 길게 눌러 수요일 휴식에 놓으면 월요일은 휴식, 수요일은 상체가 됩니다. 화요일은 하체로 유지됩니다.">
+    {days.slice(0, expanded ? 7 : 3).map((day, i) => (
+      <b>{expanded && <small>{i ? '0' + (i + 1) : ''}</small>}{day}</b>
+    ))}
+    <span class="upper">{plans[0]}</span>
+    <span class="lower">{plans[1]}</span>
+    <span class="rest">{plans[2]}</span>
+    {expanded && plans.slice(3).map(plan => <span class="fixed">{plan}</span>)}
+    <span class="finger"><TipHand /></span>
+  </div>
+</TipDemo>
+
+<script>
+  import { playTip } from './tip-playback';
+  playTip('swap', 5150, (demo, elapsed, ease) => {
+    const phase = elapsed < 1100 ? 'initial' : elapsed < 2350 ? 'hold' : elapsed < 4400 ? 'drag' : 'done';
+    // Both assignments travel below Tuesday. Release the finger before returning the rest day.
+    const touch = ease(1100, 350) - ease(3600, 210);
+    demo.style.setProperty('--travel', String(ease(2350, 1150)));
+    demo.style.setProperty('--touch', String(touch));
+    demo.style.setProperty('--press', String(ease(1450, 720) * touch));
+    demo.style.setProperty('--arc', String(ease(2150, 510) - ease(3190, 440)));
+    demo.style.setProperty('--return', String(ease(3780, 650)));
+    demo.style.setProperty('--dip', String(ease(3270, 280) - ease(4220, 280)));
+    demo.style.setProperty('--rest', String(1 - ease(3150, 220) + ease(3780, 150)));
+    demo.style.setProperty('--glow', String(ease(4400, 170) - ease(4620, 530)));
+    const labels = demo.classList.contains('expanded')
+      ? { initial: '월요일 상체 · 수요일 휴식', hold: '월요일을 길게 눌러요', drag: '수요일에 끌어 놓아요', done: '월요일 휴식 · 수요일 상체' }
+      : { initial: '주간 일정', hold: '길게 누르기', drag: '끌어 놓기', done: '교환 완료' };
+    return { phase, label: labels[phase] };
+  });
+</script>
+
+<style>
+  .week {
+    --travel: 1;
+    --arc: 0;
+    --return: 1;
+    --dip: 0;
+    --rest: 1;
+    --touch: 0;
+    --press: 0;
+    --glow: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+    align-items: center; position: relative; padding-block: .45em .25em; gap: .36em 0;
+    isolation: isolate;
+  }
+  b { color: var(--muted); font-size: 1.12em; }
+  b:first-child { color: #70baff; }
+  .week > span { font-weight: 650; line-height: 2em; position: relative; }
+  .upper, .finger {
+    grid-area: 2 / 1;
+    transform: translate(calc(200% * var(--travel)), calc(1.65em * var(--arc)));
+  }
+  .lower { grid-area: 2 / 2; }
+  .rest {
+    grid-area: 2 / 3; color: var(--secondary);
+    transform: translate(calc(-200% * var(--return)), calc(1.65em * var(--dip)));
+    opacity: var(--rest);
+  }
+  .week[data-phase="done"] .rest { color: #c0e1ff; }
+  .upper { z-index: 1; color: white; }
+  .upper::before, .rest::before, .week::before, .week::after {
+    content: ''; position: absolute; inset: 0 .15em; border-radius: 3em; z-index: -1;
+  }
+  .upper::before {
+    inset-block: .14em; background: #0b70d3; opacity: var(--press);
+    box-shadow: inset 0 0 0 1px var(--highlight), 0 .2em .4em #050d1f55;
+  }
+  .rest::before {
+    inset-block: .14em; background: #2a3e55; opacity: var(--dip);
+    box-shadow: inset 0 0 0 1px #5587b7;
+  }
+  .week::before { grid-column: 1 / 2; background: #163454; box-shadow: inset 0 0 0 1px #387abc; }
+  .week::after { grid-column: 3 / 4; }
+  .week[data-phase="drag"]::before { background: none; box-shadow: none; }
+  .week[data-phase="drag"]::after {
+    outline: 1px dashed #69b7ff; outline-offset: -1px; background: #153351;
+  }
+  .week[data-phase="done"] b:nth-child(3) { color: #70baff; }
+  .week[data-phase="done"]::before, .week[data-phase="done"]::after {
+    box-shadow: inset 0 0 0 1px rgb(75 168 255 / calc(.5 + var(--glow) * .5));
+    background: rgb(0 133 254 / calc(.12 + var(--glow) * .2));
+  }
+  .week[data-phase="done"]::after { background: rgb(0 133 254 / calc(.31 + var(--glow) * .25)); }
+  .finger {
+    align-self: stretch; z-index: 2; opacity: var(--touch);
+    translate: calc(1.57em * var(--arc)) calc(-.96em * var(--arc));
+  }
+  .finger::before {
+    content: ''; position: absolute; left: 50%; top: 92%; width: 1em; aspect-ratio: 1;
+    border-radius: 50%; transform: translate(-50%, -50%) scale(calc(.6 + .4 * var(--press) - .38 * var(--arc)));
+    background: #ffffffcd; box-shadow: 0 0 0 .25em #359fffaa, 0 0 0 .55em #168cff44;
+  }
+  .finger :global(svg) {
+    position: absolute; top: 78%; left: calc(50% - .65em); width: 1.85em; transform-origin: 36% 14%;
+    transform: rotate(calc(-20deg - 56deg * var(--arc))) scale(.94); filter: drop-shadow(0 2px 2px #0005);
+  }
+  .preset {
+    display: flex; align-items: center; gap: .45em; font-size: 1.12em; font-weight: 680;
+    margin: .8em .9em .65em;
+  }
+  .preset > span:first-child {
+    display: grid; place-items: center; width: 2em; height: 2em; border-radius: .45em;
+    font-size: .76em; background: #25282f; border: 1px solid #393e48;
+  }
+  .active {
+    display: flex; align-items: center; gap: .25em; margin-left: auto; padding: .38em .75em;
+    background: #132d4b; border: 1px solid var(--electric-blue); border-radius: 2em; font-size: .78em;
+  }
+  .active svg { width: 1.1em; color: #78dbaa; }
+  .expanded {
+    grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 2.5% 1.65em;
+    padding-block: .72em .35em; gap: .32em 0;
+  }
+  .expanded b { display: grid; gap: .35em; }
+  small {
+    display: grid; place-items: center; height: 1.25em; font-weight: 520; font-size: .78em;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  small:empty::before { content: ''; width: .53em; aspect-ratio: 1; background: var(--highlight); border-radius: 50%; }
+  .expanded > span { font-size: .94em; }
+  .expanded :is(.lower, .fixed) { color: var(--secondary); }
+</style>
