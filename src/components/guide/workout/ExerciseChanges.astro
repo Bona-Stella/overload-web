@@ -1,0 +1,104 @@
+---
+import ExerciseUI from './ExerciseUI.astro';
+import GuideFigure from '../GuideFigure.astro';
+
+interface Props {
+  original: [string, string];
+  alternative: string;
+  actions: { title: string; label: string; record: string; goal: string; assessment: string }[];
+}
+const { original: [bench, row], alternative, actions } = Astro.props;
+const changes = [
+  { id: 'replace', list: [alternative, row] },
+  { id: 'add', list: [bench, alternative, row] },
+  { id: 'remove', list: [row] },
+];
+---
+<div class="changes">
+  <div class="preview">
+    <div class="caption">앱 화면 예시</div>
+    <GuideFigure label="앱 편집 화면 예시. 다음 종목 추가, 현재 종목 교체, 현재 종목 제외 순서로 표시돼요.">
+      <ExerciseUI view="replace" />
+    </GuideFigure>
+  </div>
+  <div class="compare">
+    <div class="before"><strong>처음 순서</strong><span>{bench} → {row}</span></div>
+    <fieldset>
+      <legend>결과 비교</legend>
+      <div class="choices">
+        {actions.map((action, i) => (
+          <label>
+            <input type="radio" name="exercise-change" value={changes[i].id} checked={i === 0} aria-label={action.title} />
+            {action.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="results" aria-live="polite" aria-atomic="true">
+      {actions.map((action, i) => (
+        <div class="outcome" data-result={changes[i].id}>
+          <h3>{action.title} 후</h3>
+          <ol>
+            {changes[i].list.map((name, index) => (
+              <li><span>0{index + 1}</span>{name}{name === alternative && <b>{action.label}</b>}</li>
+            ))}
+          </ol>
+          <dl>
+            <dt>수행 기록</dt><dd>{action.record}</dd>
+            <dt>처음 목표</dt><dd>{action.goal}</dd>
+            <dt>중량 평가와 종료 추천</dt><dd>{action.assessment}</dd>
+          </dl>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .changes { margin-top: 1.2rem; }
+  .caption { color: var(--muted); font-size: .9rem; margin-bottom: .45rem; }
+  .preview :global(figure) { margin-top: 0; }
+  .compare { border-radius: 1.15rem; border: 1px solid #344b66; background: #16253a; padding: 1rem; }
+  .before { display: flex; flex-wrap: wrap; gap: .2rem .85rem; align-items: baseline; }
+  .before strong, legend { font-size: .93rem; color: #adcae9; font-weight: 620; }
+  fieldset { margin: .8rem 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: .4rem; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
+  label {
+    position: relative; display: grid; place-items: center; min-height: var(--touch);
+    color: var(--secondary); border-radius: .7rem; font-weight: 650;
+    border: 1px solid #435269; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  label:has(:checked) { font-weight: 780; color: #d5eaff; background: #183d63; border-color: var(--highlight); }
+  .results { display: grid; }
+  .outcome { grid-area: 1 / 1; visibility: hidden; }
+  .compare:has([value="replace"]:checked) [data-result="replace"],
+  .compare:has([value="add"]:checked) [data-result="add"],
+  .compare:has([value="remove"]:checked) [data-result="remove"] { visibility: visible; }
+  .changes:has([value="replace"]:checked) :global([data-action="replace"]),
+  .changes:has([value="add"]:checked) :global([data-action="add"]),
+  .changes:has([value="remove"]:checked) :global([data-action="remove"]) {
+    outline: 1.5px solid #5caeff; background: #173457;
+  }
+  h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
+  ol { list-style: none; padding: .35rem .85rem; background: var(--onyx); border-radius: .8rem; }
+  li { display: flex; align-items: center; gap: .65rem; padding-block: .55rem; font-weight: 620; }
+  li + li { border-top: 1px solid var(--line); }
+  li span { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  li b { margin-left: auto; color: var(--focus); font-size: .85rem; }
+  dl, dd { margin: 0; }
+  dt { margin-top: 1rem; font-size: .92rem; color: var(--focus); font-weight: 680; }
+  dd { margin-top: .2rem; line-height: 1.65; color: #dae2ee; text-wrap: pretty; }
+  @container article (min-width: 37rem) {
+    .changes { display: grid; grid-template-columns: 2fr 3fr; gap: 1rem; }
+  }
+  @container article (max-width: 15rem) {
+    .compare { padding: .6rem; }
+    .choices { grid-template-columns: 1fr; }
+    ol { padding-inline: .45rem; }
+    li { display: grid; grid-template-columns: auto 1fr; gap: .15rem .4rem; align-items: baseline; }
+    li b { grid-column: 2; margin: 0; }
+  }
+</style>

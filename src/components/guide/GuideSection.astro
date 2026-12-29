@@ -14,6 +14,7 @@ const { section, number, note } = Astro.props;
   {section.questions?.map((item, index) => (
     <details id={questionId(section.id, index)}>
       <summary>{item.question}<Icon name="next" /></summary>
+      <slot name={questionId(section.id, index)} />
       <p>{item.answer}</p>
     </details>
   ))}

@@ -2,11 +2,12 @@
 interface Props {
   id: string;
   expanded?: boolean;
+  inline?: boolean;
   playback?: { name: string; result: string };
 }
-const { id, playback, expanded } = Astro.props;
+const { id, playback, expanded, inline } = Astro.props;
 ---
-<div class:list={['tip-demo', { expanded }]} data-demo={id}>
+<div class:list={['tip-demo', { expanded }]} data-demo={id} data-inline={inline}>
   {playback && <div class="bar">
     <span class="status" data-phase="done" aria-hidden="true">
       {id !== 'swipe' && <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m2 8 4 4 8-8"/></svg>}

@@ -1,0 +1,94 @@
+---
+import TipDemo from '../TipDemo.astro';
+import TipHand from '../TipHand.astro';
+import Sample from './Sample.astro';
+import ExerciseUI from './ExerciseUI.astro';
+
+interface Props { copy: Record<string, string> }
+const { copy } = Astro.props;
+const rows = ['벤치 프레스', '시티드 로우'];
+---
+<div class="order-demo">
+  <TipDemo expanded inline id="workout-order" playback={{name: '종목 순서 변경', result: copy.done}}>
+    <div class="stage" role="img" aria-label={copy.label} data-phase="done" data-copy={JSON.stringify(copy)}>
+      <div class="list">
+        <Sample>
+          <div class="line"><div class="title">이번 운동 종목</div><small>자동 시연</small></div>
+          <small>핸들을 드래그하거나 위·아래 방향키로 같은 구획 안에서 순서를 바꿀 수 있습니다.</small>
+          <div>
+            <small>WEIGHT</small>
+            {rows.map((name, i) => (
+              <div class="row">
+                <span class="number"><span>0{i + 1}</span><span>0{2 - i}</span></span>
+                <div class="exercise">{name}<small>{1 - i}/3세트 완료</small></div>
+                <span class="handle">
+                  <svg viewBox="0 0 16 20" fill="currentColor">
+                    {[4, 10, 16].map(y => <><circle cx="5" cy={y} r="1.8"/><circle cx="11" cy={y} r="1.8"/></>)}
+                  </svg>
+                  {i === 1 && <TipHand touch />}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div class="line">
+            <div class="pill">목록 닫기</div>
+            <div class="pill primary">변경하기<TipHand touch /></div>
+          </div>
+        </Sample>
+      </div>
+      <div class="result"><ExerciseUI view="applied" /></div>
+    </div>
+  </TipDemo>
+</div>
+
+<script>
+  import { playTip } from '../tip-playback';
+
+  const stage = document.querySelector<HTMLElement>('.order-demo .stage')!;
+  const copy = JSON.parse(stage.dataset.copy!);
+  playTip('workout-order', 7000, (scene, elapsed, ease) => {
+    const phase = elapsed < 1300 ? 'initial' : elapsed < 2300 ? 'hold' : elapsed < 3900 ? 'drag'
+      : elapsed < 5300 ? 'ready' : elapsed < 6100 ? 'apply' : 'done';
+    // Preview positions during the drag. Renumber and enable Apply only on release.
+    scene.style.setProperty('--lift', String(ease(2300, 1300)));
+    scene.style.setProperty('--shift', String(ease(2900, 490)));
+    scene.style.setProperty('--finger', String(ease(1550, 300) - ease(3700, 200)));
+    scene.style.setProperty('--tap', String(ease(5300, 270) - ease(5840, 180)));
+    return { phase, label: copy[phase] };
+  });
+</script>
+
+<style>
+  .order-demo { max-width: 25rem; container-type: inline-size; }
+  /* Reserve both screens before the first paint and keep the static result without JS. */
+  @media (scripting: enabled) {
+    .order-demo:not(:has([data-mode])) { visibility: hidden; }
+  }
+  .order-demo :global(.bar) { min-height: max(3.35em, 44px); }
+  .stage { display: grid; isolation: isolate; font-variant-numeric: tabular-nums; }
+  .stage > div { grid-area: 1 / 1; display: grid; }
+  .stage:not([data-phase="done"]) .result, .stage[data-phase="done"] .list { visibility: hidden; }
+  .stage :global(.sample) { border: 0; border-radius: 1em 1em 0 0; }
+  .row {
+    display: grid; grid-template-columns: 9cqi 1fr 12cqi; align-items: center; gap: 2.5cqi;
+    padding-block: 2cqi; border-bottom: 1px solid var(--line);
+  }
+  .row:first-of-type { transform: translateY(calc(100% * var(--shift))); }
+  .row:last-of-type { transform: translateY(calc(-100% * var(--lift))); }
+  .number { background: #292d35; padding-block: 1.8cqi; border-radius: 1.5cqi; text-align: center; }
+  .exercise { padding: 1.5cqi 2.4cqi; border-radius: 2.6cqi; background: var(--card); border: 1px solid #414752; }
+  .row:first-of-type .exercise { border-color: var(--highlight); background: #142841; }
+  .exercise small { display: block; margin-top: .5cqi; }
+  .handle, .primary { position: relative; --x: 50%; --y: 50%; }
+  .handle { padding: 3cqi; color: var(--secondary); --touch: var(--finger); }
+  .handle > svg { width: 5cqi; margin: auto; }
+  [data-phase="hold"] .row:last-of-type .handle,
+  [data-phase="drag"] .row:last-of-type {
+    background: #193458; outline: 1.5px solid var(--highlight); border-radius: 2.6cqi;
+  }
+  [data-phase="drag"] .row:last-of-type { z-index: 1; box-shadow: 0 2cqi 4cqi #0007; }
+  .primary { --x: 77%; --touch: var(--tap); }
+  .stage:not(:is([data-phase="ready"], [data-phase="apply"])) .primary { opacity: .45; }
+  :is([data-phase="ready"], [data-phase="apply"]) .number span:first-child,
+  .stage:not(:is([data-phase="ready"], [data-phase="apply"])) .number span:last-child { display: none; }
+</style>
