@@ -1,0 +1,91 @@
+---
+import Icon from '../Icon.astro';
+interface Props { view: 'week' | 'add' | 'menu' | 'order' | 'rotate' }
+const { view } = Astro.props;
+const menu = ['주간 근육 계획', '주간 일정 이름 변경', '주간 일정 전체 편집', '현재 일정 삭제'];
+const basic = ['01', '기본 일정', '월 상체 · 화 하체 · 목 상체 · 금 하체'];
+const light = ['02', '간편 일정', '월 상체 · 수 하체 · 금 전신'];
+const snapshots = [
+  { label: '추가 전', groups: [{ name: '포함', items: [basic] }, { name: '제외', items: [light] }] },
+  { label: '추가 후', groups: [{ name: '포함', items: [basic, light] }] },
+];
+---
+<div class="mock" data-view={view}>
+  {view === 'order' ? <>
+    {snapshots.map(({ label, groups }) => <div class="snapshot">
+      <div class="label">{label}</div>
+      {groups.map(({name, items}) => (
+      <div class="card">
+        <div class="group">자동 순환 {name} <small>{items.length}개</small></div>
+        {items.map(([number, title, summary]) => (
+          <div class="row">
+            <b class="number">{number}</b>
+            <div class="info"><b>{title}</b><small>{summary}</small></div>
+            <span class:list={['chip', { mark: name === '제외' }]}>{name === '포함' ? '제외' : '추가'}</span>
+            <span class:list={['handle', { mark: items.length > 1 && number === '02', disabled: items.length < 2 }]}>⠿</span>
+          </div>
+        ))}
+      </div>
+      ))}
+    </div>)}
+  </> : view === 'add' ? <>
+    <div class="card"><div class="edit">주간 일정 편집</div></div>
+    <div class="numbers"><span>1</span><span class="mark">＋</span></div>
+  </> : <div class="card">
+    <div class="line">주간 루틴 일정 <span class="active">
+      <svg viewBox="0 0 24 24" width="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6" /></svg>진행중
+    </span></div>
+    <div class="line identity">
+      <b class="number">01</b><strong>기본 일정</strong>
+      <div class="tools">
+        <span class:list={['cycle', { mark: view === 'rotate' }]}><Icon name="cycle" /></span>
+        <svg width="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
+          {[4,10,16].map(y => <rect x="3" y={y} width="18" height="4" rx="1"/>)}
+        </svg>
+        <span class:list={{ mark: view === 'menu' }}>
+          <svg width="18" viewBox="0 0 24 24" fill="currentColor">{[5,12,19].map(x => <circle cx={x} cy="12" r="2"/>)}</svg>
+        </span>
+      </div>
+    </div>
+    {view === 'menu' && <div class="menu">{menu.map((name, i) => <div class:list={{ mark: i === 2 }}>{name}</div>)}</div>}
+    {view === 'week' && <><slot /><div class="edit">주간 일정 편집</div></>}
+  </div>}
+</div>
+<style>
+  .mock { color: #f0f1f4; line-height: 1.35; font-size: 4cqi; font-weight: 560; }
+  .card { background: var(--card); padding: 4.2cqi; border-radius: 3.6cqi; border: 1px solid #3a404b; }
+  [data-view="week"] .card { box-shadow: 0 3cqi 8cqi #050f1e42; }
+  .line, .tools, .row, .numbers { display: flex; align-items: center; }
+  .line { color: var(--muted); font-size: 3.65cqi; gap: 2cqi; }
+  .active { display: inline-flex; align-items: center; justify-content: center; width: 21cqi; height: 8.8cqi; margin-left: auto; gap: 1cqi; color: var(--text); font-size: 3.3cqi; font-weight: 650; border-radius: 20cqi; background: #132d4b; border: 1px solid var(--electric-blue); }
+  .active svg { width: 4cqi; color: #78dbaa; }
+  .identity { font-size: 4.5cqi; color: var(--text); margin-top: 2cqi; }
+  .number, .tools span, .handle, .numbers span { display: grid; place-items: center; }
+  .number { width: 7cqi; height: 7cqi; border-radius: 1.4cqi; background: #25282f; border: 1px solid #393e48; font-size: 3.35cqi; }
+  .tools { gap: 4.25cqi; color: var(--muted); margin-left: auto; }
+  .tools span, .handle { width: 9cqi; height: 9cqi; }
+  .tools :global(svg) { width: 4.8cqi; }
+  .cycle { color: var(--text); }
+  .cycle.mark { color: #329aff; }
+  .edit, .numbers span { border: 1px solid #3c414b; text-align: center; border-radius: 20cqi; font-weight: 650; }
+  .edit { padding: 3.4cqi; }
+  .numbers { gap: 1.5cqi; margin-top: 3cqi; justify-content: center; }
+  .numbers span { width: 12cqi; height: 12cqi; font-size: 4.7cqi; }
+  .numbers span:first-child { color: var(--highlight); background: #122b45; border-color: var(--electric-blue); }
+  .menu { margin: 1.5cqi 0 0 auto; width: 59cqi; padding: 1cqi; background: #262930; border-radius: 3cqi; box-shadow: 0 1cqi 4cqi #0004; }
+  .menu div { padding: 2.7cqi 3cqi; }
+  .menu div:last-child { color: #a58185; }
+  .group { font-weight: 670; font-size: 4.3cqi; }
+  small { font-size: 3.35cqi; color: var(--muted); font-weight: 500; }
+  .card + .card { margin-top: 2cqi; }
+  .snapshot + .snapshot { margin-top: 5cqi; }
+  .label { color: var(--link); font-size: 4cqi; font-weight: 650; margin-bottom: 2cqi; }
+  .row { gap: 2.4cqi; margin-top: 3.5cqi; }
+  .row .number { width: 9cqi; height: 9cqi; font-size: 3.8cqi; }
+  .info { flex: 1; min-width: 0; }
+  .info small { display: block; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-top: .7cqi; }
+  .chip { background: #2b2e36; padding: 1.2cqi 3cqi; border-radius: 6cqi; font-size: 3.5cqi; }
+  .handle { color: var(--muted); font-size: 6cqi; }
+  .disabled { opacity: .35; }
+  .mark { background: #173457; color: #a3d3ff; border-radius: 2cqi; outline: 1.5px solid #59aeff; }
+</style>

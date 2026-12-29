@@ -1,0 +1,112 @@
+---
+import { Content as Installation } from '../../content/guide/install.md';
+import ButtonLink from '../ui/ButtonLink.astro';
+import { appHref } from '../../config/site';
+
+const devices = [
+  ['iphone', 'iPhone', 'M8 2h8q3 0 3 3v14q0 3-3 3H8q-3 0-3-3V5q0-3 3-3M10 5h4m-3 14h2'],
+  ['android', 'Android', 'M3 16a9 9 0 1 1 18 0ZM7 8 5 5m12 3 2-3M8 12v.5m8-.5v.5M4 20h16'],
+  ['pc', 'PC', 'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M12 17v4m-5 0h10'],
+];
+---
+  <section id="install" class="installation" aria-labelledby="install-title">
+    <h2 id="install-title">앱 설치 안내</h2>
+    <p>{appHref ? '먼저 OVERLOAD 운동 앱을 여세요.' : '앱 공개 후 OVERLOAD 운동 앱을 열어 주세요.'}
+      설치는 <strong>운동 앱 화면</strong>에서 진행하세요. 이 페이지를 추가하면 소개 웹이 저장돼요.</p>
+    <div class="devices" role="group" aria-label="설치할 기기 선택" hidden>
+      {devices.map(([id, label, path]) => (
+        <button type="button" aria-controls={id}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
+          {label}
+        </button>
+      ))}
+    </div>
+    <div class="steps"><Installation /></div>
+    {appHref && <div class="action"><ButtonLink href={appHref}>앱 열기</ButtonLink></div>}
+    <p class="note">메뉴는 브라우저와 버전에 따라 다를 수 있어요. 지원되는 환경에서는 앱의 <strong>설정 → 앱 설치</strong>에서도 안내를 확인할 수 있어요.</p>
+  </section>
+
+
+<script>
+  import { device } from '../device';
+
+  const group = document.querySelector<HTMLElement>('.devices');
+  if (group) setup(group);
+
+  function setup(group: HTMLElement) {
+    const buttons = [...group.querySelectorAll('button')];
+    function select(id: string) {
+      for (const button of buttons) {
+        const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+        button.setAttribute('aria-pressed', String(panel.id === id));
+        panel.hidden = panel.id !== id;
+      }
+    }
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => select(button.getAttribute('aria-controls')!));
+      button.addEventListener('keydown', event => {
+        const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buttons.length - 1 };
+        if (!Object.hasOwn(next, event.key)) return;
+        event.preventDefault();
+        const target = buttons[(next[event.key as keyof typeof next] + buttons.length) % buttons.length];
+        target.focus();
+        target.click();
+      });
+    });
+    select(device() ?? 'iphone');
+    group.hidden = false;
+  }
+</script>
+
+<style>
+  .installation :global(strong), .steps :global(h3) { color: var(--text); }
+  h2 { color: var(--text); margin-bottom: .75rem; }
+  .installation { color: var(--secondary); line-height: 1.6; font-size: 1rem; text-wrap: pretty; }
+  .devices:not([hidden]) { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: 1.65rem; padding: .3rem; background: var(--onyx); border-radius: .85rem; }
+  button { display: flex; align-items: center; justify-content: center; flex: 1 0 auto; gap: .45rem; min-height: max(var(--touch), 2.875rem); border-radius: .6rem; font-weight: 620; }
+  button[aria-pressed="true"] { color: var(--text); background: #2b3544; box-shadow: 0 2px 6px #0002; }
+  button[aria-pressed="true"] svg { color: #74baff; }
+  svg { flex: none; width: 1.28em; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .steps { --icon: 3.75rem; --space: 1.375rem; }
+  .steps :global(h3) { font-size: 1rem; margin: 1.25rem 0 0; }
+  .steps :global(ol) { list-style: none; padding-left: 0; counter-reset: step; }
+  .steps :global(li) {
+    position: relative;
+    counter-increment: step;
+    padding: 1.4rem 0 1.4rem calc(var(--icon) + var(--space));
+    line-height: 1.55;
+  }
+  .steps :global(li + li) { border-top: 1px solid var(--line); }
+  .steps :global(li > strong:first-child) { display: block; margin-bottom: .25rem; font-size: 1.14rem; line-height: 1.4; letter-spacing: -.04em; }
+  .steps :global(li > strong:first-child::before) { content: counter(step, decimal-leading-zero); color: #74baff; margin-right: .55rem; font-variant-numeric: tabular-nums; }
+  .steps :global(li::before), .steps :global(li::after) {
+    content: '';
+    position: absolute;
+    top: calc(50% - var(--icon) / 2);
+    left: 0;
+    width: var(--icon);
+    height: var(--icon);
+    background: #16283c;
+    border-radius: 30%;
+  }
+  .steps :global(li::after) { background: #74baff; mask: var(--sign) center / 52% no-repeat; }
+  .steps :global(li:first-child) { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'%3E%3Ccircle cx='12' cy='5' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='19' r='1.8'/%3E%3C/svg%3E"); }
+  .steps :global(#iphone li:first-child) { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M8 9H5v12h14V9h-3M12 15V2m-5 5 5-5 5 5'/%3E%3C/svg%3E"); }
+  .steps :global(li:nth-child(2)) { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M7 12h10m-5-5v10'/%3E%3C/svg%3E"); }
+  .steps :global(#pc li:nth-child(2)) { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5'/%3E%3C/svg%3E"); }
+  .steps :global(li:last-child) { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12l3 3 5-6'/%3E%3C/svg%3E"); }
+  .note, .steps :global(section > p) { font-size: .94rem; color: var(--muted); }
+  .action, .note { margin-top: 1.25rem; }
+  .action :global(a[data-app-link]) { color: white; text-decoration: none; }
+  @media (max-width: 40rem) {
+    button { font-size: .875rem; gap: .25rem; }
+    .steps { --icon: 2.75rem; --space: .875rem; font-size: .96rem; }
+    .steps :global(li::before), .steps :global(li::after) { top: 1.4rem; }
+  }
+  @container installation (max-width: 17rem) {
+    .steps :global(li) { padding-left: 0; }
+    .steps :global(li::before), .steps :global(li::after) { display: none; }
+    .devices button { flex-basis: 100%; }
+  }
+  .installation { container: installation / inline-size; }
+</style>

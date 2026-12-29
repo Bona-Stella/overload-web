@@ -1,0 +1,132 @@
+---
+import Page from './Page.astro';
+import Icon from '../components/guide/Icon.astro';
+import Library from '../components/guide/Library.astro';
+import { categories, tips } from '../components/guide/catalog';
+
+interface Props {
+  topic: string;
+  lead: string;
+  sections: { id: string; short: string }[];
+  related?: string[];
+}
+const { topic, lead, sections, related = [] } = Astro.props;
+const category = categories.find(c => c.topics.some(t => t.id === topic))!;
+const { title } = category.topics.find(t => t.id === topic)!;
+const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
+---
+<Page title={title} description={lead}>
+  <div class="wrap article-layout">
+    <aside>
+      <a class="category mobile" href={'/guide/#category-' + category.id}><Icon name={category.id} />{category.title}</a>
+      <details open>
+        <summary><Icon name="contents" /> 이 글의 목차 <Icon name="next" /></summary>
+        <nav aria-label="이 글의 목차">
+          {sections.map(({ id, short }, i) => (
+            <a href={'#' + id}><span>{String(i + 1).padStart(2, '0')}</span>{short}</a>
+          ))}
+        </nav>
+      </details>
+    </aside>
+    <article>
+      <a class="category desktop" href={'/guide/#category-' + category.id}><Icon name={category.id} />{category.title}</a>
+      <h1>{title}</h1>
+      <p class="lead">{lead}</p>
+      <slot />
+      {relatedTips.length > 0 && <div class="related">
+        <h2>관련 사용 팁</h2>
+        {relatedTips.map(tip => <a href={'#tip-' + tip.id}>{tip.title}<Icon name="next" /></a>)}
+      </div>}
+      <a class="return" href="/guide/"><Icon name="next" />사용 가이드 전체 보기</a>
+    </article>
+    {related.length > 0 && <Library tipIds={related} />}
+  </div>
+</Page>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.article-layout aside details')!;
+  const links = [...menu.querySelectorAll('a')];
+  const desktop = matchMedia('(min-width: 57rem)');
+  const setMenu = () => { menu.open = desktop.matches; };
+  desktop.addEventListener('change', setMenu);
+  setMenu();
+  function highlight(id: string) {
+    for (const link of links) {
+      if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  for (const link of links) {
+    link.addEventListener('click', () => {
+      if (!desktop.matches) menu.open = false;
+      highlight(link.hash.slice(1));
+    });
+  }
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !desktop.matches) {
+      menu.open = false;
+      menu.querySelector('summary')!.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!desktop.matches && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
+  const visible = new Set<string>();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target.id);
+      else visible.delete(entry.target.id);
+    }
+    const current = links.find(link => visible.has(link.hash.slice(1)));
+    if (current) highlight(current.hash.slice(1));
+  }, { rootMargin: '-80px 0px -50px', threshold: 0 });
+  links.forEach(link => observer.observe(document.getElementById(link.hash.slice(1))!));
+</script>
+
+<style>
+  .article-layout { --content: 66rem; --link: #79bfff; padding-block: 1rem 3rem; }
+  article { min-width: 0; container: article / inline-size; }
+  a, summary { display: flex; align-items: center; gap: .55rem; min-height: var(--touch); }
+  a :global(svg), summary :global(svg) { flex: none; width: 1.2rem; }
+  .category, .return { width: fit-content; color: var(--link); font-weight: 620; font-size: .95rem; }
+  h1 { font-size: clamp(1.85rem, 4vw, 2.75rem); line-height: 1.25; letter-spacing: -.047em; margin: .55rem 0 .85rem; text-wrap: balance; }
+  .lead { color: var(--secondary); font-size: clamp(1.03rem, 2vw, 1.14rem); line-height: 1.7; text-wrap: pretty; }
+  aside { position: sticky; top: env(safe-area-inset-top); z-index: 3; background: var(--onyx); }
+  summary { font-size: .94rem; font-weight: 620; cursor: pointer; list-style: none; justify-content: flex-end; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg:last-child) { transform: rotate(90deg); width: .95rem; }
+  details[open] summary :global(svg:last-child) { transform: rotate(-90deg); }
+  nav a { color: var(--secondary); font-size: .95rem; font-weight: 530; border-left: 2px solid #343945; padding: .4rem .9rem; }
+  nav span { font-size: .8rem; font-variant-numeric: tabular-nums; }
+  nav a[aria-current] { color: var(--link); border-color: var(--highlight); background: linear-gradient(90deg,#128bff15,transparent); }
+  .related { margin-top: 2.75rem; }
+  h2 { font-size: 1.18rem; margin-bottom: .75rem; }
+  .related a { background: var(--card); padding: .9rem 1rem; border-radius: .85rem; justify-content: space-between; margin-block: .5rem; font-weight: 570; }
+  .related :global(svg) { color: var(--link); }
+  .return { margin-top: 1.75rem; }
+  .return :global(svg) { transform: rotate(180deg); }
+  a:hover, summary:hover { color: var(--focus); }
+  @media (max-width: 56.999rem) {
+    .article-layout { --content: 41rem; }
+    .desktop { display: none; }
+    aside { display: flex; justify-content: space-between; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+    aside details { flex-shrink: 0; max-width: 55%; }
+    aside summary, .mobile { gap: .3rem; font-size: clamp(.83rem, 3.75vw, .94rem); }
+    nav { position: absolute; inset: 100% 0 auto; max-height: 65svh; overflow: auto; background: var(--card); padding: .8rem; border-radius: 0 0 .9rem .9rem; box-shadow: 0 1rem 2rem #0006; }
+  }
+  @media (min-width: 57rem) {
+    .mobile { display: none; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 43rem) minmax(13rem, 1fr); column-gap: clamp(3rem, 6vw, 6rem); padding-block: 3rem 4rem; }
+    aside { grid-column: 2; grid-row: 1; align-self: start; top: 2.5rem; max-height: calc(100svh - 3rem); overflow: auto; }
+    article { grid-area: 1 / 1; }
+    summary { justify-content: flex-start; margin-bottom: .5rem; }
+  }
+  @media (max-width: 56.999rem) {
+    .article-layout { container-type: inline-size; }
+    @container (max-width: 17rem) {
+      aside .mobile { display: none; }
+      aside details { max-width: 100%; margin-left: auto; }
+      article .desktop { display: flex; }
+    }
+  }
+</style>

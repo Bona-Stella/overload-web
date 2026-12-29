@@ -1,0 +1,120 @@
+---
+import { results } from './catalog';
+import Icon from './Icon.astro';
+---
+<div role="search" hidden>
+  <div class="field">
+    <Icon name="search" />
+    <input type="search" placeholder="궁금한 기능을 검색하세요" aria-label="기능 검색" autocomplete="off" />
+    <span aria-hidden="true">기능 검색</span>
+    <button type="button" aria-label="검색 초기화" hidden><Icon name="close" /></button>
+  </div>
+  <p role="status"></p>
+  <div class="results" hidden>
+    {results.map(item => (
+      <a href={item.href} data-keywords={item.keywords} data-ready={String(item.ready)}>
+        <span><small>{item.label}</small><strong>{item.title}</strong></span>
+        <Icon name="next" />
+      </a>
+    ))}
+  </div>
+</div>
+
+<script>
+  const search = document.querySelector<HTMLElement>('[role="search"]')!;
+  const input = search.querySelector('input')!;
+  const clear = search.querySelector('button')!;
+  const status = search.querySelector('p')!;
+  const results = search.querySelector<HTMLElement>('.results')!;
+  const browse = document.getElementById('browse')!;
+  const normalize = (value: string) => value.normalize('NFC').toLowerCase().replace(/[\s·›]+/g, '');
+  const entries = [...results.querySelectorAll('a')].map(link => {
+    const title = normalize(link.querySelector('strong')!.textContent);
+    return { link, title, index: title + ' ' + normalize(link.dataset.keywords!) };
+  });
+
+  function update() {
+    const query = normalize(input.value);
+    const words = input.value.trim().split(/\s+/).map(normalize);
+    const matches: { link: HTMLAnchorElement; rank: number }[] = [];
+    for (const { link, title, index } of entries) {
+      link.hidden = !query || !(index.includes(query) || words.every(word => index.includes(word)));
+      if (!link.hidden) {
+        const rank = (title === query ? 4 : 0) + (link.dataset.ready === 'true' ? 2 : 0)
+          + (title.includes(query) ? 1 : 0);
+        matches.push({ link, rank });
+      }
+    }
+    results.append(...matches.sort((a, b) => b.rank - a.rank).map(match => match.link));
+    const count = matches.length;
+    clear.hidden = !input.value;
+    browse.hidden = Boolean(query);
+    results.hidden = count === 0;
+    status.textContent = !query ? '' : count ? '검색 결과 ' + count + '개' : '검색 결과가 없어요. 다른 단어로 검색해 보세요.';
+  }
+  function reset() {
+    input.value = '';
+    update();
+    input.focus();
+  }
+  clear.addEventListener('click', reset);
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing) reset();
+  });
+  // History entries keep the query local to this visit, including non-BFCache returns.
+  window.addEventListener('pagehide', () => {
+    history.replaceState({ ...history.state, guideQuery: input.value }, '');
+  });
+  window.addEventListener('pageshow', () => {
+    if (history.state?.guideQuery !== undefined) input.value = history.state.guideQuery;
+    update();
+  });
+  search.hidden = false;
+  update();
+</script>
+
+<style>
+  .field {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .2rem .25rem .2rem 1rem;
+    background: var(--card);
+    border: 1px solid #343945;
+    border-radius: .875rem;
+    color: var(--muted);
+  }
+  .field:focus-within { outline: 2px solid var(--focus); }
+  input {
+    min-width: 0;
+    flex: 1;
+    min-height: var(--touch);
+    border: 0;
+    outline: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    letter-spacing: inherit;
+    appearance: none;
+  }
+  input::-webkit-search-cancel-button { display: none; }
+  input::placeholder { color: var(--muted); }
+  [role="search"] { container-type: inline-size; }
+  .field span { display: none; }
+  @container (max-width: 16rem) {
+    .field { padding-left: .45rem; gap: .25rem; position: relative; }
+    .field > :global(svg) { display: none; }
+    input::placeholder { color: transparent; }
+    input:placeholder-shown:not(:focus) + span { display: block; position: absolute; pointer-events: none; }
+  }
+  button { min-height: var(--touch); min-width: var(--touch); }
+  .field :global(svg), .results :global(svg) { flex: none; width: 1.3rem; margin-inline: auto; }
+  p:not(:empty) { margin-top: 1.75rem; font-size: 1.075rem; font-weight: 620; }
+  .results:not([hidden]) { display: flex; flex-direction: column; margin-top: .75rem; }
+  a:not([hidden]) { display: flex; align-items: center; gap: .75rem; padding-block: .95rem; border-bottom: 1px solid var(--line); }
+  .results a :global(svg) { margin-right: 0; color: var(--muted); }
+  small { display: block; color: #83c1ff; margin-bottom: .1rem; }
+  a:hover { color: var(--focus); }
+</style>

@@ -1,0 +1,175 @@
+---
+import GuideFigure from '../GuideFigure.astro';
+import ScheduleUI from './ScheduleUI.astro';
+const days = ['월', '화', '수', '목', '금', '토', '일'];
+const plan = ['상체', '하체', '휴식', '상체', '하체', '휴식', '휴식'];
+const steps = [
+  ['조작 예시', '월요일 운동과 수요일 휴식 맞바꾸기'],
+  ['1 / 3 · 길게 누르기', '월요일을 꾹 누르세요.'],
+  ['2 / 3 · 끌어 놓기', '수요일 위로 끌어 놓으세요.'],
+  ['3 / 3 · 교환 완료', '월요일은 휴식, 수요일은 상체 운동이에요.'],
+];
+---
+<div class="swap-demo" data-phase="0">
+  <GuideFigure demo label="주간 루틴 일정 예시. 기본 일정의 월요일 상체 운동과 수요일 휴식을 서로 바꿔요.">
+    <ScheduleUI view="week">
+      <div class="week">
+        {days.map((day, i) => (
+          <div class:list={['day', { source: i === 0, target: i === 2, candidate: i !== 0 && i !== 3 }]}>
+            <span class="date">{i === 0 ? '' : String(i + 1).padStart(2, '0')}</span>
+            <b>{day}</b>
+            <small>{plan[i]}</small>
+            {(i === 0 || i === 2) && <small class="after">{plan[2 - i]}</small>}
+          </div>
+        ))}
+        <svg class="trail" viewBox="0 0 100 24" fill="none" stroke="#82c7ff" stroke-width="2" stroke-linecap="round">
+          <path d="M5 4Q50 37 94 4" stroke-dasharray="4 5" /><path d="M84 4h10l-3 9" />
+        </svg>
+        <span class="finger">
+          <svg viewBox="0 0 36 40" fill="white" stroke="#143353" stroke-width="1.6" stroke-linejoin="round">
+            <path d="M10 23V6a3 3 0 0 1 6 0v11-3a3 3 0 0 1 6 0v3-1a3 3 0 0 1 6 0v4-1a3 3 0 0 1 6 0v7c0 8-5 12-12 12h-2c-6 0-9-3-12-7L2 23c-2-3 2-6 5-3Z"/>
+          </svg>
+        </span>
+      </div>
+    </ScheduleUI>
+    <div slot="controls" class="player" hidden>
+      <button type="button" aria-label="요일 교환 시연 재생">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="22" fill="currentColor">
+          <path class="play" d="M6 3l15 9-15 9Z"/>
+          <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+          <path class="again" fill="none" stroke="currentColor" stroke-width="2.3" d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>
+          <path class="step" fill="none" stroke="currentColor" stroke-width="2.5" d="m9 5 7 7-7 7"/>
+        </svg>
+      </button>
+      <div class="captions" aria-live="polite" aria-atomic="true">
+        {steps.map(([stage, text]) => <div><span>{stage}</span><b>{text}</b></div>)}
+      </div>
+      <div class="progress"></div>
+    </div>
+  </GuideFigure>
+</div>
+<script>
+  const demo = document.querySelector<HTMLElement>('.swap-demo')!;
+  const player = demo.querySelector<HTMLElement>('.player')!;
+  const button = player.querySelector('button')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const captions = [...player.querySelectorAll<HTMLElement>('.captions div')];
+  const times = [0, 1, 1600, 3450];
+  const end = times[3] + 1450;
+  let elapsed = 0;
+  let origin = 0;
+  let frame = 0;
+  let phase = -1;
+
+  function controls() {
+    const mode = elapsed >= end ? 'again' : reduced.matches ? 'step' : frame ? 'pause' : 'play';
+    const labels = { play: elapsed ? '이어서 재생' : '요일 교환 시연 재생', pause: '일시 정지', again: '다시 보기', step: '다음 단계' };
+    button.dataset.mode = mode;
+    button.setAttribute('aria-label', labels[mode]);
+  }
+  function draw() {
+    const next = times.findLastIndex(t => elapsed >= t);
+    if (next !== phase) {
+      phase = next;
+      demo.dataset.phase = String(phase);
+      captions.forEach((caption, i) => { caption.style.visibility = i === phase ? 'visible' : 'hidden'; });
+    }
+    const clamp = (n: number) => Math.max(0, Math.min(n, 1));
+    const x = reduced.matches ? Number(phase >= 2) : clamp((elapsed - times[2]) / 1450);
+    demo.style.setProperty('--move', String(x * x * (3 - 2 * x)));
+    demo.style.setProperty('--press', String(reduced.matches ? 1 : clamp((elapsed - 50) / 400)));
+    // Keep the landing and highlight on the same clock as drag, including pause/resume.
+    const sinceDrop = elapsed - times[3];
+    const glow = clamp(sinceDrop / 180) * clamp((end - elapsed) / 520);
+    demo.style.setProperty('--glow', String(reduced.matches ? 0 : glow));
+    demo.style.setProperty('--progress', String(elapsed / end));
+  }
+  function tick(time: number) {
+    elapsed = Math.min(end, Math.max(1, time - origin));
+    draw();
+    frame = elapsed < end ? requestAnimationFrame(tick) : 0;
+    if (!frame) controls();
+  }
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    controls();
+  }
+  button.addEventListener('click', () => {
+    if (frame) return pause();
+    if (reduced.matches) {
+      elapsed = phase === 3 ? 0 : phase === 2 ? end : times[phase + 1];
+      draw();
+    } else {
+      if (elapsed >= end) { elapsed = 0; draw(); }
+      origin = performance.now() - elapsed;
+      frame = requestAnimationFrame(tick);
+    }
+    controls();
+  });
+  reduced.addEventListener('change', () => {
+    if (phase >= 3) elapsed = end;
+    else if (reduced.matches) elapsed = times[phase];
+    pause();
+    draw();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); }).observe(demo);
+  draw();
+  controls();
+  player.hidden = false;
+</script>
+
+<style>
+  .week {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .8cqi;
+    margin: 4cqi 0 10cqi; position: relative;
+  }
+  .day { display: grid; position: relative; justify-items: center; align-content: center; gap: 1.6cqi; height: 22cqi; border-radius: 10cqi; font-size: 3.9cqi; }
+  .date { height: 4cqi; display: grid; place-items: center; font-size: 3cqi; color: var(--muted); }
+  .source { box-shadow: inset 0 0 0 1px #454951; }
+  .day b { color: var(--muted); }
+  .source b { color: var(--highlight); }
+  .source .date::before { content: ''; width: 1.7cqi; height: 1.7cqi; border-radius: 50%; background: var(--electric-blue); }
+  small { font-size: 2.95cqi; }
+  .after, [data-phase="3"] :is(.target,.source) small:not(.after) { display: none; }
+  [data-phase="3"] .after { display: block; }
+  .finger {
+    position: absolute; width: 14.286%; height: 100%; top: 14%; left: 0; z-index: 2;
+    transform: translateX(calc(200% * var(--move, 0)));
+  }
+  .finger::before {
+    content: ''; position: absolute; top: 83%; left: 50%; width: 4cqi; aspect-ratio: 1; border-radius: 50%;
+    transform: translate(-50%, -50%) scale(calc(.85 + var(--press, 0) * .65));
+    background: white; box-shadow: 0 0 0 1.45cqi #168cffaa, 0 0 0 2.7cqi #0085fe36;
+  }
+  .finger svg { position: absolute; width: 10.5cqi; left: 29%; top: 78%; transform: rotate(-14deg); filter: drop-shadow(0 2px 2px #0005); }
+  .trail { position: absolute; width: 27%; left: 10%; top: 102%; }
+  [data-phase="2"] .trail, [data-phase="3"] :is(.trail,.finger) { display: none; }
+  :is([data-phase="1"],[data-phase="2"]) .candidate { outline: 1px dashed #565e6b; outline-offset: -1px; }
+  :is([data-phase="1"],[data-phase="2"]) .source {
+    z-index: 1; border: 2px solid var(--electric-blue); background: var(--card); box-shadow: 0 1cqi 3cqi #0006;
+    transform: translate(calc((200% + 1.6cqi) * var(--move)), -1cqi);
+  }
+  [data-phase="1"] .source { border-color: rgb(0 133 254 / var(--press)); }
+  [data-phase="1"] .finger::before { opacity: calc(1 - var(--press) * .45); }
+  [data-phase="2"] .target { outline: 2px solid var(--highlight); outline-offset: -2px; background: #263445; }
+  [data-phase="3"] :is(.source,.target) {
+    background: rgb(22 135 255 / calc(.28 * var(--glow)));
+    outline: 2px solid rgb(94 178 255 / var(--glow)); outline-offset: -2px;
+  }
+  .after { color: #a4d7ff; font-weight: 740; transform: scale(calc(1 + .2 * var(--glow))); }
+  .player:not([hidden]) { position: relative; display: flex; align-items: center; gap: .88rem; padding: .85rem 1.05rem; }
+  .player button { flex: none; width: max(var(--touch),2.85rem); aspect-ratio: 1; background: #0877dc; color: white; display: grid; place-items: center; border-radius: 50%; }
+  .player button:hover { background: #0868c1; }
+  .player path { display: none; }
+  [data-mode="play"] .play, [data-mode="pause"] .pause, [data-mode="again"] .again, [data-mode="step"] .step { display: block; }
+  .captions { display: grid; line-height: 1.43; }
+  .captions div { grid-area: 1/1; }
+  .captions span { display: block; color: #8fcaff; font-size: .82rem; font-weight: 600; margin-bottom: .15rem; }
+  .captions b { font-size: .98rem; font-weight: 650; }
+  .progress { position: absolute; inset: -2px 0 auto; height: 3px; background: var(--highlight); transform-origin: left; transform: scaleX(var(--progress)); }
+  @container article (max-width: 17rem) {
+    .player:not([hidden]) { padding: .65rem; flex-wrap: wrap; }
+  }
+</style>

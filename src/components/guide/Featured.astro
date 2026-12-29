@@ -1,0 +1,123 @@
+---
+import { featured, tips } from './catalog';
+import Icon from './Icon.astro';
+import TipArt from './TipArt.astro';
+---
+<section aria-labelledby="featured-heading" aria-roledescription="캐러셀">
+  <div class="heading">
+    <h2 id="featured-heading">알아두면 편리한 기능</h2>
+    <a href="#tips">전체 보기 ({tips.length})</a>
+  </div>
+  <div class="carousel">
+    <div class="cards" aria-live="polite">
+      {featured.map((tip, i) => (
+        <a href={'#tip-' + tip.id} class="feature" aria-hidden={i !== 0} draggable="false">
+          <span>
+            <strong>{tip.title}</strong>
+            <span class="caption">{tip.caption}</span>
+            <span class="more">방법 보기 <Icon name="next" /></span>
+          </span>
+          <span class="art"><TipArt id={tip.id} /></span>
+        </a>
+      ))}
+    </div>
+    <div class="dots" role="group" aria-label="대표 팁 선택" hidden>
+      {featured.map((tip, i) => (
+        <button type="button" aria-label={tip.title} aria-pressed={i === 0}></button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('.carousel')!;
+  const cards = carousel.querySelector<HTMLElement>('.cards')!;
+  const slides = [...cards.querySelectorAll('a')];
+  const dots = carousel.querySelector<HTMLElement>('.dots')!;
+  const controls = [...dots.querySelectorAll('button')];
+  let current = 0;
+
+  function show(index: number) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.setAttribute('aria-hidden', String(i !== current));
+      controls[i].setAttribute('aria-pressed', String(i === current));
+    });
+  }
+  controls.forEach((button, i) => button.addEventListener('click', () => show(i)));
+  dots.hidden = false;
+  show(history.state?.guideSlide ?? 0);
+  window.addEventListener('pagehide', () => {
+    history.replaceState({ ...history.state, guideSlide: current }, '');
+  });
+  carousel.addEventListener('keydown', event => {
+    const keys = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    const focusDots = dots.contains(document.activeElement);
+    show(keys[event.key as keyof typeof keys]);
+    (focusDots ? controls : slides)[current].focus({ preventScroll: true });
+  });
+
+  let start: Touch | undefined;
+  cards.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : undefined;
+  }, { passive: true });
+  cards.addEventListener('touchcancel', () => { start = undefined; });
+  cards.addEventListener('touchend', event => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = undefined;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (event.cancelable) event.preventDefault();
+    show(current + (dx < 0 ? 1 : -1));
+  }, { passive: false });
+</script>
+
+<style>
+  .heading { display: flex; flex-wrap: wrap; gap: 0 .4rem; align-items: center; margin: 1rem 0 .25rem; }
+  h2 { font-size: 1.2rem; line-height: 1.35; letter-spacing: -.04em; }
+  .heading a { display: flex; align-items: center; margin-left: auto; color: #83c1ff; min-height: var(--touch); font-size: .9rem; font-weight: 600; }
+  .cards { display: grid; touch-action: pan-y pinch-zoom; }
+  @container guide (max-width: 16rem) {
+    .cards .feature { flex-direction: column-reverse; align-items: flex-start; padding: .7rem; }
+    .cards .art { width: 4rem; }
+    .feature .more { margin-top: .5rem; }
+    .dots button { min-height: max(44px, 1.5rem); }
+  }
+  .feature {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    border: 1px solid #264668;
+    background: linear-gradient(114deg, #162437, #12325a);
+    border-radius: 1rem;
+    padding: clamp(.85rem, 3.6vw, 1.125rem) clamp(1rem, 4vw, 1.5rem);
+    line-height: 1.4;
+    touch-action: pan-y pinch-zoom;
+  }
+  .feature[aria-hidden="true"] { visibility: hidden; }
+  .art { flex: none; width: min(31%, 7.4rem); }
+  strong { display: block; font-size: 1.15rem; text-wrap: balance; letter-spacing: -.04em; }
+  .caption { display: block; color: #c5d8ed; font-size: .925rem; margin-top: .3rem; }
+  .more { display: flex; gap: .2rem; align-items: center; margin-top: .95rem; color: #8cc9ff; font-size: .9rem; font-weight: 650; }
+  .more :global(svg) { width: 1em; }
+  .dots:not([hidden]) { display: flex; justify-content: center; flex-wrap: wrap; }
+  button { display: grid; place-items: center; min-width: min(20%, var(--touch)); min-height: var(--touch); }
+  button::before { content: ''; width: .46rem; height: .46rem; border-radius: 1rem; background: #535a67; }
+  button[aria-pressed="true"]::before { width: 1.35rem; background: var(--highlight); }
+  @media (hover: hover) {
+    .feature:hover { border-color: var(--highlight); }
+    .heading a:hover, .feature:hover .more { color: white; }
+  }
+  @media (max-width: 23rem) {
+    h2 { font-size: 1.075rem; }
+    .heading a { font-size: .85rem; }
+    .art { width: 25%; }
+    strong { font-size: 1.06rem; }
+    .caption { font-size: .875rem; }
+  }
+</style>

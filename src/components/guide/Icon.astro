@@ -1,0 +1,23 @@
+---
+interface Props { name: string }
+const paths: Record<string, string> = {
+  routine: 'M7 3v4m10-4v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8.5 15l2.5 2.5 4.5-4.5',
+  workout: 'M6 6v12M3 9v6m-2-3h2m3 0h12m0-6v12m3-9v6m0-3h2',
+  weight: 'M3 7h10m4 0h4M3 17h4m4 0h10M13 5h4v4h-4ZM7 15h4v4H7Z',
+  records: 'M4 20v-6m7 6V10m7 10V6M3 9l7-6 4 1',
+  deload: 'M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15ZM17 3v6m-3-3h6',
+  protection: 'M12 2l8 3v6c0 5-3 8.5-8 11-5-2.5-8-6-8-11V5ZM8.5 11.5l2.5 2.5 4.5-5',
+  search: 'M17 10a7 7 0 1 0-14 0 7 7 0 0 0 14 0Zm-2 5 6 6',
+  phone: 'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM11 18h2',
+  next: 'M9 6l6 6-6 6',
+  close: 'M6 6l12 12M6 18 18 6',
+  contents: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',
+  cycle: 'M20.5 9A9 9 0 0 0 3 12m.5 3A9 9 0 0 0 21 12M21 3v6h-6M3 21v-6h6',
+  keep: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7.5 12l3 3 6-6',
+  stop: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 9v6m4-6v6',
+};
+---
+<svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d={paths[Astro.props.name]} />
+</svg>

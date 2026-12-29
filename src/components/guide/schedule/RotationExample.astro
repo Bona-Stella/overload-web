@@ -1,0 +1,64 @@
+---
+interface Props {
+  example: {
+    title: string;
+    hint: string;
+    dates: { label: string; day: string; reason: string }[];
+    plans: string[];
+  }
+}
+const { title, hint, dates, plans } = Astro.props.example;
+---
+<figure class="rotation">
+  <h3>{title}</h3>
+  <p>{hint}</p>
+  <div class="dates" role="group" aria-label="일정 적용 날짜">
+    {dates.map(({label, day}, index) => <button type="button" aria-pressed={index === 0}>{label}<b>{day}</b></button>)}
+  </div>
+  <div class="answers" aria-live="polite" aria-atomic="true">
+    {dates.map(({day, reason}, index) => {
+      const active = index % plans.length;
+      return <div>
+        <strong><span>{day} · </span>{String(active + 1).padStart(2, '0')} {plans[active]}</strong>
+        <p>{reason}</p>
+      </div>;
+    })}
+  </div>
+</figure>
+<script>
+  const figure = document.querySelector<HTMLElement>('.rotation')!;
+  const buttons = [...figure.querySelectorAll('button')];
+  const answers = [...figure.querySelectorAll<HTMLElement>('.answers div')];
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    buttons.forEach((item, i) => {
+      item.setAttribute('aria-pressed', String(index === i));
+      answers[i].style.visibility = index === i ? 'visible' : 'hidden';
+    });
+  }));
+</script>
+<style>
+  figure { background: var(--card); margin-block: 1.3rem; padding: clamp(.85rem, 4cqi, 1.3rem); border-radius: 1rem; }
+  h3 { font-size: 1.08rem; letter-spacing: -.03em; }
+  figure > p { color: var(--muted); font-size: .92rem; margin-top: .3rem; }
+  .dates { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; margin-block: 1rem; }
+  button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .32rem; font-size: .875rem; font-weight: 550; padding: .8rem .1rem; color: var(--secondary); border: 1px solid #3b424e; border-radius: .75rem; line-height: 1.35; }
+  b { font-size: 1.03rem; }
+  button:hover { border-color: var(--focus); }
+  button[aria-pressed="true"] { background: #152f4d; color: #97cbff; border-color: var(--highlight); }
+  button[aria-pressed="true"] b { color: white; }
+  .answers { display: grid; }
+  .answers div { grid-area: 1/1; }
+  .answers div:not(:first-child) { visibility: hidden; }
+  .answers strong { color: var(--link); font-size: 1.06rem; }
+  .answers span { display: none; }
+  .answers p { font-size: .975rem; margin-top: .4rem; line-height: 1.55; }
+  @container article (max-width: 17rem) {
+    .dates { grid-template-columns: 1fr; }
+    button { flex-direction: row; flex-wrap: wrap; }
+  }
+  @media (scripting: none) {
+    .dates { display: none; }
+    .answers div:not(:first-child), .answers div { visibility: visible; grid-area: auto; margin-top: 1rem; }
+    .answers span { display: inline; }
+  }
+</style>

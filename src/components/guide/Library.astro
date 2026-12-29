@@ -1,0 +1,134 @@
+---
+import Installation from './Installation.astro';
+import Icon from './Icon.astro';
+import TipArt from './TipArt.astro';
+import { categories, groups, tips, topics } from './catalog';
+interface Props { tipIds?: string[] }
+const { tipIds } = Astro.props;
+---
+<div class="library">
+  {!tipIds && <section id="tips">
+    <small>전체 {tips.length}개</small>
+    <h2>알아두면 편리한 기능</h2>
+    {groups.map(group => (
+      <div>
+        <h3>{group.title}</h3>
+        {group.tips.map(tip => (
+          <a href={'#tip-' + tip.id}>{tip.title}<Icon name="next" /></a>
+        ))}
+      </div>
+    ))}
+  </section>}
+  {tips.filter(tip => !tipIds || tipIds.includes(tip.id)).map(tip => {
+    const topic = topics.find(topic => topic.id === tip.topic);
+    return (
+      <section id={'tip-' + tip.id}>
+        <small>{tip.path}</small>
+        <h2>{tip.title}</h2>
+        <div class="example"><TipArt id={tip.id} /></div>
+        <p>{tip.how}</p>
+        <p>{tip.result}</p>
+        <p class="note">{tip.note}</p>
+        {topic && !tipIds && <>
+          <h3>관련 가이드</h3>
+          <a href={topic.url ?? '#topic-' + topic.id}>
+            <span>{topic.title} {!topic.url && <em>준비 중</em>}</span>
+            <Icon name="next" />
+          </a>
+        </>}
+      </section>
+    );
+  })}
+  {!tipIds && categories.map(category => {
+    const related = tips.filter(tip => category.topics.some(topic => topic.id === tip.topic));
+    return (
+      <section id={'category-' + category.id}>
+        <small>사용 가이드</small>
+        <h2>{category.title}</h2>
+        <ul>
+          {category.topics.map(topic => (
+            <li id={'topic-' + topic.id}>
+              {topic.url ? <a href={topic.url}>{topic.title}<Icon name="next" /></a> : <>{topic.title}<em>준비 중</em></>}
+            </li>
+          ))}
+        </ul>
+        {related.length > 0 && <>
+          <h3>관련 사용 팁</h3>
+          {related.map(tip => (
+            <a href={'#tip-' + tip.id}>{tip.title}<Icon name="next" /></a>
+          ))}
+        </>}
+      </section>
+    );
+  })}
+  {!tipIds && <Installation />}
+</div>
+<dialog class="guide-dialog">
+  <div class="tools">
+    <button type="button" class="back"><Icon name="next" />이전</button>
+    <button type="button" class="close" aria-label="닫기"><Icon name="close" /></button>
+  </div>
+  <div class="panels"></div>
+</dialog>
+
+<script>
+  import './navigation';
+</script>
+
+<style>
+  @media (scripting: enabled) {
+    .library { display: none; }
+  }
+  .library > section { margin-top: 3rem; }
+  :global(html:has(.guide-dialog[open])) { overflow: hidden; }
+  dialog {
+    width: min(92vw, 30rem);
+    max-width: none;
+    max-height: 86svh;
+    scroll-padding-top: calc(var(--touch) + .75rem);
+    background: var(--card);
+    color: var(--text);
+    padding: 0;
+    border-radius: 1.25rem;
+    border: 1px solid #343945;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .72); }
+  .tools {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    padding: .5rem .75rem .25rem;
+    background: var(--card);
+  }
+  button:not([hidden]) { display: flex; align-items: center; justify-content: center; min-height: var(--touch); min-width: var(--touch); }
+  .close { margin-left: auto; }
+  .back { color: #83c1ff; font-size: .925rem; }
+  .back :global(svg) { transform: rotate(180deg); width: 1.25rem; }
+  .panels { padding: 0 clamp(1rem, 5vw, 1.5rem) 1.5rem; }
+  .panels :global(h2), h2 { font-size: 1.45rem; line-height: 1.35; letter-spacing: -.04em; }
+  small { display: block; font-size: .9rem; color: #83c1ff; margin-bottom: .4rem; }
+  h3 { margin: 1.55rem 0 .2rem; color: var(--secondary); font-weight: 600; font-size: .9rem; }
+  ul { list-style: none; padding: 0; margin-top: 1rem; }
+  a, li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: var(--touch);
+    border-bottom: 1px solid #343945;
+    padding-block: .85rem;
+    font-weight: 560;
+    line-height: 1.45;
+  }
+  a :global(svg) { flex: none; width: 1.15rem; color: var(--muted); }
+  li:has(a) { padding: 0; }
+  li a { width: 100%; color: var(--focus); border: 0; }
+  em { display: inline-block; flex: none; border-radius: .4rem; color: var(--secondary); background: #2c3038; font-size: .8rem; font-style: normal; padding: .2rem .5rem; }
+  li:target, li[aria-current], a:hover { color: var(--focus); }
+  .example { display: grid; place-items: center; background: linear-gradient(114deg, #162437, #12325a); border-radius: .9rem; padding: .85rem; margin: 1.25rem 0; }
+  .example :global(svg) { max-width: 8rem; }
+  p { margin-top: .85rem; }
+  .note { color: var(--secondary); font-size: .94rem; border-left: 3px solid var(--highlight); padding-left: .75rem; }
+</style>

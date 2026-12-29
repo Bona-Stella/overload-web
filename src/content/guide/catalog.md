@@ -1,0 +1,210 @@
+---
+install:
+  title: 앱 설치하기
+  keywords: 아이폰 iOS iPhone Safari 사파리 안드로이드 Android Chrome 크롬 PC 홈 화면에 추가 PWA
+categories:
+  - id: routine
+    title: 루틴과 주간 일정
+    subtitle: 요일 교환 · 자동 순환
+    topics:
+      - id: today
+        title: 오늘만 다른 루틴 선택하기
+        keywords: 미배정 필터 휴식일 선택 변경 다시 시작 추가 운동
+      - id: schedule
+        title: 요일 교환과 주간 일정 자동 순환
+        url: /guide/routine/schedule/
+        keywords: >-
+          드래그 길게 누르기 요일 스왑 요일 바꾸기 주간 루틴 프리셋 순서 변경
+          자동 순환 설정 주간 일정 전체 편집 주간 순환 순환 재시작 일정 교환
+          자동 순환 해제 주간 일정 변경
+      - id: share
+        title: 제거한 종목 복원과 루틴 공유
+        keywords: 내보내기 가져오기 파일 삭제 복구 JSON
+  - id: workout
+    title: 운동 수행
+    subtitle: 종목 교체 · 휴식
+    topics:
+      - id: exercises
+        title: 운동 중 종목과 세트 관리
+        keywords: 스와이프 종목 교체 대체 종목 변경 순서 편집 제외 추가 횟수 세트 수정
+      - id: time
+        title: 휴식과 운동 시간 이해하기
+        keywords: 타이머 쉬는 시간 준비운동 알림
+      - id: cardio
+        title: 유산소 운동 기록하기
+        keywords: 달리기 러닝 런닝 페이스 속도 거리
+  - id: weight
+    title: 중량과 기구 관리
+    subtitle: 승인 중량 · 세팅 메모
+    topics:
+      - id: equipment
+        title: 기구별 중량과 세팅 메모
+        keywords: 제조사 장비 무게 설정
+      - id: approval
+        title: 오늘의 중량과 승인 중량
+        keywords: kg 무게 변경 실제 수행 오늘만 진행 중량
+      - id: advice
+        title: 증량과 감량 추천 기준
+        keywords: 유지 무게 추천 승인 어시스트
+  - id: records
+    title: 운동 기록과 분석
+    subtitle: 달성률 · 성장 추적
+    topics:
+      - id: volume
+        title: 운동 달성률과 운동량
+        keywords: 달력 부분 달성 세트 통계 볼륨 추이
+      - id: growth
+        title: 성장 그래프와 근육별 분석
+        keywords: 성장 추적 통계 근육 주동근 승인 기록
+      - id: correction
+        title: 운동 기록 수정과 삭제
+        keywords: 정정 변경 사항 저장 고치기
+  - id: deload
+    title: 디로딩
+    subtitle: 시작 조건 · 강도 조절
+    topics:
+      - id: eligibility
+        title: 디로딩 추천과 시작 조건
+        keywords: 유효 주수 누적 훈련 분석
+      - id: intensity
+        title: 디로딩 일정과 강도 조절
+        keywords: 자동 조절 감량 압축 계획
+      - id: return
+        title: 디로딩 종료와 일반 운동 복귀
+        keywords: 취소 완료 돌아가기
+  - id: protection
+    title: 운동 기록 보호
+    subtitle: 오프라인 · 기기 연동
+    topics:
+      - id: offline
+        title: 연결이 끊겼을 때 기록 지키기
+        keywords: 동기화 전송 대기 실패 오프라인 복구 인터넷 네트워크 저장 미전송
+      - id: handoff
+        title: 다른 기기에서 운동 이어가기
+        keywords: 인계 미전송 동기화 기기 연동 편집권 이어하기 기기 변경
+groups:
+  - title: 루틴과 일정
+    tips:
+      - id: swap
+        title: 요일을 길게 눌러 바꾸기
+        caption: 두 요일의 루틴을 맞바꿀 수 있어요.
+        topic: schedule
+        path: 루틴 › 주간 루틴 일정
+        how: 바꿀 요일을 잠시 꾹 누른 뒤 같은 일정표의 다른 요일 위로 끌어 놓으세요. 온라인에서 저장됐는지 확인하세요.
+        result: 일반 일정은 매주 반복되는 두 요일의 배정이 바뀌고, 디로딩은 선택한 두 날짜의 배정만 바뀌어요.
+        note: 이미 운동한 기록은 그대로예요. 일괄 선택 중에는 교환할 수 없어요.
+        keywords: 길게 누르기 드래그 요일 교환 요일 스왑 요일 바꾸기 휴식일 꾹
+      - id: filter
+        title: 같은 요일을 다시 눌러 필터 풀기
+        topic: schedule
+        path: 루틴 › 주간 루틴 일정
+        how: 일반 일정에서 한 요일의 루틴만 보인다면 선택한 요일을 한 번 더 짧게 누르세요.
+        result: 필터가 풀리고 전체 루틴 목록이 보여요.
+        note: 배정한 일정은 그대로예요. 루틴이 없는 요일도 같은 방법으로 해제해요.
+        keywords: 재선택 잠금 필터 해제 전체 목록
+      - id: preview
+        title: 홈에서 다른 날의 루틴 미리 보기
+        topic: today
+        path: 홈 › 이번 주 일정
+        how: 날짜를 선택하고 아래에 나타나는 루틴의 상세보기를 누르세요.
+        result: 그날의 운동 계획을 확인할 수 있어요. 오늘 시작할 루틴은 그대로예요.
+        note: 쉬는 날이나 루틴을 배정하지 않은 날에는 상세보기가 없어요.
+        keywords: 달력 예정일
+      - id: again
+        title: 운동을 마친 날 다시 시작하기
+        topic: today
+        path: 홈 › 오늘만 다른 루틴 선택 또는 오늘 할 루틴 선택
+        how: 운동을 마친 뒤 목록에서 루틴을 직접 고르고 운동 시작을 누르세요.
+        result: 같은 루틴도 다시 시작할 수 있어요. 주간 일정은 바뀌지 않아요.
+        note: 필터만 골라서는 시작되지 않아요. 진행 중인 운동이 있으면 이어가기가 먼저 보여요.
+        keywords: 두 번 추가 운동 재시작
+      - id: restore
+        title: 루틴에서 제거한 종목 복원하기
+        topic: share
+        path: 루틴 › 수정 › 제거한 종목 복원
+        how: 일반 루틴 편집 화면 아래에서 제거한 종목을 찾아 복원한 뒤 변경 사항을 저장하세요.
+        result: 같은 루틴에서 쓰던 항목을 되살려요. 검색으로 추가하면 새 항목이 생겨요.
+        note: 이미 편집 목록에 있는 항목과 임시 루틴은 복원 대상에서 빠져요.
+        keywords: 삭제 복구
+  - title: 운동과 기구
+    tips:
+      - id: swipe
+        title: 옆으로 밀어 다른 종목 보기
+        caption: 세트를 끝내지 않고 이동해요.
+        topic: exercises
+        path: 운동 진행 › 종목 화면
+        how: 버튼과 입력칸, 화면 가장자리를 피해 본문을 왼쪽으로 길게 밀면 다음 종목, 오른쪽으로 밀면 이전 종목이 보여요.
+        result: 보고 있는 종목만 바뀌어요. 세트는 완료되지 않고 순서도 그대로예요.
+        note: 준비운동 중이거나 편집 화면 또는 휴식 화면이 펼쳐져 있으면 이동할 수 없어요.
+        keywords: 스와이프 스와이핑 좌우 넘기기
+      - id: info
+        title: 종목명을 눌러 상세 정보 보기
+        topic: exercises
+        path: 루틴 상세 또는 운동 진행 › 종목 이름
+        how: 상세 정보가 연결된 종목의 이름을 누르세요.
+        result: 운동 설명을 볼 수 있어요. 종목은 교체되지 않아요.
+        note: 운동 중 이름 옆의 종목 보기·변경 버튼은 종목 목록을 열어요.
+        keywords: 종목 제목 운동 설명
+      - id: reps
+        title: 완료한 세트의 횟수 고치기
+        caption: 체크를 취소하고 다시 기록해요.
+        topic: exercises
+        path: 운동 진행 › 이번 기록
+        how: 고칠 세트의 완료 체크를 눌러 취소를 확인하세요. 횟수를 고친 뒤 다시 세트 완료를 누르세요.
+        result: 취소한 세트는 미완료로 돌아가고, 다시 완료할 때 새 횟수가 기록돼요.
+        note: 숫자만 바꾸면 아직 입력 중인 값이에요. 운동을 끝냈다면 기록 상세에서 정정하세요.
+        keywords: 되돌리기 세트 취소 세트 수정 정정 체크 반복 횟수
+      - id: maker
+        title: 기구 선택 중 제조사 추가하기
+        topic: equipment
+        path: 루틴 편집 › 제조사 목록 하단
+        how: 제조사 목록 수정을 눌러 사용할 제조사를 추가하고 저장한 뒤 뒤로가기로 돌아오세요.
+        result: 이전 입력 위치로 돌아오면 목록에서 새 제조사를 고를 수 있어요.
+        note: 운동 중에는 온라인에서 제조사 목록 수정이 보일 때 이용할 수 있어요.
+        keywords: 설정 장비 브랜드
+  - title: 기록과 분석
+    tips:
+      - id: bars
+        title: 날짜를 눌러 운동량 확인하기
+        topic: volume
+        path: 기록 › 운동 현황 › 운동량 추이
+        how: 그래프에서 궁금한 날짜의 막대나 그 위 빈 공간을 누르세요.
+        result: 그날의 운동량이 표시돼요. 같은 날짜를 다시 누르면 선택이 풀려요.
+        note: 운동 기록이나 조회 기간은 바뀌지 않아요.
+        keywords: 막대 그래프 통계
+      - id: points
+        title: 겹친 성장 기록 하나씩 보기
+        caption: 같은 위치의 승인 기록을 넘겨 봐요.
+        topic: growth
+        path: 기록 › 성장 추적 › 변화 그래프
+        how: 그래프의 점을 누르세요. 같은 위치에 승인 기록이 여러 개라면 이전·다음 승인점으로 넘겨 보세요.
+        result: 겹쳐 있던 승인 기록을 하나씩 확인할 수 있어요. 연결된 운동이 있으면 기록 상세도 열 수 있어요.
+        note: 루틴을 수정했거나 운동을 삭제한 경우에는 연결된 운동 기록이 없을 수 있어요.
+        keywords: 승인 중량 그래프 점
+      - id: weeks
+        title: 홈에서 디로딩 분석 열기
+        topic: eligibility
+        path: 홈 › 상단 누적 훈련 주수
+        how: 홈 위쪽의 누적 주수나 디로딩 상태를 누르세요.
+        result: 분석 결과와 시작 조건을 확인할 수 있어요. 화면을 여는 것만으로 디로딩이 시작되지는 않아요.
+        note: 일반 운동을 진행 중이면 상세 화면을 열 수 없을 때가 있어요.
+        keywords: 게이지 추천
+  - title: 화면과 저장
+    tips:
+      - id: refresh
+        title: 현재 탭을 다시 눌러 새로고침
+        path: 하단 메뉴 › 현재 탭
+        how: 탭의 첫 화면에서 선택된 탭을 한 번 더 누르세요. 메뉴가 접혀 있다면 원형 버튼으로 먼저 펼치세요.
+        result: 현재 위치와 필터를 유지한 채 데이터를 새로 불러와요.
+        note: 하위 화면에서는 같은 탭을 누르면 해당 탭의 첫 화면으로 돌아가요.
+        keywords: 데이터 갱신 재조회 새로 고침
+      - id: sync
+        title: 저장 상태를 눌러 전송 확인하기
+        caption: 서버에 기록이 도착했는지 확인해요.
+        topic: offline
+        path: 운동 진행 › 상단 저장 상태
+        how: 저장 완료나 전송 대기 등 상단의 상태 문구를 눌러 보세요.
+        result: 데이터 저장 상태와 지금 할 수 있는 조치가 보여요. 저장 완료는 확정한 수행이 서버에 저장됐다는 뜻이에요.
+        note: 입력 중인 값과 미전송 기록은 다른 기기에 자동으로 옮겨지지 않아요. 메모는 따로 전송돼요.
+        keywords: 동기화 오프라인 미전송
+---
