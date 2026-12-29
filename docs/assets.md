@@ -24,5 +24,6 @@
 - 오늘의 루틴 선택과 복원·공유 가이드는 PWA `1d62842`의 HomePanel, RoutineForm, RoutineFileSettings를 참고한 웹 전용 예시입니다. 월요일의 상체 운동과 화요일의 하체 운동은 각 두 종목입니다. 파일 예시는 기구 세팅 메모를 끄고 상체 운동 한 개만 내보낸 경우입니다. 앱 연동이나 실제 파일 처리는 하지 않습니다.
 - 운동 수행 예시는 PWA `1d62842`의 WeightFocus, WorkoutDialogs, WorkoutFrame, RestSettings, WorkoutSummary, CardioFocus를 참고한 웹 전용 화면입니다. 휴식 구간은 workout-settings의 기본값이며 유산소 예시의 실제 평균 속도는 시속 6km, 활동 시간은 30분입니다. 판정 설명은 서버 `fbadd0f`의 InitialPlanCompletion과 WorkoutAssessment를 함께 확인합니다.
 - 중량과 기구 관리 예시는 PWA `1d62842`의 WeightFocus, EquipmentFields, CombinationMemo, WorkoutDialogs, ApprovalControls, WeightReview를 참고했습니다. A사와 B사는 조합 구분용 가상 제조사입니다. 서버 `fbadd0f`의 WorkoutAssessment, WorkoutReviewService 기준으로 일반 원판식 60kg과 어시스트 30kg의 추천 방향과 변화량을 대조합니다.
+- 운동 기록과 분석 예시는 PWA `1d62842`의 StatisticsPanel, ActivityTrendPanel, GrowthPanel, MuscleAnalysis, WorkoutSummary, RecordCorrection과 RecordChangeHistory를 참고했습니다. 서버 `fbadd0f`의 PlanningCalculator, InitialPlanCompletion, ClassifiedSets와 WorkoutRecordService 기준으로 달성률과 근육별 세트 수, 정정 영향을 대조했습니다. 그래프와 정정 화면은 가상 기록을 사용합니다.
 - Pretendard Variable 1.3.9는 SIL Open Font License 1.1입니다. 저작권, Reserved Font Name 및 라이선스 원문을 글꼴과 함께 보존합니다. 글꼴을 바꾸면 전역 선언과 레이아웃의 preload를 함께 점검합니다.
 - Astro 업데이트 시 배포본의 라이선스와 추가 고지를 대조합니다. 라이선스 파일의 경로를 변경하면 `/licenses/`에서 원문이 열리는지 확인합니다.

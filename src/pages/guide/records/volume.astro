@@ -1,0 +1,47 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import Sample from '../../../components/guide/workout/Sample.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import WeeklyUI from '../../../components/guide/records/WeeklyUI.astro';
+import ActivityExample from '../../../components/guide/records/ActivityExample.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/volume.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="volume" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]} note={content.weekNote}>
+    <Intro />
+    <Walkthrough example={content.week}>
+      {[0, 1, 2].map(step => <WeeklyUI step={step} />)}
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]} note={content.calendarNote}>
+    <p>{content.calendar}</p>
+    <Comparison items={content.marks} />
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <p>{content.sets}</p>
+    <GuideFigure label="10세트를 계획하고 12세트를 완료하면 막대는 가득 차고 달성률은 120%로 표시돼요.">
+      <Sample>
+        <div class="card split">
+          <div class="line"><b>주간 세트 달성</b><strong>120%</strong></div>
+          <div class="line"><span class="bar"></span><small>12 / 10 세트</small></div>
+        </div>
+      </Sample>
+    </GuideFigure>
+    <p>{content.load}</p>
+    <GuideLink topic="equipment" anchor="loads">{content.equipmentLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]} note={content.trendNote}>
+    <p>{content.trend}</p>
+    <ActivityExample />
+  </GuideSection>
+</GuideArticle>
+<style>
+  .bar { flex: 1; height: 2cqi; border-radius: 1cqi; background: var(--highlight); }
+  .line strong { color: var(--link); font-size: 6cqi; }
+</style>

@@ -1,0 +1,47 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import GrowthExample from '../../../components/guide/records/GrowthExample.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/growth.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="growth" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]} note={content.pointsNote}>
+    <Intro />
+    <p class="hint">{content.pointsHint}</p>
+    <GrowthExample />
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <p>{content.approvals}</p>
+    <Comparison items={content.cases} />
+    <GuideLink topic="approval" anchor="review">{content.approveLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]} note={content.planNote}>
+    <Comparison items={content.views} />
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]}>
+    <p>{content.muscles}</p>
+    <table aria-label="같은 운동 4세트의 근육별 계산">
+      <thead><tr><td></td><th scope="col">참여 세트</th><th scope="col">기여 세트</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">주동근</th><td>4세트</td><td>4세트</td></tr>
+        <tr><th scope="row">보조근</th><td>4세트</td><td><strong>2세트</strong></td></tr>
+      </tbody>
+    </table>
+    <p>{content.contribution}</p>
+  </GuideSection>
+</GuideArticle>
+<style>
+  .hint { margin-top: .75rem; }
+  table { width: 100%; border-collapse: collapse; margin-block: 1.2rem; text-align: center; }
+  th, td { padding: .75rem .15rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 620; }
+  thead { color: var(--muted); font-size: .94rem; }
+  td strong { color: var(--link); }
+  @container article (max-width: 12rem) {
+    table { font-size: .85rem; table-layout: fixed; }
+  }
+</style>

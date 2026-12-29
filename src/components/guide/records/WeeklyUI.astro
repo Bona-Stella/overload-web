@@ -1,0 +1,41 @@
+---
+import Sample from '../workout/Sample.astro';
+interface Props { step: number }
+const { step } = Astro.props;
+const done = [1.8, 2, 1][step];
+const percent = Math.round(done / 3 * 100);
+const marks = ['✓', '–', ['△', '✓', '·'][step], '–', '·', '–', '–'];
+---
+<Sample>
+  <div class="card split">
+    <div class="line"><b>주간 루틴 달성</b><strong>{percent}%</strong></div>
+    <div class="track"><div style={{width: percent + '%'}}></div></div>
+    <div class="line"><small>계획한 3일 중 {done}일 완료</small><b>{done} / 3일</b></div>
+    <div class="week">
+      {['월','화','수','목','금','토','일'].map((day, i) => (
+        <div class:list={{mark: i === 2}}><small>{day}</small><b>{7 + i}</b>
+          <span class:list={{full: marks[i] === '✓', partial: marks[i] === '△'}}>{marks[i]}</span>
+        </div>
+      ))}
+    </div>
+    <small>– 휴식　 · 미수행　 ? 미확인</small>
+  </div>
+  <div class="math">
+    <div>월요일<b>5/5종목</b></div>
+    <div>수요일<b>{['4/5종목', '5/5종목', '다른 루틴'][step]}</b></div>
+    <div>금요일<b>미수행</b></div>
+  </div>
+</Sample>
+<style>
+  strong { font-size: 6cqi; color: var(--link); }
+  .track { background: #353b45; border-radius: 2cqi; overflow: hidden; height: 2cqi; }
+  .track div { height: 100%; background: var(--highlight); border-radius: inherit; }
+  .week, .math { display: grid; text-align: center; grid-template-columns: repeat(7,1fr); gap: .8cqi; }
+  .week div { display: grid; gap: .8cqi; padding-block: 1.5cqi; border-radius: 2.4cqi; }
+  .week span { color: var(--muted); font-size: 4.7cqi; }
+  .week .full { color: #7cdab3; }
+  .week .partial { color: #f3be73; }
+  .math { grid-template-columns: repeat(3,1fr); padding: 1.4cqi 0; font-size: 3.6cqi; color: var(--muted); }
+  .math b { display: block; margin-top: .8cqi; font-size: 4.35cqi; color: var(--text); }
+  .math div:nth-child(2) b { color: var(--link); }
+</style>

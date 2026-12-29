@@ -1,0 +1,45 @@
+---
+const days = ['월','화','수','목','금','토','일'];
+const values = [8, 0, 12, 0, 6, 4, 0];
+const total = values.reduce((sum, count) => sum + count, 0);
+---
+<figure class="activity-bars">
+  <div class="heading"><b>운동량 추이</b><small>완료 기록 기준</small></div>
+  <div class="heading"><small>전체 운동 · 선택한 기간</small><b>{total}세트</b></div>
+  <div class="chart" role="group" aria-label="요일별 완료 세트">
+    {days.map((day, i) => (
+      <button type="button" aria-pressed="false" aria-label={day + '요일 ' + values[i] + '세트'}>
+        <span><i style={{height: values[i] / Math.max(...values) * 100 + '%'}}></i></span>{day}
+      </button>
+    ))}
+  </div>
+  <figcaption aria-live="polite">요일을 눌러 완료 세트를 확인하세요.</figcaption>
+</figure>
+<script>
+  const chart = document.querySelector<HTMLElement>('.activity-bars')!;
+  const caption = chart.querySelector('figcaption')!;
+  const hint = caption.textContent;
+  const days = chart.querySelectorAll('button');
+  days.forEach(day => day.addEventListener('click', () => {
+    const clear = day.getAttribute('aria-pressed') === 'true';
+    days.forEach(button => button.setAttribute('aria-pressed', String(button === day && !clear)));
+    caption.textContent = clear ? hint : day.getAttribute('aria-label');
+  }));
+</script>
+<style>
+  figure { margin-block: 1.2rem; background: var(--card); padding: clamp(.6rem, 3.5cqi, 1.3rem); border-radius: 1rem; }
+  .heading { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  small { color: var(--muted); font-size: .88rem; }
+  .heading + .heading { margin-block: 1rem; font-size: .95rem; }
+  .chart { display: flex; background: linear-gradient(to top, #363a42 1px, transparent 1px) top / 100% 2rem; }
+  button { flex: 1; border-radius: .55rem; padding-block: .5rem .1rem; color: var(--secondary); font-size: .89rem; }
+  button:is(:hover, [aria-pressed=true]) { background: #1d334e; color: #badeff; }
+  button span { height: 7.5rem; display: flex; align-items: end; justify-content: center; }
+  i { width: min(48%,2rem); border-radius: .32rem .32rem 0 0; background: #388bdd; }
+  button[aria-pressed=true] i { background: #93cdff; }
+  figcaption { color: var(--link); font-size: .94rem; text-align: center; margin-top: .8rem; min-height: 1.6em; }
+  @container article (max-width: 20rem) {
+    figure { padding-inline: .35rem; }
+    .heading { padding-inline: .4rem; }
+  }
+</style>

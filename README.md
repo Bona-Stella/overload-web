@@ -49,6 +49,8 @@ WORK 06-B-02의 첫 상세 페이지는 `/guide/routine/schedule/`입니다. `sr
 
 중량과 기구 관리 가이드는 `/guide/weight/equipment/`, `/guide/weight/approval/`, `/guide/weight/advice/`입니다. `src/components/guide/weight/`에서 앱 화면과 추천 예시를 관리합니다. 추천 예시는 60kg 원판식 8~10회 3세트로 고정한 설명용 계산입니다. 기준을 바꾸면 `advice.md`의 예시와 `AdviceExample.astro`의 판정을 함께 확인합니다.
 
+운동 기록과 분석 가이드는 `/guide/records/volume/`, `/guide/records/growth/`, `/guide/records/correction/`입니다. 같은 이름의 Markdown에서 설명을 관리합니다. `src/components/guide/records/`의 주간 달성률, 운동량 추이, 겹친 승인 기록, 정정 단계는 각각 독립된 예시입니다. 수치를 바꿀 때는 본문과 단계 설명, 접근성 레이블도 함께 확인합니다.
+
 ### 상세 가이드 작성 원칙
 
 - 시연은 조작 방법부터 실제 변화와 최종 결과까지 보여 줍니다. 결과를 알아볼 수 있도록 충분히 표시하고 재생이 끝나도 마지막 상태를 유지합니다.

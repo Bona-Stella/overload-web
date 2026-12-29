@@ -1,0 +1,103 @@
+---
+import Icon from '../Icon.astro';
+const points = [
+  { day: '12.02', kg: 55, entries: [{routine: '상체 운동', from: 50}] },
+  { day: '12.09', kg: 60, entries: [{routine: '상체 운동', from: 55}] },
+  { day: '12.16', kg: 65, entries: [{routine: '상체 운동', from: 60}, {routine: '전신 운동', from: 62.5}] },
+  { day: '12.23', kg: 70, entries: [{routine: '상체 운동', from: 65}] },
+];
+const x = (i: number) => 10 + i * 80 / (points.length - 1);
+const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
+---
+<figure class="growth-points">
+  <div class="heading"><b>중량 변화 그래프</b><small>승인 중량</small></div>
+  <small>벤치 프레스 · 12월<br />공식 승인 기록 기준 · kg</small>
+  <div class="plot" role="group" aria-label="승인한 날짜와 중량">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {points.map(point => <path d={'M0 ' + y(point.kg) + 'h100'} stroke="#364253" vector-effect="non-scaling-stroke" />)}
+      <polyline points={points.map((p,i) => x(i) + ',' + y(p.kg)).join(' ')} fill="none" stroke="#469eff" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+    </svg>
+    {points.map((point, i) => (
+      <button type="button" class:list={['point', {overlap: point.entries.length > 1}]}
+        aria-label={point.day + ' · ' + point.kg + 'kg · 승인 기록 ' + point.entries.length + '개'}
+        aria-pressed="false" style={{left: x(i) + '%', top: y(point.kg) + '%'}}>
+        <i></i>
+      </button>
+    ))}
+  </div>
+  <div class="dates">{points.map(point => <span>{Number(point.day.slice(3))}일</span>)}</div>
+  <figcaption>
+    <div aria-live="polite" aria-atomic="true" class="facts">
+      <div class="hint">테두리가 있는 점을 눌러 보세요.</div>
+      {points.map((point,i) => point.entries.map((item,j) => (
+        <div class="entry" data-point={i} hidden>
+          <small>2026.{point.day} · 18:00:00</small>
+          <div>{item.routine} <span>{item.from}kg → {point.kg}kg <b>+{point.kg - item.from}kg</b></span></div>
+          <span class="sr-only">{point.entries.length}개 중 {j+1}번째</span>
+        </div>
+      )))}
+    </div>
+    <div class="arrows" hidden>
+      <button type="button" aria-label="이전 승인점"><Icon name="next" /></button>
+      <span></span>
+      <button type="button" aria-label="다음 승인점"><Icon name="next" /></button>
+    </div>
+  </figcaption>
+</figure>
+<script>
+  const chart = document.querySelector<HTMLElement>('.growth-points')!;
+  const points = [...chart.querySelectorAll<HTMLButtonElement>('.point')];
+  const entries = [...chart.querySelectorAll<HTMLElement>('.entry')];
+  const arrows = chart.querySelector<HTMLElement>('.arrows')!;
+  const [previous, next] = arrows.querySelectorAll('button');
+  let selected: HTMLElement[] = [];
+  let position = 0;
+  function show(index: number) {
+    position = (index + selected.length) % selected.length;
+    entries.forEach(entry => entry.hidden = entry !== selected[position]);
+    arrows.hidden = selected.length < 2;
+    arrows.querySelector('span')!.textContent = (position + 1) + '/' + selected.length;
+  }
+  points.forEach((point, i) => point.addEventListener('click', () => {
+    chart.querySelector<HTMLElement>('.hint')!.hidden = true;
+    points.forEach(p => p.setAttribute('aria-pressed', String(point === p)));
+    selected = entries.filter(entry => entry.dataset.point === String(i));
+    show(0);
+  }));
+  previous.addEventListener('click', () => show(position - 1));
+  next.addEventListener('click', () => show(position + 1));
+</script>
+<style>
+  figure { margin-block: 1.2rem; background: var(--card); padding: clamp(.75rem, 4cqi, 1.3rem); border-radius: 1rem; }
+  .heading, .entry > div { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; justify-content: space-between; }
+  small { color: var(--muted); font-size: .88rem; }
+  .heading small::before { content: ''; display: inline-block; vertical-align: middle; width: .6rem; height: .6rem; background: var(--highlight); border-radius: 50%; margin-right: .3rem; }
+  .plot { position: relative; height: 11rem; margin-top: .5rem; }
+  .plot svg { width: 100%; height: 100%; }
+  button { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: 50%; }
+  .point { position: absolute; transform: translate(-50%, -50%); }
+  i { width: .85rem; height: .85rem; background: var(--highlight); border: 2px solid #c4e4ff; border-radius: 50%; }
+  .overlap i { outline: 2px dashed var(--link); outline-offset: .35rem; }
+  .point:hover i, .point[aria-pressed=true] i { background: white; box-shadow: 0 0 0 .34rem #2276bf; }
+  .dates { display: flex; justify-content: space-between; color: var(--muted); font-size: .83rem; font-variant-numeric: tabular-nums; }
+  .dates span { width: 20%; text-align: center; }
+  figcaption { margin-top: .9rem; padding: .7rem; background: #142942; border-radius: .7rem; color: #bcddff; }
+  .facts { min-height: 3.15rem; display: grid; align-items: center; }
+  .hint { font-size: .94rem; text-align: center; }
+  .entry b { color: #8cdfbb; white-space: nowrap; }
+  .entry small { color: #b4cce3; }
+  .arrows:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .45rem; }
+  .arrows button { background: #223f60; }
+  .arrows button:first-child { transform: rotate(180deg); }
+  .arrows button:hover { background: #335d8c; }
+  .sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  @container article (max-width: 16rem) {
+    .dates { font-size: .72rem; margin-inline: -3.33%; }
+    .dates span { width: 25%; }
+    .point { width: 20%; }
+    .arrows span { white-space: nowrap; }
+    .arrows button { width: min(29%, var(--touch)); height: auto; aspect-ratio: 1; }
+    .arrows:not([hidden]) { gap: .15rem; }
+    figcaption { padding: .5rem; }
+  }
+</style>

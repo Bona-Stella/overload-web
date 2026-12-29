@@ -1,0 +1,40 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import CorrectionUI from '../../../components/guide/records/CorrectionUI.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/correction.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="correction" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]} note={content.editNote}>
+    <Intro />
+    <Walkthrough example={content.example}>
+      {([0, 1, 2, 3] as const).map(step => <CorrectionUI step={step} />)}
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <p>{content.find}</p>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <p>{content.changes}</p>
+    <Comparison items={content.effects} />
+    <GuideLink topic="growth" anchor="approvals">{content.growthLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]} note={content.warning}>
+    <p>{content.single}</p>
+    <GuideFigure label="삭제 예정으로 표시된 벤치 프레스 세트 오른쪽의 되돌리기 버튼으로 삭제를 취소할 수 있어요.">
+      <CorrectionUI step="remove" />
+    </GuideFigure>
+    <p>{content.singleSave}</p>
+    <h3>{content.wholeTitle}</h3>
+    <p>{content.whole}</p>
+  </GuideSection>
+</GuideArticle>
+<style>
+  h3 { margin: 1.6rem 0 .6rem; font-size: 1.18rem; }
+</style>

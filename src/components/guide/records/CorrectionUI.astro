@@ -1,0 +1,52 @@
+---
+import Sample from '../workout/Sample.astro';
+import Icon from '../Icon.astro';
+interface Props { step: 0 | 1 | 2 | 3 | 'remove' }
+const { step } = Astro.props;
+const removed = step === 'remove';
+const saved = step === 3;
+const reps = step === 0 || removed ? 10 : 8;
+---
+<Sample>
+  {!removed && <>
+    <div class="line"><b class="title">운동 기록 상세</b>{saved && <small>수정됨</small>}</div>
+    {(step === 1 || step === 2) && <small>미저장 변경 미리보기</small>}
+  </>}
+  <div class="card split">
+    <div class="line"><small>WEIGHT</small><b>총 {removed ? 0 : 1}/1세트 · 총 {removed ? 0 : 60 * reps}kg</b></div>
+    <div class="divider"><b>01　벤치 프레스</b></div>
+    <small>기준 60kg · 8~10회</small>
+    <div class="line divider">
+      <div>{removed && <div class="danger">삭제 예정</div>}<b>60kg × <span class:list={{updated: step === 1 || step === 2}}>{reps}회</span></b></div>
+      <small>원판식</small><span>{60 * reps}kg</span>
+      {!saved && <span class:list={['action', {mark: removed || step === 0}]}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d={removed ? 'M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-4' : 'M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4'} />
+        </svg>
+      </span>}
+    </div>
+    {step === 1 && <>
+      <div class="fields divider center">
+        <div><small>실제 중량</small><div class="line mini">− <b>60kg</b> ＋</div></div>
+        <div><small>실제 반복 횟수</small><div class="line mini mark">− <b>8회</b> ＋</div></div>
+      </div>
+      <div class="line"><span class="danger">세트 삭제</span><b class="mini mark">적용</b></div>
+    </>}
+  </div>
+  {saved ? <div class="card split">
+    <div class="line"><b>기록 변경 이력</b><small>1건</small></div>
+    <div class="line divider"><small>2026.12.16 19:30</small><Icon name="next" /></div>
+  </div> : !removed && <>
+    <div class:list={['pill', step === 0 ? 'disabled' : 'primary', {mark: step === 2}]}>변경사항 저장</div>
+    <div class="center"><small>정정 모드 종료</small></div>
+  </>}
+</Sample>
+<style>
+  .action { display: grid; place-items: center; width: 9cqi; height: 9cqi; border-radius: 50%; }
+  svg { width: 5cqi; }
+  .fields { display: grid; gap: 3cqi; grid-template-columns: 1fr 1fr; }
+  .fields .mini { margin-top: 1.5cqi; font-size: 4cqi; }
+  .danger { color: #ff9d9d; font-size: 3.6cqi; }
+  .updated { color: var(--link); }
+  .disabled { opacity: .55; }
+</style>
