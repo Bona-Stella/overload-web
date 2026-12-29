@@ -1,0 +1,42 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import HandoffUI from '../../../components/guide/protection/HandoffUI.astro';
+import SaveUI from '../../../components/guide/protection/SaveUI.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/handoff.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="handoff" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]}>
+    <Intro />
+    <p class="before">{content.before}</p>
+    <GuideLink topic="offline" anchor="status">{content.offlineLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]} note={content.transferNote}>
+    <p>{content.transfer}</p>
+    <GuideFigure label="새 기기의 홈에 표시된 진행 중인 운동 아래에서 운동 이어가기를 누르세요.">
+      <HandoffUI view="home" />
+    </GuideFigure>
+    <Walkthrough example={content.example}>
+      <HandoffUI view="summary" />
+      <HandoffUI view="devices" />
+      <SaveUI view="resume" />
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <p>{content.pending}</p>
+    <Comparison items={content.cases} />
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]}>
+    <p>{content.retry}</p>
+    <GuideLink topic="offline" anchor="finish">{content.finishLink}</GuideLink>
+  </GuideSection>
+</GuideArticle>
+<style>
+  .before { margin-top: .8rem; }
+</style>

@@ -1,0 +1,32 @@
+---
+interface Props { completed: number; draft?: boolean }
+const { completed, draft = false } = Astro.props;
+const previous = [10, 10, 8];
+const lastReps = draft || completed === 3 ? 9 : 8;
+---
+<div class="card split">
+  <div class="line"><b class="title">01. 벤치 프레스</b><span class="mini">종목 보기/변경</span></div>
+  <div class="line divider">세트 기록<small>8~10회 × 3세트</small><b>{completed}/3</b></div>
+  <div class="track"><div style={{width: completed / 3 * 100 + '%'}}></div></div>
+  <div class="grid">{['세트','기존 기록','이번 기록','상태'].map(label => <small>{label}</small>)}</div>
+  {previous.map((reps, i) => {
+    const done = i < completed;
+    const value = i === 2 ? lastReps : reps;
+    return <div class="grid">
+      <b>0{i + 1}</b><small>{reps}회</small>
+      <div class:list={['value', {draft: draft && i === 2}]}>
+        {done ? value + '회' : '−　' + value + '회　＋'}
+      </div>
+      <span class:list={{done}}>{done ? '✓' : ''}</span>
+    </div>;
+  })}
+</div>
+<style>
+  .track { height: 1.3cqi; background: #373e47; border-radius: 1cqi; }
+  .track div { height: 100%; background: var(--highlight); border-radius: inherit; }
+  .grid { display: grid; grid-template-columns: 14% 26% 43% 17%; justify-items: center; align-items: center; }
+  .grid span { width: 6.8cqi; height: 6.8cqi; display: grid; place-items: center; border-radius: 50%; border: 1px solid #626a76; }
+  .grid .done { background: var(--electric-blue); border-color: transparent; }
+  .value { width: 100%; background: var(--onyx); border-radius: 2cqi; padding: 1.25cqi 0; text-align: center; }
+  .draft { color: #f2c17f; }
+</style>
