@@ -2,9 +2,6 @@
 import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
-import Comparison from '../../../components/guide/workout/Comparison.astro';
-import GuideFigure from '../../../components/guide/GuideFigure.astro';
-import Sample from '../../../components/guide/workout/Sample.astro';
 import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
 import WeeklyUI from '../../../components/guide/records/WeeklyUI.astro';
 import ActivityExample from '../../../components/guide/records/ActivityExample.astro';
@@ -21,19 +18,34 @@ const sections: Section[] = content.sections;
   </GuideSection>
   <GuideSection number={2} section={sections[1]} note={content.calendarNote}>
     <p>{content.calendar}</p>
-    <Comparison items={content.marks} />
+    <div class="calendar">
+      {content.marks.map((item: {label: string; mark: string; status: string}, sets: number) => (
+        <div class:list={['row', {partial: sets === 2}]}>
+          <b>{item.mark} {item.status}</b>
+          <span>완료 종목 {sets === 3 ? 1 : 0}개</span>
+          <span>{item.label}<small>{(sets * 600).toLocaleString('ko-KR')}kg</small></span>
+        </div>
+      ))}
+    </div>
+    <p>{content.partial}</p>
   </GuideSection>
   <GuideSection number={3} section={sections[2]}>
     <p>{content.sets}</p>
-    <GuideFigure label="10세트를 계획하고 12세트를 완료하면 막대는 가득 차고 달성률은 120%로 표시돼요.">
-      <Sample>
-        <div class="card split">
-          <div class="line"><b>주간 세트 달성</b><strong>120%</strong></div>
-          <div class="line"><span class="bar"></span><small>12 / 10 세트</small></div>
+    <div class="totals">
+      <b>주간 세트 달성</b>
+      {[8, 10, 12].map(sets => (
+        <div class="meter">
+          <span>{sets} / 10세트</span>
+          <div aria-hidden="true"><i style={{width: Math.min(100, sets * 10) + '%'}}></i></div>
+          <b>{sets * 10}%</b>
         </div>
-      </Sample>
-    </GuideFigure>
+      ))}
+    </div>
     <p>{content.load}</p>
+    <div class="totals">
+      {[10, 8].map(reps => <div class="sum"><span>60kg × {reps}회</span><b>{60 * reps}kg</b></div>)}
+      <div class="sum"><span>두 세트 합계</span><strong>1,080kg</strong></div>
+    </div>
     <GuideLink topic="equipment" anchor="loads">{content.equipmentLink}</GuideLink>
   </GuideSection>
   <GuideSection number={4} section={sections[3]} note={content.trendNote}>
@@ -42,6 +54,27 @@ const sections: Section[] = content.sections;
   </GuideSection>
 </GuideArticle>
 <style>
-  .bar { flex: 1; height: 2cqi; border-radius: 1cqi; background: var(--highlight); }
-  .line strong { color: var(--link); font-size: 6cqi; }
+  .calendar, .totals { font-size: .94rem; font-variant-numeric: tabular-nums; margin-block: 1.15rem; }
+  .row { display: grid; grid-template-columns: 1.2fr 1.25fr 1fr; gap: .2rem; padding: .58rem .45rem; align-items: center; }
+  .row span:nth-child(2), small { font-size: .88rem; color: var(--secondary); }
+  .row span:last-child { text-align: right; }
+  .row + .row, .sum:last-child { border-top: 1px solid var(--line); }
+  .partial { border-radius: .65rem; background: #152c45; }
+  .partial b { color: #ffd291; }
+  small { display: block; }
+  .totals { background: var(--card); border-radius: 1rem; padding: clamp(.6rem, 4cqi, 1.2rem); }
+  .meter { display: grid; grid-template-columns: 6rem 1fr 3.4rem; align-items: center; column-gap: .6rem; margin-top: .75rem; }
+  .meter b { text-align: right; color: var(--link); }
+  .meter div { height: .48rem; border-radius: 1rem; background: #363b44; }
+  .meter i { display: block; height: 100%; background: var(--highlight); border-radius: inherit; }
+  .sum { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; padding-block: .28rem; color: var(--secondary); }
+  .sum b { color: var(--text); }
+  .sum:last-child { margin-top: .4rem; padding-top: .65rem; }
+  strong { font-size: 1.24rem; color: var(--link); }
+  @container article (max-width: 18rem) {
+    .row { grid-template-columns: 1fr auto; }
+    .row b { grid-column: 1/-1; }
+    .meter { grid-template-columns: 1fr auto; }
+    .meter div { grid-column: 1/-1; grid-row: 2; margin-top: .2rem; }
+  }
 </style>

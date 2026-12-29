@@ -19,16 +19,63 @@ const sections: Section[] = content.sections;
     <Comparison items={content.amounts} />
     <p>{content.assist}</p>
     <Walkthrough example={content.assistExample}>
-      {[0, 1].map(step => <ApprovalUI view="assist" step={step} />)}
+      {[0, 1].map(step => (
+        <div class="direction">
+          <ApprovalUI view="assist" step={step} />
+          <div class="contrast">
+            <strong>{step ? '더 쉽게' : '더 어렵게'}</strong>
+            <div>일반 원판식<b>60 → {step ? '55kg ↓' : '65kg ↑'}</b></div>
+            <div>어시스트 보조량<b>30 → {step ? '35kg ↑' : '25kg ↓'}</b></div>
+          </div>
+        </div>
+      ))}
     </Walkthrough>
   </GuideSection>
   <GuideSection number={3} section={sections[2]}>
     <p>{content.missing}</p>
+    <Walkthrough example={content.partial}>
+      {content.partial.steps.map((step: {plan: string; advice: string}) => (
+        <div class="scope">
+          <strong>벤치 프레스 · 60kg</strong>
+          <div class="performed">10회<span>10회</span><span>미수행</span></div>
+          <div>이번 계획<b>{step.plan}</b></div>
+          <div>처음 목표<b>2/3세트 · 미달</b></div>
+          <div>공식 평가<b>운동 전체 제외</b></div>
+          <div>이 종목의 종료 추천<b>{step.advice}</b></div>
+        </div>
+      ))}
+    </Walkthrough>
     <Comparison items={content.checks} />
+    <GuideLink topic="exercises" anchor="replace">{content.editsLink}</GuideLink>
   </GuideSection>
   <GuideSection number={4} section={sections[3]}>
     <p>{content.benchmark}</p>
-    <Comparison items={content.stages} />
+    {content.stages.map((stage: {group: string; items: {title: string; text: string}[]}) => (
+      <div class="stage">
+        <h3>{stage.group}</h3>
+        {stage.items.map(item => <div><strong>{item.title}</strong><p>{item.text}</p></div>)}
+      </div>
+    ))}
     <GuideLink topic="approval" anchor="review">{content.approvalLink}</GuideLink>
   </GuideSection>
 </GuideArticle>
+
+<style>
+  .contrast, .scope { border-radius: 3.5cqi; background: var(--onyx); padding: 4cqi; font-size: .94rem; color: var(--secondary); }
+  .contrast { margin-top: 2cqi; }
+  .contrast strong, .scope strong { color: var(--text); font-size: 1.04rem; }
+  .contrast div, .scope > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .45rem; justify-content: space-between; padding-top: 2cqi; }
+  b { color: var(--text); }
+  .contrast div:last-child b, .scope div:last-child b { color: var(--link); }
+  .scope > div:not(.performed) { margin-top: 2cqi; border-top: 1px solid var(--line); }
+  .scope .performed { padding: 2.8cqi 0; background: #172d48; border-radius: 2cqi; margin: 3cqi 0; justify-content: space-evenly; color: var(--focus); }
+  .performed span:last-child { color: var(--secondary); }
+  .stage { margin-top: 1.2rem; border-top: 1px solid var(--line); padding-block: 1rem .2rem; }
+  h3 { color: var(--link); font-size: 1.1rem; }
+  .stage div { margin-top: .7rem; }
+  .stage p { margin-top: .2rem; }
+  @container article (max-width: 20rem) {
+    .scope > div:not(.performed), .contrast div { flex-direction: column; }
+    .scope .performed { padding: .4rem; }
+  }
+</style>

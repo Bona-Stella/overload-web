@@ -1,0 +1,65 @@
+---
+import TipDemo from '../TipDemo.astro';
+import TipHand from '../TipHand.astro';
+import Sample from './Sample.astro';
+interface Props { copy: Record<string, string> }
+const { copy } = Astro.props;
+---
+<div class="rest-demo">
+  <TipDemo expanded inline id="workout-rest" playback={{ name: '이번 휴식 조절', result: copy.done }}>
+    <div class="scene" role="img" aria-label={copy.label} data-phase="done" data-copy={JSON.stringify(copy)}>
+      <Sample>
+        <div class="line"><strong>벤치 프레스</strong><small>자동 시연 · 시간 생략</small></div>
+        <div class="surface center">
+          <div class="countdown">
+            <span>×</span>
+            <small>남은 휴식 시간</small>
+            <div class="seconds"><b>180</b>초</div>
+          </div>
+          <div class="training card split">
+            <div class="line">세트 기록<small>6–10회 × 3세트</small>1/3</div>
+            <div class="line divider">01 <b>8회</b><span>✓</span></div>
+            <div class="line divider">02 <b>−　8회　＋</b><span>○</span></div>
+          </div>
+        </div>
+        <div class="line actions">
+          <div class="pill primary end">휴식 종료<TipHand touch /></div>
+          <div class="pill extend">+30초<TipHand touch /></div>
+          <div class="pill primary complete">2세트 완료<TipHand touch /></div>
+        </div>
+      </Sample>
+    </div>
+  </TipDemo>
+</div>
+<script>
+  import { playTip } from '../tip-playback';
+  const rest = document.querySelector<HTMLElement>('.rest-demo .scene')!;
+  const labels = JSON.parse(rest.dataset.copy!);
+  const seconds = rest.querySelector('.seconds b')!;
+  playTip('workout-rest', 8000, (scene, elapsed, ease) => {
+    const phase = elapsed < 1200 ? 'initial' : elapsed < 2050 ? 'extend' : elapsed < 3700 ? 'added'
+      : elapsed < 4550 ? 'end' : elapsed < 6950 ? 'next' : 'done';
+    const value = phase === 'done' ? '180' : elapsed < 2050 ? '90' : elapsed < 3700 ? '120' : '119';
+    if (seconds.textContent !== value) seconds.textContent = value;
+    const tap = (at: number) => ease(at - 600, 230) - ease(at - 140, 140);
+    scene.style.setProperty('--touch', String(tap(2050) + tap(4550) + tap(6950)));
+    return {phase, label: labels[phase]};
+  });
+</script>
+<style>
+  .rest-demo { max-width: 25rem; container-type: inline-size; }
+  .scene :global(.sample) { border: none; border-radius: 1em 1em 0 0; }
+  .surface { display: grid; min-height: 49cqi; }
+  .surface > div { grid-area: 1/1; align-content: center; }
+  .countdown { position: relative; background: #090a0e; border-radius: 3cqi; }
+  .countdown span { position: absolute; top: 1cqi; right: 3cqi; font-size: 7cqi; }
+  .seconds { font-size: 6cqi; }
+  .seconds b { font-size: 16cqi; margin-right: 1cqi; }
+  .training span, [data-phase="added"] .seconds { color: var(--link); }
+  .scene:not([data-phase="next"]) .training, [data-phase="next"] .countdown { visibility: hidden; }
+  [data-phase="next"] :is(.end,.extend), .scene:not([data-phase="next"]) .complete { display: none; }
+  .actions > div { position: relative; --x: 77%; --y: 50%; }
+  .complete { --x: 68%; }
+  .scene:not([data-phase="extend"]) .extend, .scene:not([data-phase="end"]) .end { --touch: 0; }
+  [data-phase="extend"] .extend, [data-phase="end"] .end { outline: 2px solid var(--focus); }
+</style>

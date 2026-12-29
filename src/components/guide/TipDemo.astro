@@ -8,6 +8,14 @@ interface Props {
 const { id, playback, expanded, inline } = Astro.props;
 ---
 <div class:list={['tip-demo', { expanded }]} data-demo={id} data-inline={inline}>
+  {inline && <script is:inline>
+    // The server renders the result. Only hide it while playback can still start.
+    {
+      const demo = document.currentScript.parentElement;
+      demo.setAttribute('data-starting', '');
+      setTimeout(() => demo.removeAttribute('data-starting'), 1500);
+    }
+  </script>}
   {playback && <div class="bar">
     <span class="status" data-phase="done" aria-hidden="true">
       {id !== 'swipe' && <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m2 8 4 4 8-8"/></svg>}
@@ -25,6 +33,7 @@ const { id, playback, expanded, inline } = Astro.props;
 </div>
 
 <style>
+  .tip-demo[data-starting] { visibility: hidden; }
   .tip-demo {
     flex: none;
     --scene-height: 4.46em;

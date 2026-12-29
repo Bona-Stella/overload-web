@@ -1,14 +1,15 @@
 ---
 import Sample from '../workout/Sample.astro';
 import Icon from '../Icon.astro';
-interface Props { trained: boolean }
-const { trained } = Astro.props;
+interface Props { weeks: number; trained?: boolean }
+const { weeks, trained = false } = Astro.props;
+const recommended = weeks >= 8;
 ---
 <Sample>
   <div class="entry">
-    <Icon name="deload" /><b>{trained ? '8/8주' : '6/8주'}</b>
-    {trained && <span>추천</span>}
-    <div class="track"><div class:list={{full: trained}}></div></div>
+    <Icon name="deload" /><b>{weeks}/8주</b>
+    <span>{recommended ? '추천' : '추천 전'}</span>
+    <div class="track"><div class:list={{full: recommended}}></div></div>
   </div>
   <div class="card split">
     <div class="line"><b class="title">디로딩 시작 자격</b>
@@ -19,19 +20,24 @@ const { trained } = Astro.props;
       <b>{trained ? '×' : '✓'}</b> 오늘 실제 일반 운동 수행 기록 없음
     </div>
   </div>
-  <div class:list={['pill', trained ? 'disabled' : 'primary']}>디로딩 시작 계획</div>
+  <div class:list={['pill', trained ? 'disabled' : 'ready']}>디로딩 시작 계획</div>
 </Sample>
 <style>
   .entry, .check { display: flex; align-items: center; gap: 2cqi; }
   .entry { padding: 2cqi; }
   .entry :global(svg) { color: var(--deload); width: 6cqi; height: 6cqi; }
-  .entry span { color: #ffa7a3; font-size: 3.6cqi; }
+  .entry span { color: #ffa7a3; font-size: .85rem; }
   .track { flex: 1; border-radius: 2cqi; overflow: hidden; background: #383d47; }
   .track div { width: 75%; height: 1.55cqi; background: #d6bc65; border-radius: inherit; }
   .track .full { width: 100%; background: #c96763; }
   .mini, .check { color: #92d7b7; }
-  .check { font-size: 3.7cqi; }
-  .check b { font-size: 5cqi; }
+  .entry:not(:has(.full)) span { color: #efd583; }
+  .check b { font-size: 1.15em; }
   .blocked { color: #ffa7a3; }
-  .disabled { opacity: .5; }
+  .disabled { color: var(--muted); }
+  .ready { color: var(--onyx); background: var(--deload); }
+  @container (max-width: 14rem) {
+    .entry { flex-wrap: wrap; }
+    .track { flex-basis: 100%; }
+  }
 </style>

@@ -1,17 +1,19 @@
 ---
 import Sample from '../workout/Sample.astro';
 import Icon from '../Icon.astro';
-interface Props { step: 0 | 1 | 2 | 3 | 'remove' }
+interface Props { step: 0 | 1 | 2 | 3 | 'remove' | 'restore' }
 const { step } = Astro.props;
 const removed = step === 'remove';
+const deleting = removed || step === 'restore';
 const saved = step === 3;
-const reps = step === 0 || removed ? 10 : 8;
+const reps = step === 0 || deleting ? 10 : 8;
 ---
 <Sample>
-  {!removed && <>
+  {!deleting && <>
     <div class="line"><b class="title">운동 기록 상세</b>{saved && <small>수정됨</small>}</div>
     {(step === 1 || step === 2) && <small>미저장 변경 미리보기</small>}
   </>}
+  {deleting && <small>{removed ? '미저장 변경 미리보기' : '운동 기록 상세'}</small>}
   <div class="card split">
     <div class="line"><small>WEIGHT</small><b>총 {removed ? 0 : 1}/1세트 · 총 {removed ? 0 : 60 * reps}kg</b></div>
     <div class="divider"><b>01　벤치 프레스</b></div>
@@ -36,7 +38,7 @@ const reps = step === 0 || removed ? 10 : 8;
   {saved ? <div class="card split">
     <div class="line"><b>기록 변경 이력</b><small>1건</small></div>
     <div class="line divider"><small>2026.12.16 19:30</small><Icon name="next" /></div>
-  </div> : !removed && <>
+  </div> : !deleting && <>
     <div class:list={['pill', step === 0 ? 'disabled' : 'primary', {mark: step === 2}]}>변경사항 저장</div>
     <div class="center"><small>정정 모드 종료</small></div>
   </>}

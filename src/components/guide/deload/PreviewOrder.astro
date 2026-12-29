@@ -1,0 +1,68 @@
+---
+import TipDemo from '../TipDemo.astro';
+import TipHand from '../TipHand.astro';
+interface Props { copy: { label: string; initial: string; hold: string; drag: string; drop: string; done: string } }
+const { copy } = Astro.props;
+---
+<div class="order-demo">
+  <TipDemo expanded inline id="deload-order" playback={{name:'미리보기 순서 변경', result:copy.done}}>
+    <div class="scene" role="img" aria-label={copy.label} data-phase="done" data-copy={JSON.stringify(copy)}>
+      <div class="heading"><b>디로딩 일정 미리보기</b><small>주 2일 운동</small></div>
+      <div class="rows">
+        {['상체','하체'].map((tag, i) => (
+          <div class="routine">
+            <div>
+              {[0,1].map(n => <div class="date">
+                <small>{n === i ? '12.07 월요일' : '12.10 목요일'}</small>
+                <b>{tag}</b> {n === i ? '1' : '2'}일차 루틴
+              </div>)}
+            </div>
+            <span class="handle">☰{i === 1 && <TipHand touch />}</span>
+            <svg viewBox="0 0 20 20" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 7 6 6 6-6"/></svg>
+          </div>
+        ))}
+      </div>
+    </div>
+  </TipDemo>
+</div>
+<script>
+  import { playTip } from '../tip-playback';
+  const labels = JSON.parse(document.querySelector<HTMLElement>('.order-demo .scene')!.dataset.copy!);
+  playTip('deload-order', 5600, (scene, elapsed, ease) => {
+    const phase = elapsed < 1250 ? 'initial' : elapsed < 2100 ? 'hold' : elapsed < 3700 ? 'drag'
+      : elapsed < 4250 ? 'drop' : 'done';
+    scene.style.setProperty('--touch', String(ease(1250, 280) - ease(3520, 180)));
+    scene.style.setProperty('--move', String(ease(2100, 1400)));
+    scene.style.setProperty('--swap', String(ease(2800, 450)));
+    return { phase, label: labels[phase] };
+  });
+</script>
+<style>
+  .order-demo { container-type: inline-size; max-width: 25rem; }
+  .scene { --touch: 0; --move: 1; --swap: 1; --gap: 3cqi; padding: 5cqi; background: var(--onyx); border-radius: 1em 1em 0 0; font-size: clamp(.83rem, 4cqi, 1rem); }
+  .heading, .routine { display: flex; align-items: center; gap: 2cqi; }
+  .heading { flex-wrap: wrap; justify-content: space-between; margin-bottom: 4cqi; }
+  small { color: var(--secondary); font-size: .96em; }
+  .rows { display: grid; gap: var(--gap); grid-auto-rows: 1fr; }
+  .routine { border-radius: .8em; padding: 3.6cqi; background: var(--card); border: 1px solid #393e48; }
+  .routine > div { flex: 1; }
+  .date small { display: block; margin-bottom: .55em; }
+  .date b { color: var(--deload); margin-right: .3em; }
+  .scene:not([data-phase="done"]) .date:last-child, [data-phase="done"] .date:first-child { display: none; }
+  .routine:first-child { transform: translateY(calc((100% + var(--gap)) * var(--swap))); }
+  .routine:last-child { transform: translateY(calc((-100% - var(--gap)) * var(--move))); }
+  .handle { position: relative; --x: 50%; --y: 50%; padding: .4em; font-size: 1.2em; border-radius: .4em; }
+  :is([data-phase="hold"],[data-phase="drag"]) .routine:last-child { border-color: var(--deload); box-shadow: 0 .5em 1em #0008; }
+  :is([data-phase="hold"],[data-phase="drag"]) .routine:last-child .handle { background: #315449; color: #bcffdc; }
+  [data-phase="done"] .date small { color: var(--deload); }
+  @container (max-width: 14rem) {
+    .routine { flex-wrap: wrap; justify-content: flex-end; }
+    .routine > div { flex-basis: 100%; }
+    .handle { font-size: 1em; }
+  }
+  .order-demo :global(.expanded .bar) { background: #19352d; font-size: clamp(.85rem, 4cqi, 1rem); }
+  .order-demo :global(.expanded .status) { color: #afe7cb; }
+  @container (max-width: 10.75rem) {
+    .order-demo :global(.expanded .bar) { min-height: 5.5em; }
+  }
+</style>

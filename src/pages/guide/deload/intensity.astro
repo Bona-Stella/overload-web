@@ -3,7 +3,8 @@ import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
 import Comparison from '../../../components/guide/workout/Comparison.astro';
-import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import Walkthrough from '../../../components/guide/deload/DeloadSteps.astro';
+import PreviewOrder from '../../../components/guide/deload/PreviewOrder.astro';
 import PlanUI from '../../../components/guide/deload/PlanUI.astro';
 import LoadExample from '../../../components/guide/deload/LoadExample.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/intensity.md';
@@ -14,19 +15,39 @@ const sections: Section[] = content.sections;
   <GuideSection number={1} section={sections[0]} note={content.startNote}>
     <Intro />
     <Walkthrough example={content.example}>
-      {[0, 1, 2].map(step => <PlanUI step={step} />)}
+      {[0, 1, 2, 3].map(step => <PlanUI step={step} />)}
     </Walkthrough>
   </GuideSection>
   <GuideSection number={2} section={sections[1]}>
     <p>{content.methods}</p>
     <Comparison items={content.choices} />
+    <h3 id="reorder">{content.order.title}</h3>
+    <PreviewOrder copy={content.order} />
+    <Comparison items={content.order.notes} />
   </GuideSection>
   <GuideSection number={3} section={sections[2]} note={content.loadNote}>
     <p>{content.load}</p>
     <LoadExample />
+    <Fragment slot="after-note">
+      <h3 id="cardio">{content.cardio.title}</h3>
+      <dl>
+        {content.cardio.rows.map(([label, before, after]: string[]) => (
+          <div><dt>{label}</dt><dd>{before} → <b>{after}</b></dd></div>
+        ))}
+      </dl>
+      <p>{content.cardio.note}</p>
+    </Fragment>
   </GuideSection>
   <GuideSection number={4} section={sections[3]} note={content.changeNote}>
     <p>{content.change}</p>
     <GuideLink topic="return" anchor="finish">{content.endLink}</GuideLink>
   </GuideSection>
 </GuideArticle>
+<style>
+  h3 { font-size: 1.18rem; margin: 2rem 0 .7rem; scroll-margin-top: calc(var(--touch) + 1rem + env(safe-area-inset-top)); }
+  dl { margin-block: 1rem; background: var(--card); padding: .35rem 1rem; border-radius: 1rem; }
+  dl div { display: flex; flex-wrap: wrap; justify-content: space-between; padding-block: .65rem; gap: .3rem; }
+  dl div + div { border-top: 1px solid var(--line); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  dd b { color: var(--deload); }
+</style>

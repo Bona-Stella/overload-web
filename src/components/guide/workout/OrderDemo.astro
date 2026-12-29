@@ -60,10 +60,6 @@ const rows = ['벤치 프레스', '시티드 로우'];
 
 <style>
   .order-demo { max-width: 25rem; container-type: inline-size; }
-  /* Reserve both screens before the first paint and keep the static result without JS. */
-  @media (scripting: enabled) {
-    .order-demo:not(:has([data-mode])) { visibility: hidden; }
-  }
   .order-demo :global(.bar) { min-height: max(3.35em, 44px); }
   .stage { display: grid; isolation: isolate; font-variant-numeric: tabular-nums; }
   .stage > div { grid-area: 1 / 1; display: grid; }

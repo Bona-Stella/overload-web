@@ -3,6 +3,7 @@ import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
 import Comparison from '../../../components/guide/workout/Comparison.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
 import GrowthExample from '../../../components/guide/records/GrowthExample.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/growth.md';
 
@@ -16,7 +17,17 @@ const sections: Section[] = content.sections;
   </GuideSection>
   <GuideSection number={2} section={sections[1]}>
     <p>{content.approvals}</p>
-    <Comparison items={content.cases} />
+    <Walkthrough example={content.cases}>
+      {content.cases.steps.map((item: {performed: number; approved: number}) => (
+        <div class="approval">
+          <strong>벤치 프레스 · 기존 60kg</strong>
+          <div>오늘 실제 수행<b>{item.performed}kg</b></div>
+          <div>승인 중량<b>{item.approved}kg</b></div>
+          <div>성장 그래프<b>{item.approved === 60 ? '새 점 없음' : '새 점 +5kg'}</b></div>
+          <div>다음 루틴<b>{item.approved}kg</b></div>
+        </div>
+      ))}
+    </Walkthrough>
     <p>{content.otherApprovals}</p>
     <GuideLink topic="approval" anchor="review">{content.approveLink}</GuideLink>
   </GuideSection>
@@ -25,24 +36,35 @@ const sections: Section[] = content.sections;
   </GuideSection>
   <GuideSection number={4} section={sections[3]}>
     <p>{content.muscles}</p>
-    <table aria-label="같은 운동 4세트의 근육별 계산">
-      <thead><tr><td></td><th scope="col">참여 세트</th><th scope="col">기여 세트</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">주동근</th><td>4세트</td><td>4세트</td></tr>
-        <tr><th scope="row">보조근</th><td>4세트</td><td><strong>2세트</strong></td></tr>
-      </tbody>
-    </table>
+    <div class="muscles">
+      {['대흉근 중부', '전면삼각근', '삼두근'].map((muscle, i) => (
+        <div>
+          <div class="line"><b>{muscle}</b><span>{i ? '보조근' : '주동근'}</span></div>
+          <div class:list={['units', {half: i > 0}]} aria-hidden="true">
+            {Array.from({length: 4}, () => <i />)}
+          </div>
+          <div class="line"><span>참여 4세트</span><strong>기여 {i ? 2 : 4}세트</strong></div>
+        </div>
+      ))}
+    </div>
     <p>{content.contribution}</p>
   </GuideSection>
 </GuideArticle>
 <style>
   .hint { margin-top: .75rem; }
-  table { width: 100%; border-collapse: collapse; margin-block: 1.2rem; text-align: center; }
-  th, td { padding: .75rem .15rem; border-bottom: 1px solid var(--line); }
-  th { font-weight: 620; }
-  thead { color: var(--muted); font-size: .94rem; }
-  td strong { color: var(--link); }
-  @container article (max-width: 12rem) {
-    table { font-size: .85rem; table-layout: fixed; }
+  .approval { background: var(--onyx); border-radius: 1rem; padding: 4cqi; font-size: .96rem; }
+  .approval div, .line { display: flex; align-items: baseline; justify-content: space-between; gap: .2rem .5rem; flex-wrap: wrap; color: var(--secondary); }
+  .approval div { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+  b { color: var(--text); }
+  .approval div:nth-last-child(-n+2) b, .line strong { color: var(--link); }
+  .muscles { border-radius: 1rem; background: var(--card); padding: 1rem; margin-block: 1.15rem; }
+  .muscles > div + div { margin-top: 1rem; }
+  .units { display: grid; grid-template-columns: repeat(4,1fr); gap: .42rem; margin-block: .42rem; }
+  .units i { border-radius: .24rem; background: var(--highlight); height: .6rem; }
+  .half i { background: linear-gradient(to right,var(--highlight) 50%,#394452 50%); }
+  .line span { font-size: .92rem; }
+  @container article (max-width: 16rem) {
+    .approval div { flex-direction: column; }
+    .muscles { padding: .55rem; }
   }
 </style>

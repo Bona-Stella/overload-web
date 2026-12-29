@@ -14,6 +14,8 @@ function setupPlayback(demo: HTMLElement, end: number, render: Render) {
   // Library moves sections into the dialog at startup, so keep the section itself.
   const slide = demo.closest('.feature');
   const inline = demo.hasAttribute('data-inline');
+  // A late module must not replace a static result that is already visible.
+  if (inline && !demo.hasAttribute('data-starting')) return;
   const panel = demo.closest('section')!;
   const button = demo.querySelector('button')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -81,4 +83,5 @@ function setupPlayback(demo: HTMLElement, end: number, render: Render) {
   window.addEventListener('pageshow', sync);
   reduced.addEventListener('change', sync);
   sync();
+  if (inline) demo.removeAttribute('data-starting');
 }

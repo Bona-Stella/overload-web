@@ -6,16 +6,18 @@ const target = original * percent / 100;
 ---
 <figure class="load-example">
   <figcaption>벤치 프레스 · 원판식</figcaption>
+  <div class="line original">일반 운동<b>60kg · 3세트 · 10회</b></div>
   <div class="line">
     <label for="load-rate">중량 적용률</label>
     <b data-rate>{percent}%</b>
   </div>
-  <input type="range" id="load-rate" min="50" max="95" step="5" value={percent}
+  <input type="range" disabled id="load-rate" min="50" max="95" step="5" value={percent}
     aria-valuetext={percent + '%'} data-weight={original} data-unit={unit} />
   <div class="line limits"><span>50%</span><span>95%</span></div>
   <output for="load-rate" aria-live="polite" aria-atomic="true">
     <span>{original}kg × <span data-rate>{percent}%</span> = <span data-target>{target}kg</span></span>
-    <span>{unit}kg 단위로 내리면 <strong>{Math.floor(target / unit) * unit}kg</strong></span>
+    <span>{unit}kg 단위로 내림 ↓</span>
+    <span class="result"><b>디로딩 추천</b><span><strong>{Math.floor(target / unit) * unit}kg</strong> · 2세트 · 8회</span></span>
   </output>
 </figure>
 <script>
@@ -23,23 +25,29 @@ const target = original * percent / 100;
   const figure = input.closest('figure')!;
   const original = Number(input.dataset.weight);
   const unit = Number(input.dataset.unit);
-  input.addEventListener('input', () => {
+  function update() {
     const percent = input.value + '%';
     const target = original * input.valueAsNumber / 100;
     input.setAttribute('aria-valuetext', percent);
     figure.querySelectorAll('[data-rate]').forEach(label => label.textContent = percent);
     figure.querySelector('[data-target]')!.textContent = target + 'kg';
     figure.querySelector('strong')!.textContent = Math.floor(target / unit) * unit + 'kg';
-  });
+  }
+  update();
+  input.addEventListener('input', update);
+  input.disabled = false;
 </script>
 <style>
   figure { margin-block: 1.2rem; padding: clamp(.8rem, 4cqi, 1.4rem); border-radius: 1rem; background: var(--card); font-variant-numeric: tabular-nums; }
   figcaption { font-size: .92rem; color: var(--muted); margin-bottom: 1rem; }
   .line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem; }
   .limits { font-size: .86rem; color: var(--muted); }
-  b { color: var(--link); }
-  input { display: block; margin: 0; width: 100%; height: var(--touch); cursor: pointer; accent-color: var(--highlight); }
+  [data-rate] { color: var(--deload); }
+  .original { margin-bottom: .7rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+  .result { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem; padding: .8rem; margin-top: .5rem; color: #bbefda; background: #19372f; border-radius: .7rem; }
+  .result > span { font-weight: 650; }
+  input { display: block; margin: 0; width: 100%; height: var(--touch); cursor: pointer; accent-color: var(--deload); }
   output { display: grid; gap: .35rem; text-align: center; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
   output > span:first-child { color: var(--secondary); }
-  output strong { display: inline-block; margin-left: .25rem; font-size: 1.35rem; color: var(--deload); }
+  output strong { display: inline-block; font-size: 1.35rem; color: var(--deload); }
 </style>

@@ -12,29 +12,29 @@ const initial = example.presets[0].reps;
 <figure class="advice" data-up={example.up} data-down={example.down} data-same={example.same}>
   <h3>{example.title}</h3>
   <p>{example.context}</p>
-  <div class="interactive" hidden>
+  <div class="interactive">
     <div class="presets" role="group" aria-label="반복 횟수 예시">
       {example.presets.map(preset => (
-        <button type="button" data-reps={preset.reps.join(',')}>{preset.label}</button>
+        <button type="button" aria-pressed={preset.reps === initial} data-reps={preset.reps.join(',')}>{preset.label}</button>
       ))}
     </div>
     <div class="rows">
       {initial.map((count, index) => (
-        <div class="row" role="group" aria-label={index + 1 + '세트 횟수'}>
-          <span>{index + 1}세트</span>
+        <div class="row deciding" data-range="high" role="group" aria-label={index + 1 + '세트 횟수'}>
+          <span>{index + 1}세트<small>상한 충족</small></span>
           <button type="button" aria-label={index + 1 + '세트 1회 줄이기'}>−</button>
           <b><span>{count}</span>회</b>
           <button type="button" aria-label={index + 1 + '세트 1회 늘리기'}>+</button>
         </div>
       ))}
     </div>
-    <div class="answer" aria-live="polite" aria-atomic="true">
-      <div><span class="total"></span><strong></strong></div>
-      <p></p>
+    <div class="answer" data-mode="up" aria-live="polite" aria-atomic="true">
+      <div><span class="total">총 {initial.reduce((a, b) => a + b, 0)}회</span><strong>증량 · +5kg</strong></div>
+      <div class="weight"><span>60kg</span> → <b>65kg</b></div>
+      <p>{example.up}</p>
     </div>
     <p class="hint">{example.hint}</p>
   </div>
-  <noscript>{example.presets.map(preset => <p>{preset.label} · {preset.reps.join('회 / ')}회</p>)}</noscript>
 </figure>
 <script>
   const figure = document.querySelector<HTMLElement>('.advice')!;
@@ -43,21 +43,29 @@ const initial = example.presets[0].reps;
   const result = figure.querySelector<HTMLElement>('.answer')!;
   const reps = rows.map(row => Number(row.querySelector('b span')!.textContent));
   function showAdvice() {
-    const low = reps.flatMap((count, i) => count < 8 ? [i + 1] : []);
-    const mode = low.length ? 'down' : reps.every(count => count >= 10) ? 'up' : 'same';
-    const labels = { up: '증량 · 65kg', same: '유지 · 60kg', down: '감량 · 55kg' };
+    const ranges = reps.map(count => count < 8 ? 'low' : count >= 10 ? 'high' : 'inside');
+    const mode = ranges.includes('low') ? 'down' : ranges.includes('inside') ? 'same' : 'up';
+    const labels = { up: '증량 · +5kg', same: '유지 · 변동 없음', down: '감량 · −5kg' };
+    const target = { up: 65, same: 60, down: 55 };
+    const reason = { up: 'high', same: 'inside', down: 'low' }[mode];
+    const ordinals = ['첫 번째', '두 번째', '세 번째'];
+    const affected = ordinals.filter((_, i) => ranges[i] === reason);
     rows.forEach((row, i) => {
       row.querySelector('b span')!.textContent = String(reps[i]);
       const [minus, plus] = row.querySelectorAll('button');
       minus.disabled = reps[i] <= 1;
       plus.disabled = reps[i] >= 999;
-      row.dataset.range = reps[i] < 8 ? 'low' : reps[i] >= 10 ? 'high' : 'inside';
+      row.dataset.range = ranges[i];
+      row.querySelector('small')!.textContent = { low: '하한 미달', high: '상한 충족', inside: '상한 미만' }[ranges[i]];
+      row.classList.toggle('deciding', ranges[i] === reason);
     });
     presets.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.reps === reps.join(','))));
     result.dataset.mode = mode;
     result.querySelector('.total')!.textContent = '총 ' + reps.reduce((a, b) => a + b, 0) + '회';
     result.querySelector('strong')!.textContent = labels[mode];
-    result.querySelector('p')!.textContent = (low.length ? low.join('·') + '세트가 ' : '') + figure.dataset[mode];
+    result.querySelector('b')!.textContent = target[mode] + 'kg';
+    const prefix = mode === 'up' ? '' : affected.length === 3 ? '세 세트 모두 ' : affected.join('와 ') + ' 세트가 ';
+    result.querySelector('p')!.textContent = prefix + figure.dataset[mode];
   }
   rows.forEach((row, i) => row.querySelectorAll('button').forEach((button, j) => {
     button.addEventListener('click', () => {
@@ -70,7 +78,6 @@ const initial = example.presets[0].reps;
     showAdvice();
   }));
   showAdvice();
-  figure.querySelector<HTMLElement>('.interactive')!.hidden = false;
 </script>
 <style>
   figure { border: 1px solid #344b66; background: linear-gradient(155deg,#1c3450,#152236 65%); border-radius: 1.15rem; margin-block: 1.2rem; padding: clamp(.75rem, 4cqi, 1.4rem); }
@@ -87,15 +94,31 @@ const initial = example.presets[0].reps;
   .row + .row { border-top: 1px solid var(--line); }
   .row button { font-size: 1.45rem; border-color: #353d49; background: var(--card); }
   .row b { text-align: center; font-size: 1.15rem; }
-  .row[data-range="low"] b, [data-mode="down"] strong { color: #ffb69f; }
+  .row small { display: block; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+  .deciding small { color: var(--focus); font-weight: 680; }
+  .row[data-range="low"] small, .row[data-range="low"] b, [data-mode="down"] strong { color: #ffb69f; }
   .row[data-range="high"] b, [data-mode="up"] strong { color: #8cdeb7; }
-  .answer { margin-top: .85rem; }
+  .answer { font-variant-numeric: tabular-nums; margin-top: .85rem; }
   .answer > div { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: space-between; align-items: center; }
   .answer strong { color: var(--link); font-size: 1.25rem; }
-  .answer p { margin-top: .4rem; min-height: 3.4em; }
+  .answer .weight { justify-content: center; border-radius: .7rem; background: #101c2d; font-size: 1.25rem; padding: .4rem; color: var(--secondary); margin-top: .5rem; }
+  .weight b { font-size: 1.45rem; color: var(--text); }
+  .answer p { margin-top: .5rem; min-height: 3.4em; }
+  @container article (max-width: 22rem) {
+    .answer strong { font-size: 1.05rem; }
+  }
+  @media (scripting: none) {
+    .row button, .presets, .hint { display: none; }
+    .advice .row { grid-template-columns: 1fr 1fr; }
+  }
   .hint { color: #aebed1; margin-top: .7rem; padding-top: .6rem; border-top: 1px solid #354963; font-size: .88rem; }
   @container article (max-width: 16rem) {
     .presets { grid-template-columns: 1fr; }
+    .answer > div:first-child { flex-direction: column; align-items: start; gap: .2rem; }
+    .answer strong { font-size: .92rem; }
+    .answer .weight { font-size: .95rem; gap: .2rem; padding-inline: .1rem; }
+    .weight b { font-size: 1rem; }
+    .answer p { min-height: 8.5em; }
     .row { grid-template-columns: 1fr 1fr; gap: .35rem; }
     .row > span { font-size: .86rem; }
     .row b { grid-row: 1; grid-column: 2; font-size: .95rem; white-space: nowrap; }

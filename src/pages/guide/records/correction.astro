@@ -5,6 +5,7 @@ import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
 import Comparison from '../../../components/guide/workout/Comparison.astro';
 import GuideFigure from '../../../components/guide/GuideFigure.astro';
 import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import Icon from '../../../components/guide/Icon.astro';
 import CorrectionUI from '../../../components/guide/records/CorrectionUI.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/correction.md';
 
@@ -19,17 +20,39 @@ const sections: Section[] = content.sections;
   </GuideSection>
   <GuideSection number={2} section={sections[1]}>
     <p>{content.find}</p>
+    <GuideFigure label="전체 운동 이력 화면 예시. 월 표시 오른쪽에 달력, 검색창 왼쪽에 검색 범위가 있어요.">
+      <div class="history">
+        <small>앱 화면 예시 · 전체 운동 이력</small>
+        <div class="period">
+          <Icon name="next" /><b>2026/12</b><Icon name="next" />
+          <span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 10h18" />
+            </svg>
+          </span>
+        </div>
+        <div class="search"><b>운동별 ▾</b>벤치 프레스<Icon name="search" /></div>
+      </div>
+    </GuideFigure>
+    <p>{content.search}</p>
   </GuideSection>
   <GuideSection number={3} section={sections[2]}>
     <p>{content.changes}</p>
+    <div class="change">
+      <b>벤치 프레스 · 저장 전후</b>
+      <div><span>60kg 반복 횟수</span><strong>10회 → 8회</strong></div>
+      <div><span>총중량</span><strong>600kg → 480kg</strong></div>
+      <div><span>완료 세트</span><strong>1/1세트 그대로</strong></div>
+    </div>
     <Comparison items={content.effects} />
     <GuideLink topic="growth" anchor="approvals">{content.growthLink}</GuideLink>
   </GuideSection>
   <GuideSection number={4} section={sections[3]} note={content.warning}>
     <p>{content.single}</p>
-    <GuideFigure label="삭제 예정으로 표시된 벤치 프레스 세트 오른쪽의 되돌리기 버튼으로 삭제를 취소할 수 있어요.">
+    <Walkthrough example={content.deletion}>
       <CorrectionUI step="remove" />
-    </GuideFigure>
+      <CorrectionUI step="restore" />
+    </Walkthrough>
     <p>{content.singleSave}</p>
     <h3>{content.wholeTitle}</h3>
     <p>{content.whole}</p>
@@ -37,4 +60,24 @@ const sections: Section[] = content.sections;
 </GuideArticle>
 <style>
   h3 { margin: 1.6rem 0 .6rem; font-size: 1.18rem; }
+  .history, .change { padding: clamp(.6rem, 4cqi, 1.2rem); background: var(--card); border-radius: 1rem; }
+  .history { font-size: 4.4cqi; }
+  .history small, .change span { color: var(--secondary); }
+  .period, .search, .change div { display: flex; align-items: center; justify-content: space-between; gap: .3rem; margin-top: .8rem; }
+  .period b { flex: 1; text-align: center; font-size: 5cqi; }
+  .period > :global(svg:first-child) { transform: rotate(180deg); }
+  .period > :global(svg), .period span { background: #30363f; padding: 2.2cqi; border-radius: 2cqi; width: 11cqi; height: 11cqi; }
+  .period span, .search b { background: #173457; color: var(--focus); outline: 1px solid var(--highlight); }
+  .search { border-radius: 2em; padding: 1.6cqi 3cqi 1.6cqi 1.6cqi; background: var(--onyx); }
+  .search b { padding: 1.5cqi 3cqi; border-radius: 2em; }
+  .search :global(svg) { width: 6cqi; }
+  .change { margin-block: 1.1rem; }
+  .change div { flex-wrap: wrap; font-size: .94rem; border-top: 1px solid #343a43; padding-top: .7rem; }
+  .change strong { color: var(--link); }
+  @container article (min-width: 16.01rem) and (max-width: 22rem) {
+    :global(#edit .controls [role="group"]:not([hidden])) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  }
+  @container article (max-width: 16rem) {
+    .change div { flex-direction: column; align-items: start; }
+  }
 </style>

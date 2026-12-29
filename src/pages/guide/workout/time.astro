@@ -5,6 +5,7 @@ import GuideFigure from '../../../components/guide/GuideFigure.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
 import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
 import Comparison from '../../../components/guide/workout/Comparison.astro';
+import RestDemo from '../../../components/guide/workout/RestDemo.astro';
 import TimeUI from '../../../components/guide/workout/TimeUI.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/time.md';
 
@@ -19,12 +20,13 @@ const sections: Section[] = content.sections;
   </GuideSection>
   <GuideSection number={2} section={sections[1]} note={content.restNote}>
     <p>{content.rest}</p>
-    <GuideFigure label="90초가 남았을 때 오른쪽 아래 +30초를 누르면 120초로 늘어나요. 오른쪽 위 ×로 화면을 줄일 수 있어요.">
-      <TimeUI view="rest" />
-    </GuideFigure>
+    <RestDemo copy={content.restDemo} />
   </GuideSection>
   <GuideSection number={3} section={sections[2]}>
     <p>{content.alert}</p>
+    <GuideFigure label="휴식 화면에서 ×를 누른 뒤에도 상단의 남은 시간은 90초에서 85초로 줄어요. 상단 시계 아래 오른쪽 +로 다시 펼쳐요.">
+      <TimeUI view="toggle" />
+    </GuideFigure>
     <p class="sound">{content.sound}</p>
   </GuideSection>
   <GuideSection number={4} section={sections[3]} note={content.missing}>

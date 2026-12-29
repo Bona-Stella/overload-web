@@ -3,7 +3,6 @@ import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
 import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
-import Comparison from '../../../components/guide/workout/Comparison.astro';
 import CardioUI from '../../../components/guide/workout/CardioUI.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/cardio.md';
 
@@ -13,11 +12,14 @@ const sections: Section[] = content.sections;
   <GuideSection number={1} section={sections[0]}>
     <Intro />
     <Walkthrough example={content.finish}>
-      {[0, 1, 2].map(step => <CardioUI step={step} />)}
+      {[0, 1, 2, 3].map(step => <CardioUI step={step} />)}
     </Walkthrough>
   </GuideSection>
   <GuideSection number={2} section={sections[1]} note={content.correctNote}>
     <p>{content.correct}</p>
+    <Walkthrough example={content.correction}>
+      {[4, 5, 6].map(step => <CardioUI step={step} />)}
+    </Walkthrough>
     <GuideLink topic="time" anchor="clocks">{content.timeLink}</GuideLink>
   </GuideSection>
   <GuideSection number={3} section={sections[2]}>
@@ -35,7 +37,21 @@ const sections: Section[] = content.sections;
   </GuideSection>
   <GuideSection number={4} section={sections[3]} note={content.goalNote}>
     <p>{content.goal}</p>
-    <Comparison items={content.cases} />
+    <Walkthrough example={content.cases}>
+      {content.cases.steps.map((item: Record<string,string>) => (
+        <div class="case">
+          <small>목표 30분 · 3km</small>
+          <strong>{item.input}</strong>
+          <div class="record">
+            <span>확정 시간<b>30분</b></span>
+            <span>확정 거리<b>{item.distance}</b></span>
+          </div>
+          <div class:list={['verdict', { short: item.distance === '0km' }]}>
+            <b>{item.verdict}</b>{item.reason}
+          </div>
+        </div>
+      ))}
+    </Walkthrough>
   </GuideSection>
 </GuideArticle>
 <style>
@@ -44,11 +60,29 @@ const sections: Section[] = content.sections;
   span { font-size: .88rem; padding: .6rem .15rem; }
   b { display: block; font-size: 1.2rem; color: var(--text); }
   i { font-style: normal; }
-  span:last-child { border-radius: .7rem; background: #152f4d; }
-  span:last-child b { color: var(--link); }
+  figure span:last-child { border-radius: .7rem; background: #152f4d; }
+  figure span:last-child b { color: var(--link); }
   figcaption { margin-top: .85rem; font-size: .95rem; }
   @container article (max-width: 21rem) {
     figure div { grid-template-columns: 1fr; }
     span { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: .3rem .5rem; }
+  }
+  @container article (min-width: 16.01rem) and (max-width: 21rem) {
+    :global(#finish .controls [role="group"]:not([hidden])) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  }
+  .case { background: var(--onyx); padding: 5cqi; border-radius: 4cqi; font-size: 1rem; text-align: center; }
+  .case small { font-size: .92rem; color: var(--secondary); }
+  .case strong { display: block; margin-block: 1.5cqi 4cqi; }
+  .record { display: grid; grid-template-columns: 1fr 1fr; border-radius: 3cqi; background: var(--card); padding-block: 3cqi; }
+  .record span { display: block; padding: 0; background: none; color: var(--secondary); font-size: .94rem; }
+  .record span + span { border-left: 1px solid #414752; border-radius: 0; }
+  .case b { font-size: 1.3rem; }
+  .verdict { margin-top: 4cqi; color: var(--secondary); }
+  .verdict b { color: #8cdeb7; }
+  .short b { color: #ffb69f; }
+  @container article (max-width: 16rem) {
+    .record { grid-template-columns: 1fr; gap: .35rem; padding: .4rem; }
+    .record span + span { border: 0; border-top: 1px solid var(--line); padding-top: .35rem; }
+    .case b { font-size: 1.1rem; }
   }
 </style>

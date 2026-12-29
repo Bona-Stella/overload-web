@@ -2,37 +2,49 @@
 import Sample from './Sample.astro';
 interface Props { step: number }
 const { step } = Astro.props;
+const measuring = step < 3;
+const editing = step === 4;
+const saved = step === 6;
 ---
 <Sample>
-  {step === 0 ? <>
+  {measuring ? <>
+    <div class="card line"><strong>적용 계획</strong><span>30분 · 3km</span></div>
     <div class="card center measured">
-      <small>실제 활동 시간 · 일시정지 제외</small>
-      <div class="timer">00:30:00</div>
-      <span>측정 중</span>
+      <small>실제 활동 시간{step !== 0 && ' · 일시정지 제외'}</small>
+      <div class="timer">{step === 0 ? '00:00:00' : '00:15:00'}</div>
+      <span>{['시작하면 측정이 진행돼요', '측정 중', '측정 일시정지'][step]}</span>
     </div>
-    <div class="line">
-      <div class="pill">일시정지</div>
-      <div class="pill mark">유산소 완료</div>
-    </div>
+    {step === 0 ? <div class="pill primary">운동 시작하기</div> :
+      <div class="line">
+        <div class="pill mark">{step === 1 ? '일시정지' : '재개'}</div>
+        <div class="pill primary">유산소 완료</div>
+      </div>}
   </> : <>
     <div class="card split">
-      <div class="title">{step === 1 ? '완료 기록 확인' : '실제 완료 기록'}</div>
+      <div class="title">{saved ? '실제 완료 기록' : '완료 기록 확인'}</div>
       <div class="line divider">
-        <span>실제 활동 시간{step === 1 && ' · 필수'}</span>
-        <b>{step === 1 ? '00:30:00' : '30:00'}</b>
-        {step === 1 && <svg viewBox="0 0 24 24"><path d="M15 5l4 4m-16 12 5-1L22 6l-4-4L4 16Z" /></svg>}
+        <span>실제 활동 시간{!saved && ' · 필수'}{step >= 5 && <small> (수정됨)</small>}</span>
+        <b>{saved ? '30:00' : step === 5 ? '00:30:00' : '00:32:00'}</b>
+        {!saved && <svg class:list={{mark: step === 3}} viewBox="0 0 24 24"><path d="M15 5l4 4m-16 12 5-1L22 6l-4-4L4 16Z" /></svg>}
       </div>
-      <div class="line divider"><span>실제 거리</span><b>3 km</b></div>
-      <div class="line divider"><span>{step === 1 && '실제 '}평균 속도</span><b>6 km/h</b></div>
-      <div class="pill">{step === 1 ? '완료 취소 · 일시정지로 돌아가기' : '유산소 완료 취소'}</div>
+      {editing ? <>
+        <div class="wheel center">00 시　 30 분　 00 초</div>
+        <small class="center">자동 측정 원본 00:32:00</small>
+        <div class="line"><div class="pill">시간 수정 취소</div><div class="pill primary">시간 적용</div></div>
+      </> : <>
+        <div class="line divider"><span>실제 거리</span><b>{step === 3 ? '—' : '3.0 km'}</b></div>
+        <div class="line divider"><span>{!saved && '실제 '}평균 속도</span><b>{step === 3 ? '—' : '6.0 km/h'}</b></div>
+        <div class="pill">{saved ? '유산소 완료 취소' : '완료 취소 · 일시정지로 돌아가기'}</div>
+      </>}
     </div>
-    {step === 1 && <div class="pill primary">유산소 기록 확정</div>}
+    {!saved && !editing && <div class="pill primary">유산소 기록 확정</div>}
   </>}
 </Sample>
 <style>
   .measured { padding-block: 7cqi; }
-  .measured span { color: #8bc8ff; }
+  .measured span, .line small { color: var(--link); }
   .timer { margin: 2cqi 0; }
   .line b { margin-left: auto; font-size: 4.6cqi; }
-  svg { width: 4.7cqi; fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; }
+  .wheel { font-size: 5cqi; background: #292d35; padding-block: 3cqi; border-radius: 2cqi; }
+  svg { width: 6cqi; padding: .65cqi; border-radius: 1cqi; fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; }
 </style>

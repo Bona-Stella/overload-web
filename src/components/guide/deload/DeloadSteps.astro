@@ -1,0 +1,26 @@
+---
+import Walkthrough from '../workout/Walkthrough.astro';
+interface Props { example: { label: string; steps: { label: string; text: string }[] } }
+const { example } = Astro.props;
+---
+<div class:list={['deload-steps', {four: example.steps.length === 4}]}>
+  <Walkthrough example={example}><slot /></Walkthrough>
+</div>
+<style>
+  .deload-steps :global(.demo) {
+    border-color: #335249;
+    background: radial-gradient(ellipse at 50% 20%, #285141, #16292a 75%);
+  }
+  .deload-steps :global(figcaption) { background: #152526; border-color: #335249; }
+  .deload-steps :global(button[aria-pressed=true]) { background: #21483b; color: #b8f5d6; border-color: var(--deload); }
+  .deload-steps :global(.sample) { min-width: 0; font-size: clamp(.84rem, 4cqi, 1rem); }
+  .deload-steps :global(.sample .title) { font-size: clamp(.95rem, 5cqi, 1.25rem); }
+  .deload-steps :global(.sample small), .deload-steps :global(.sample .mini) { font-size: clamp(.8rem, 3.6cqi, .95rem); }
+  .deload-steps :global(.sample .line) { flex-wrap: wrap; }
+  @container article (16rem < width < 25rem) {
+    .four :global([role=group]:not([hidden])) { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
+  }
+  @container article (max-width: 18rem) {
+    .deload-steps :global([role=group]:not([hidden])) { grid-auto-flow: row; }
+  }
+</style>

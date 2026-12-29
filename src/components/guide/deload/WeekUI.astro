@@ -1,0 +1,37 @@
+---
+import Sample from '../workout/Sample.astro';
+interface Props { counts: number[]; result: string }
+const { counts, result } = Astro.props;
+const total = counts.reduce((a, b) => a + b, 0) / 5;
+---
+<Sample>
+  <div class="line"><b class="title">이번 주 수행</b><small>하루 5종목</small></div>
+  <div class="days">
+    {counts.map((count, i) => (
+      <div>
+        <small>{['월','수','금'][i]}<span>요일</span></small>
+        <b>{count ? count + '/5' : '미수행'}</b>
+        <div class="marks">{Array.from({length:5}, (_, n) => <i class:list={{filled:n < count}} />)}</div>
+        <strong>{count / 5}일</strong>
+      </div>
+    ))}
+  </div>
+  <div class="divider center">{counts.map(n => n / 5 + '일').join(' + ')} = {total}일</div>
+  <div class="answer">{total > 1 ? total + '일 ÷ 3일' : '합계 1일 이하'}<b>→</b><b>{result}</b></div>
+</Sample>
+<style>
+  .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqi; }
+  .days > div { display: grid; gap: 2cqi; padding: 3cqi 1.7cqi; border-radius: 3cqi; text-align: center; background: var(--card); }
+  .days strong { font-size: 1.15em; }
+  .marks { display: flex; gap: 1cqi; }
+  i { flex: 1; border-radius: 1cqi; height: 2cqi; background: #48505c; }
+  .filled { background: var(--deload); }
+  .answer { display: flex; flex-wrap: wrap; gap: 2cqi; align-items: center; justify-content: center; }
+  .answer b { color: var(--deload); font-size: 1.12em; }
+  @container (max-width: 14rem) {
+    .days { grid-template-columns: 1fr; }
+    small span { display: none; }
+    .days > div { grid-template-columns: auto 1fr auto; align-items: center; }
+    .marks { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

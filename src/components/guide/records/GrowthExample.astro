@@ -6,38 +6,41 @@ const points = [
   { day: '12.16', kg: 65, entries: [{routine: '상체 운동', from: 60}, {routine: '전신 운동', from: 62.5}] },
   { day: '12.23', kg: 70, entries: [{routine: '상체 운동', from: 65}] },
 ];
-const x = (i: number) => 10 + i * 80 / (points.length - 1);
+// One evenly spaced weekly series. The second routine has only one point, so it has no line.
+const x = (i: number) => 12 + i * 76 / (points.length - 1);
 const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
 ---
 <figure class="growth-points">
   <div class="heading"><b>중량 변화 그래프</b><small>승인 중량</small></div>
-  <small>벤치 프레스 · 12월<br />공식 승인 기록 기준 · kg</small>
+  <small>벤치 프레스 · 12월<br />승인 날짜(일) · kg</small>
   <div class="plot" role="group" aria-label="승인한 날짜와 중량">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {points.map(point => <path d={'M0 ' + y(point.kg) + 'h100'} stroke="#364253" vector-effect="non-scaling-stroke" />)}
+      {points.map(point => <path d={'M0 ' + y(point.kg) + 'h100'} stroke="#435064" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />)}
       <polyline points={points.map((p,i) => x(i) + ',' + y(p.kg)).join(' ')} fill="none" stroke="#469eff" stroke-width="2.5" vector-effect="non-scaling-stroke" />
     </svg>
     {points.map((point, i) => (
+      <span class="tick" aria-hidden="true" style={{top: y(point.kg) + '%'}}>{point.kg}</span>
       <button type="button" class:list={['point', {overlap: point.entries.length > 1}]}
         aria-label={point.day + ' · ' + point.kg + 'kg · 승인 기록 ' + point.entries.length + '개'}
         aria-pressed="false" style={{left: x(i) + '%', top: y(point.kg) + '%'}}>
         <i></i>
+        {point.entries.length > 1 && <b>{point.entries.length}건</b>}
       </button>
     ))}
   </div>
-  <div class="dates">{points.map(point => <span>{Number(point.day.slice(3))}일</span>)}</div>
+  <div class="dates" aria-label="12월 날짜">{points.map((point, i) => <span style={{left: x(i) + '%'}}>{Number(point.day.slice(3))}<span>일</span></span>)}</div>
   <figcaption>
     <div aria-live="polite" aria-atomic="true" class="facts">
-      <div class="hint">테두리가 있는 점을 눌러 보세요.</div>
+      <div class="hint current">12월 16일 · 65kg 승인 2건<br />상체 운동 +5kg · 전신 운동 +2.5kg</div>
       {points.map((point,i) => point.entries.map((item,j) => (
-        <div class="entry" data-point={i} hidden>
+        <div class="entry" data-point={i}>
           <small>2026.{point.day} · 18:00:00</small>
           <div>{item.routine} <span>{item.from}kg → {point.kg}kg <b>+{point.kg - item.from}kg</b></span></div>
           <span class="sr-only">{point.entries.length}개 중 {j+1}번째</span>
         </div>
       )))}
     </div>
-    <div class="arrows" hidden>
+    <div class="arrows">
       <button type="button" aria-label="이전 승인점"><Icon name="next" /></button>
       <span></span>
       <button type="button" aria-label="다음 승인점"><Icon name="next" /></button>
@@ -54,16 +57,22 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
   let position = 0;
   function show(index: number) {
     position = (index + selected.length) % selected.length;
-    entries.forEach(entry => entry.hidden = entry !== selected[position]);
-    arrows.hidden = selected.length < 2;
+    entries.forEach(entry => entry.classList.toggle('current', entry === selected[position]));
+    arrows.classList.toggle('current', selected.length > 1);
     arrows.querySelector('span')!.textContent = (position + 1) + '/' + selected.length;
   }
-  points.forEach((point, i) => point.addEventListener('click', () => {
-    chart.querySelector<HTMLElement>('.hint')!.hidden = true;
+  function selectPoint(point: HTMLButtonElement, i: number) {
+    chart.querySelector<HTMLElement>('.hint')!.classList.remove('current');
     points.forEach(p => p.setAttribute('aria-pressed', String(point === p)));
     selected = entries.filter(entry => entry.dataset.point === String(i));
     show(0);
-  }));
+  }
+  points.forEach((point, i) => {
+    point.addEventListener('click', () => selectPoint(point, i));
+    point.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' && point.getAttribute('aria-pressed') !== 'true') selectPoint(point, i);
+    });
+  });
   previous.addEventListener('click', () => show(position - 1));
   next.addEventListener('click', () => show(position + 1));
 </script>
@@ -72,32 +81,45 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
   .heading, .entry > div { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; justify-content: space-between; }
   small { color: var(--muted); font-size: .88rem; }
   .heading small::before { content: ''; display: inline-block; vertical-align: middle; width: .6rem; height: .6rem; background: var(--highlight); border-radius: 50%; margin-right: .3rem; }
-  .plot { position: relative; height: 11rem; margin-top: .5rem; }
+  .plot, .dates { position: relative; margin-left: 1.65rem; }
+  .plot { height: 12rem; margin-top: .45rem; }
   .plot svg { width: 100%; height: 100%; }
+  .tick { position: absolute; right: 102%; white-space: nowrap; transform: translateY(-50%); }
+  .tick, .dates { color: var(--secondary); font-size: .86rem; font-variant-numeric: tabular-nums; }
+  .dates { height: 1.6em; }
+  .dates > span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   button { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: 50%; }
-  .point { position: absolute; transform: translate(-50%, -50%); }
-  i { width: .85rem; height: .85rem; background: var(--highlight); border: 2px solid #c4e4ff; border-radius: 50%; }
-  .overlap i { outline: 2px dashed var(--link); outline-offset: .35rem; }
-  .point:hover i, .point[aria-pressed=true] i { background: white; box-shadow: 0 0 0 .34rem #2276bf; }
-  .dates { display: flex; justify-content: space-between; color: var(--muted); font-size: .83rem; font-variant-numeric: tabular-nums; }
-  .dates span { width: 20%; text-align: center; }
+  .point { position: absolute; transform: translate(-50%, -50%); width: min(var(--touch), 25%); }
+  i { width: .77rem; height: .77rem; background: var(--card); border: 2px solid var(--highlight); border-radius: 50%; }
+  .overlap i { outline: 2px dashed var(--link); outline-offset: .22rem; }
+  .overlap b { position: absolute; bottom: calc(50% + .83rem); padding: .05rem .42rem; color: var(--focus); background: #173457; border-radius: 1rem; font-size: .85rem; white-space: nowrap; }
+  .point[aria-pressed=true] i { background: white; box-shadow: 0 0 0 .22rem #2276bf; }
+  .point[aria-pressed=true]::before { content: ''; position: absolute; inset: 0; background: #329aff1c; border-radius: 50%; }
   figcaption { margin-top: .9rem; padding: .7rem; background: #142942; border-radius: .7rem; color: #bcddff; }
+  figcaption:not(:has(.arrows.current)) .facts { padding-block: calc((var(--touch) + .45rem) / 2); }
+  .arrows:not(.current) { display: none; }
   .facts { min-height: 3.15rem; display: grid; align-items: center; }
   .hint { font-size: .94rem; text-align: center; }
   .entry b { color: #8cdfbb; white-space: nowrap; }
   .entry small { color: #b4cce3; }
-  .arrows:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .45rem; }
+  .facts > * { grid-area: 1/1; }
+  .facts > :not(.current) { visibility: hidden; }
+  .arrows { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .45rem; }
   .arrows button { background: #223f60; }
   .arrows button:first-child { transform: rotate(180deg); }
   .arrows button:hover { background: #335d8c; }
   .sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   @container article (max-width: 16rem) {
-    .dates { font-size: .72rem; margin-inline: -3.33%; }
-    .dates span { width: 25%; }
-    .point { width: 20%; }
-    .arrows span { white-space: nowrap; }
-    .arrows button { width: min(29%, var(--touch)); height: auto; aspect-ratio: 1; }
-    .arrows:not([hidden]) { gap: .15rem; }
-    figcaption { padding: .5rem; }
+    figure { padding-inline: .35rem; }
+    .plot { height: 13rem; margin-top: .8rem; }
+    .plot, .dates { margin-left: 1.24rem; margin-right: .24rem; }
+    .dates, .tick { font-size: .77rem; }
+    .dates span span { display: none; }
+    .overlap b { right: 25%; }
+    .arrows { gap: .35rem; }
+    figcaption:not(:has(.arrows.current)) .facts { padding-block: calc((1.75rem + .45rem) / 2); }
+    .arrows button { width: 1.75rem; height: 1.75rem; }
+    figcaption { padding: .4rem; }
+    .entry span { display: flex; flex-wrap: wrap; gap: .15rem; }
   }
 </style>

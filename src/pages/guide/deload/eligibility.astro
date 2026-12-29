@@ -3,7 +3,8 @@ import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
 import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
 import Comparison from '../../../components/guide/workout/Comparison.astro';
-import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import Walkthrough from '../../../components/guide/deload/DeloadSteps.astro';
+import WeekUI from '../../../components/guide/deload/WeekUI.astro';
 import EligibilityUI from '../../../components/guide/deload/EligibilityUI.astro';
 import { frontmatter as content, Content as Intro } from '../../../content/guide/eligibility.md';
 
@@ -13,19 +14,38 @@ const sections: Section[] = content.sections;
   <GuideSection number={1} section={sections[0]}>
     <Intro />
     <Walkthrough example={content.example}>
-      <EligibilityUI trained={false} />
-      <EligibilityUI trained />
+      <EligibilityUI weeks={6} />
+      <EligibilityUI weeks={8} />
+      <EligibilityUI weeks={8} trained />
     </Walkthrough>
   </GuideSection>
   <GuideSection number={2} section={sections[1]}>
-    <Comparison items={content.checks} />
+    <b>{content.checksLabel}</b>
+    <ul>
+      {content.checks.map((item: { title: string; text: string }, i: number) => (
+        <li class:list={{blocked: i === 2}}>
+          <span aria-label={i === 2 ? '미충족' : '충족'}>{i === 2 ? '×' : '✓'}</span>
+          <div><b>{item.title}</b><p>{item.text}</p></div>
+        </li>
+      ))}
+    </ul>
     <GuideLink topic="intensity" anchor="plan">{content.next}</GuideLink>
   </GuideSection>
   <GuideSection number={3} section={sections[2]} note={content.reset}>
     <p>{content.weeks}</p>
-    <Comparison items={content.math} />
+    <Walkthrough example={content.weekExample}>
+      {content.weekExample.steps.map((step: {counts: number[]; result: string}) => <WeekUI {...step} />)}
+    </Walkthrough>
   </GuideSection>
   <GuideSection number={4} section={sections[3]} note={content.toggle}>
     <p>{content.settings}</p>
+    <Comparison items={content.settingsExample} />
   </GuideSection>
 </GuideArticle>
+<style>
+  ul { margin-top: .75rem; list-style: none; background: var(--card); border-radius: 1rem; padding-inline: 1rem; }
+  li { display: flex; gap: .7rem; padding-block: .85rem; font-size: .95rem; }
+  li + li { border-top: 1px solid var(--line); }
+  li span { color: var(--deload); font-weight: 750; }
+  .blocked span, .blocked b { color: #ffa7a3; }
+</style>

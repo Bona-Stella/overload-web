@@ -5,16 +5,16 @@ interface Props { day: number }
 const { day } = Astro.props;
 ---
 <Sample>
-  <div class:list={['card', 'split', {extended: day > 7}]}>
-    <div class="line"><b class="day"><Icon name="deload" />디로딩 진행 중</b>
-      <span class="mini">{day === 7 ? '권장 기간' : '연장 기간'}</span>
+  <div class:list={['card', 'split', {extended: day > 7 && day <= 10}]}>
+    <div class="line"><b class="day"><Icon name="deload" />{day > 10 ? '일반 운동 복귀' : '디로딩 진행 중'}</b>
+      <span class="mini">12.{day + 6}</span>
     </div>
-    <div><strong>{day}일차</strong> <small>/ 최대 10일</small></div>
+    {day > 10 ? <strong>자동 완료</strong> : <div><strong>{day}일차</strong> <small>· {day > 7 ? '연장 기간' : '권장 기간'}</small></div>}
     <div class="timeline">
       {Array.from({length: 10}, (_, i) => (
         <span class:list={{filled: i < day, extra: i >= 7, current: i + 1 === day}}>{i + 1}</span>
       ))}
-      <small>권장 기간</small><small>연장 기간</small>
+      <small>권장 기간<span> · 1~7일</span></small><small>연장 기간<span> · 8~10일</span></small>
     </div>
     <div class="dates divider">
       <div><small>시작일</small><b>12.07</b></div>
@@ -26,18 +26,28 @@ const { day } = Astro.props;
 <style>
   .card { --tone: var(--deload); }
   .extended { --tone: #e8ad6e; }
-  .day { display: flex; align-items: center; gap: 1cqi; font-size: 4.8cqi; }
+  .day { display: flex; align-items: center; gap: 1cqi; font-size: 1.04em; }
   .day :global(svg) { width: 5cqi; color: var(--deload); }
   strong, .mini, .current { color: var(--tone); }
-  strong { font-size: 6.5cqi; }
+  strong { font-size: 1.5em; }
   .timeline, .dates { display: grid; gap: 1cqi; text-align: center; }
   .timeline { grid-template-columns: repeat(10,1fr); margin-block: 2cqi; color: var(--muted); }
-  .timeline span { border-top: 2cqi solid #414854; padding-top: 1cqi; }
+  .timeline > span { border-top: 2cqi solid #414854; padding-top: 1cqi; }
   .timeline .filled { border-color: var(--deload); }
-  .timeline .filled.extra { border-color: var(--tone); }
+  .timeline .filled.extra { border-color: #e8ad6e; }
+  .timeline small span { display: none; }
   .timeline small { grid-column: span 7; }
   .timeline small:last-child { grid-column: span 3; }
   .dates { grid-template-columns: repeat(3,1fr); }
-  .dates b { display: block; margin-top: .8cqi; font-size: 4.5cqi; }
+  .dates b { display: block; margin-top: .8cqi; font-size: 1em; }
   .dates div:nth-child(2) b { color: var(--deload); }
+  .timeline .current { font-weight: 800; text-decoration: underline; }
+  @container (max-width: 16rem) {
+    .timeline > span { font-size: 0; }
+    .timeline small, .timeline small:last-child { grid-column: 1/-1; }
+    .timeline small span { display: inline; }
+    .dates b { white-space: nowrap; }
+    .dates { grid-template-columns: 1fr; }
+    .dates div { display: flex; justify-content: space-between; align-items: center; }
+  }
 </style>
