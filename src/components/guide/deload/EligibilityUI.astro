@@ -1,0 +1,37 @@
+---
+import Sample from '../workout/Sample.astro';
+import Icon from '../Icon.astro';
+interface Props { trained: boolean }
+const { trained } = Astro.props;
+---
+<Sample>
+  <div class="entry">
+    <Icon name="deload" /><b>{trained ? '8/8주' : '6/8주'}</b>
+    {trained && <span>추천</span>}
+    <div class="track"><div class:list={{full: trained}}></div></div>
+  </div>
+  <div class="card split">
+    <div class="line"><b class="title">디로딩 시작 자격</b>
+      <span class:list={['mini', {blocked: trained}]}>{trained ? '시작 불가' : '시작 가능'}</span>
+    </div>
+    <div>{trained ? '오늘은 이미 일반 운동을 수행했어요.' : '오늘 디로딩을 시작할 수 있어요.'}</div>
+    <div class:list={['divider', 'check', {blocked: trained}]}>
+      <b>{trained ? '×' : '✓'}</b> 오늘 실제 일반 운동 수행 기록 없음
+    </div>
+  </div>
+  <div class:list={['pill', trained ? 'disabled' : 'primary']}>디로딩 시작 계획</div>
+</Sample>
+<style>
+  .entry, .check { display: flex; align-items: center; gap: 2cqi; }
+  .entry { padding: 2cqi; }
+  .entry :global(svg) { color: var(--deload); width: 6cqi; height: 6cqi; }
+  .entry span { color: #ffa7a3; font-size: 3.6cqi; }
+  .track { flex: 1; border-radius: 2cqi; overflow: hidden; background: #383d47; }
+  .track div { width: 75%; height: 1.55cqi; background: #d6bc65; border-radius: inherit; }
+  .track .full { width: 100%; background: #c96763; }
+  .mini, .check { color: #92d7b7; }
+  .check { font-size: 3.7cqi; }
+  .check b { font-size: 5cqi; }
+  .blocked { color: #ffa7a3; }
+  .disabled { opacity: .5; }
+</style>

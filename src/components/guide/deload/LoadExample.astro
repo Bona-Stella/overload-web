@@ -1,0 +1,45 @@
+---
+const original = 60;
+const percent = 85;
+const unit = 5;
+const target = original * percent / 100;
+---
+<figure class="load-example">
+  <figcaption>벤치 프레스 · 원판식</figcaption>
+  <div class="line">
+    <label for="load-rate">중량 적용률</label>
+    <b data-rate>{percent}%</b>
+  </div>
+  <input type="range" id="load-rate" min="50" max="95" step="5" value={percent}
+    aria-valuetext={percent + '%'} data-weight={original} data-unit={unit} />
+  <div class="line limits"><span>50%</span><span>95%</span></div>
+  <output for="load-rate" aria-live="polite" aria-atomic="true">
+    <span>{original}kg × <span data-rate>{percent}%</span> = <span data-target>{target}kg</span></span>
+    <span>{unit}kg 단위로 내리면 <strong>{Math.floor(target / unit) * unit}kg</strong></span>
+  </output>
+</figure>
+<script>
+  const input = document.querySelector<HTMLInputElement>('#load-rate')!;
+  const figure = input.closest('figure')!;
+  const original = Number(input.dataset.weight);
+  const unit = Number(input.dataset.unit);
+  input.addEventListener('input', () => {
+    const percent = input.value + '%';
+    const target = original * input.valueAsNumber / 100;
+    input.setAttribute('aria-valuetext', percent);
+    figure.querySelectorAll('[data-rate]').forEach(label => label.textContent = percent);
+    figure.querySelector('[data-target]')!.textContent = target + 'kg';
+    figure.querySelector('strong')!.textContent = Math.floor(target / unit) * unit + 'kg';
+  });
+</script>
+<style>
+  figure { margin-block: 1.2rem; padding: clamp(.8rem, 4cqi, 1.4rem); border-radius: 1rem; background: var(--card); font-variant-numeric: tabular-nums; }
+  figcaption { font-size: .92rem; color: var(--muted); margin-bottom: 1rem; }
+  .line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem; }
+  .limits { font-size: .86rem; color: var(--muted); }
+  b { color: var(--link); }
+  input { display: block; margin: 0; width: 100%; height: var(--touch); cursor: pointer; accent-color: var(--highlight); }
+  output { display: grid; gap: .35rem; text-align: center; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+  output > span:first-child { color: var(--secondary); }
+  output strong { display: inline-block; margin-left: .25rem; font-size: 1.35rem; color: var(--deload); }
+</style>

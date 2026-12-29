@@ -1,0 +1,32 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import PlanUI from '../../../components/guide/deload/PlanUI.astro';
+import LoadExample from '../../../components/guide/deload/LoadExample.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/intensity.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="intensity" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]} note={content.startNote}>
+    <Intro />
+    <Walkthrough example={content.example}>
+      {[0, 1, 2].map(step => <PlanUI step={step} />)}
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <p>{content.methods}</p>
+    <Comparison items={content.choices} />
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]} note={content.loadNote}>
+    <p>{content.load}</p>
+    <LoadExample />
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]} note={content.changeNote}>
+    <p>{content.change}</p>
+    <GuideLink topic="return" anchor="finish">{content.endLink}</GuideLink>
+  </GuideSection>
+</GuideArticle>

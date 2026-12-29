@@ -1,0 +1,43 @@
+---
+import Sample from '../workout/Sample.astro';
+import Icon from '../Icon.astro';
+interface Props { day: number }
+const { day } = Astro.props;
+---
+<Sample>
+  <div class:list={['card', 'split', {extended: day > 7}]}>
+    <div class="line"><b class="day"><Icon name="deload" />디로딩 진행 중</b>
+      <span class="mini">{day === 7 ? '권장 기간' : '연장 기간'}</span>
+    </div>
+    <div><strong>{day}일차</strong> <small>/ 최대 10일</small></div>
+    <div class="timeline">
+      {Array.from({length: 10}, (_, i) => (
+        <span class:list={{filled: i < day, extra: i >= 7, current: i + 1 === day}}>{i + 1}</span>
+      ))}
+      <small>권장 기간</small><small>연장 기간</small>
+    </div>
+    <div class="dates divider">
+      <div><small>시작일</small><b>12.07</b></div>
+      <div><small>권장 종료일</small><b>12.13</b></div>
+      <div><small>최대 종료일</small><b>12.16</b></div>
+    </div>
+  </div>
+</Sample>
+<style>
+  .card { --tone: var(--deload); }
+  .extended { --tone: #e8ad6e; }
+  .day { display: flex; align-items: center; gap: 1cqi; font-size: 4.8cqi; }
+  .day :global(svg) { width: 5cqi; color: var(--deload); }
+  strong, .mini, .current { color: var(--tone); }
+  strong { font-size: 6.5cqi; }
+  .timeline, .dates { display: grid; gap: 1cqi; text-align: center; }
+  .timeline { grid-template-columns: repeat(10,1fr); margin-block: 2cqi; color: var(--muted); }
+  .timeline span { border-top: 2cqi solid #414854; padding-top: 1cqi; }
+  .timeline .filled { border-color: var(--deload); }
+  .timeline .filled.extra { border-color: var(--tone); }
+  .timeline small { grid-column: span 7; }
+  .timeline small:last-child { grid-column: span 3; }
+  .dates { grid-template-columns: repeat(3,1fr); }
+  .dates b { display: block; margin-top: .8cqi; font-size: 4.5cqi; }
+  .dates div:nth-child(2) b { color: var(--deload); }
+</style>

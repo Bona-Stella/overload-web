@@ -1,0 +1,31 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import EligibilityUI from '../../../components/guide/deload/EligibilityUI.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/eligibility.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="eligibility" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]}>
+    <Intro />
+    <Walkthrough example={content.example}>
+      <EligibilityUI trained={false} />
+      <EligibilityUI trained />
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <Comparison items={content.checks} />
+    <GuideLink topic="intensity" anchor="plan">{content.next}</GuideLink>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]} note={content.reset}>
+    <p>{content.weeks}</p>
+    <Comparison items={content.math} />
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]} note={content.toggle}>
+    <p>{content.settings}</p>
+  </GuideSection>
+</GuideArticle>

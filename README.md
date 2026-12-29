@@ -51,6 +51,8 @@ WORK 06-B-02의 첫 상세 페이지는 `/guide/routine/schedule/`입니다. `sr
 
 운동 기록과 분석 가이드는 `/guide/records/volume/`, `/guide/records/growth/`, `/guide/records/correction/`입니다. 같은 이름의 Markdown에서 설명을 관리합니다. `src/components/guide/records/`의 주간 달성률, 운동량 추이, 겹친 승인 기록, 정정 단계는 각각 독립된 예시입니다. 수치를 바꿀 때는 본문과 단계 설명, 접근성 레이블도 함께 확인합니다.
 
+디로딩 가이드는 `/guide/deload/eligibility/`, `/guide/deload/intensity/`, `/guide/deload/return/`입니다. 같은 이름의 Markdown과 `src/components/guide/deload/`에서 관리합니다. 추천 주수와 당일 시작 자격을 구분합니다. 중량 적용률 예시는 원판식 60kg 한 종목에 한정하며, 기간 예시는 12월 7일을 1일차로 계산합니다.
+
 ### 상세 가이드 작성 원칙
 
 - 시연은 조작 방법부터 실제 변화와 최종 결과까지 보여 줍니다. 결과를 알아볼 수 있도록 충분히 표시하고 재생이 끝나도 마지막 상태를 유지합니다.

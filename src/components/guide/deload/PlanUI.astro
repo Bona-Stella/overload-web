@@ -1,0 +1,59 @@
+---
+import Sample from '../workout/Sample.astro';
+import Icon from '../Icon.astro';
+interface Props { step: number }
+const { step } = Astro.props;
+const week = ['월','화','수','목','금','토','일'];
+const routines = [step === 2 ? '✓' : '상체', '', '', '하체', '', '', ''];
+---
+<Sample>
+  {step === 2
+    ? <div class="line"><b class="day"><Icon name="deload" />디로딩 · 4일차</b><span class="mini">보기 전환</span></div>
+    : <b class="title">{step === 0 ? '디로딩 방식 선택' : '디로딩 일정 미리보기'}</b>}
+  {step === 2 && <div class="card split">
+    <div class="line"><small>TODAY'S ROUTINE</small><small>12.10 목</small></div>
+    <b class="title">하체 2일차 루틴</b>
+    <div class="line divider">01　스쿼트<b>65kg · 2세트 · 8회</b></div>
+    <div class="line">02　레그 프레스<b>85kg · 2세트 · 8회</b></div>
+    <div class="pill start">운동 시작</div>
+  </div>}
+  <div class:list={['card', 'split', {selecting: step === 0, active: step === 2}]}>
+    {step === 0 ? <>
+      <div class="line"><b>◉　주 2일 운동</b><span>⌃</span></div>
+      <div class="choices"><span>전면·후면</span><b class="mark">상체·하체</b><span>균등 분배</span></div>
+      <div class="line"><b>운동 요일 선택</b><small>2/2일</small></div>
+    </> : step === 1 ? <div class="line"><b>디로딩 예정 기간</b><small>권장 7일</small></div> : <b>디로딩 주간</b>}
+    <div class="week">
+      {week.map((day, i) => (
+        <div class:list={{chosen: !!routines[i], current: step === 1 && i === 0 || step === 2 && i === 3}}>
+          <small>{day}</small><b>{i + 7}</b>
+          <span>{step === 0 ? (routines[i] ? '✓' : '') : routines[i] || '휴식'}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+  {step === 1 && <div class="card split">
+    <div class="line"><b>12.07 월요일　상체 1일차 루틴</b><span>☰　⌃</span></div>
+    <div class="line divider"><small>원본 루틴</small><small>디로딩 추천</small></div>
+    <b>01　벤치 프레스</b>
+    <div class="line"><span>60kg · 3세트 · 10회</span><span class="result">→</span><b class="result">50kg · 2세트 · 8회</b></div>
+  </div>}
+  {step !== 2 && <div class="pill primary">{step === 0 ? '이 일정으로 미리보기' : '디로딩 시작'}</div>}
+</Sample>
+<style>
+  .choices, .week { display: grid; gap: 1cqi; text-align: center; }
+  .choices { grid-template-columns: repeat(3,1fr); background: var(--onyx); border-radius: 3cqi; }
+  .choices > * { padding: 2cqi 0; border-radius: 2cqi; font-size: 3.85cqi; }
+  .week { grid-template-columns: repeat(7,1fr); }
+  .week div { display: grid; gap: 1cqi; border-radius: 2cqi; padding: 1.6cqi 0; }
+  .week span { font-size: 3.2cqi; color: var(--muted); min-height: 1.4em; }
+  .chosen { background: #203d58; }
+  .chosen span, .current small { color: white; }
+  .selecting .chosen, .current { outline: 1.5px solid var(--highlight); }
+  .result { color: var(--deload); }
+  .day { display: flex; align-items: center; gap: 1.5cqi; color: var(--deload); }
+  .day :global(svg) { width: 5cqi; }
+  .start { background: var(--deload); color: var(--onyx); }
+  .active .chosen { background: #254137; }
+  .active .current { outline-color: var(--deload); }
+</style>

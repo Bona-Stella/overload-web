@@ -1,0 +1,48 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import Sample from '../../../components/guide/workout/Sample.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import PeriodUI from '../../../components/guide/deload/PeriodUI.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/return.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="return" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]}>
+    <Intro />
+    <GuideFigure label="디로딩 관리에서 운동 방식 다시 선택 아래에 디로딩 취소와 디로딩 완료 버튼이 나란히 있어요.">
+      <Sample>
+        <div class="card split">
+          <b class="title">디로딩 관리</b>
+          <div class="line">운동 방식 다시 선택 <span>›</span></div>
+          <small class="divider">계획된 운동을 모두 수행하지 않아도 디로딩을 완료할 수 있어요.</small>
+          <div class="line"><b class="pill cancel">디로딩 취소</b><b class="pill complete">디로딩 완료</b></div>
+        </div>
+      </Sample>
+    </GuideFigure>
+    <Comparison items={content.actions} />
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <p>{content.days}</p>
+    <Walkthrough example={content.example}>
+      {[7, 8, 10].map(day => <PeriodUI day={day} />)}
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]} note={content.switchNote}>
+    <p>{content.switch}</p>
+    <GuideLink topic="schedule" anchor="weeks">{content.scheduleLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]}>
+    <p>{content.records}</p>
+    <Comparison items={content.effects} />
+    <GuideLink topic="growth" anchor="approvals">{content.growthLink}</GuideLink>
+  </GuideSection>
+</GuideArticle>
+<style>
+  .line .cancel { color: #ff9d9d; border-color: #924e53; }
+  .line .complete { color: var(--onyx); background: var(--deload); }
+</style>
