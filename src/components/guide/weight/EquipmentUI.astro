@@ -1,0 +1,47 @@
+---
+import Sample from '../workout/Sample.astro';
+import Icon from '../Icon.astro';
+interface Props { view: 'memo' | 'equipment' | 'plate'; step?: number }
+const { view, step = 0 } = Astro.props;
+const manufacturer = step === 2 ? 'B사' : 'A사';
+const kg = [40, 35, 30][step];
+---
+<Sample>
+  {view === 'memo' && <>
+    <div class="line"><b class="title">01. 체스트 프레스</b><span class="mini">종목 보기/변경</span></div>
+    <div class="card split">
+      <div class="line"><small>진행 중량 · 잠금</small><span class="link">중량 변경</span></div>
+      <div class="line"><b class="load">{kg}<small> kg</small></b><small>승인 중량 {kg}kg</small></div>
+    </div>
+    <div class="line">기구 세팅 메모<Icon name="next" /></div>
+    <div class="memo mark">의자 높이 {step === 2 ? 5 : 3}</div>
+  </>}
+  {view === 'equipment' && <div class="card split">
+    <div class="line"><b>현재 세션의 장비 설정</b><Icon name="info" /></div>
+    <div class="fields">
+      <div><small>제조사 · 선택</small><div class="line field">{manufacturer}<Icon name="next" /></div></div>
+      <div><small>부하 방식 · 선택</small><div class="line field">핀·스택식<Icon name="next" /></div></div>
+    </div>
+    <div class="pill mark">오늘만 장비 변경 적용</div>
+  </div>}
+  {view === 'plate' && <div class="card split">
+    <div class="line"><small>진행 중량 · 잠금</small><small>한쪽 원판</small><span class="link">중량 변경</span></div>
+    <div class="line">
+      <b class="load">60<small> kg</small></b>
+      <b class="plate mark">30 kg</b>
+      <small>승인 중량 60kg</small>
+    </div>
+  </div>}
+</Sample>
+<style>
+  .link { font-size: 3.7cqi; color: var(--link); }
+  .load { font-size: 8cqi; line-height: 1.15; }
+  .load small { font-size: 4.7cqi; }
+  .memo { padding: 2.8cqi; border-radius: 2.4cqi; min-height: 16cqi; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqi; }
+  .field { margin-top: 1.2cqi; background: #272b32; padding: 2.7cqi 3cqi; border-radius: 2.5cqi; }
+  .line :global(svg) { width: 4.8cqi; color: var(--secondary); transform: rotate(-90deg); }
+  .field :global(svg) { transform: rotate(90deg); }
+  .card > .line :global(svg) { transform: none; }
+  .plate { font-size: 5.4cqi; padding: 1.2cqi 2cqi; border-radius: 2.2cqi; }
+</style>

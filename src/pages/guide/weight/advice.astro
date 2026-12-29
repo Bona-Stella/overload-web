@@ -1,0 +1,34 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import AdviceExample from '../../../components/guide/weight/AdviceExample.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import ApprovalUI from '../../../components/guide/weight/ApprovalUI.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/advice.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="advice" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]} note={content.repsNote}>
+    <Intro />
+    <AdviceExample example={content.example} />
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <Comparison items={content.amounts} />
+    <p>{content.assist}</p>
+    <Walkthrough example={content.assistExample}>
+      {[0, 1].map(step => <ApprovalUI view="assist" step={step} />)}
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <p>{content.missing}</p>
+    <Comparison items={content.checks} />
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]}>
+    <p>{content.benchmark}</p>
+    <Comparison items={content.stages} />
+    <GuideLink topic="approval" anchor="review">{content.approvalLink}</GuideLink>
+  </GuideSection>
+</GuideArticle>

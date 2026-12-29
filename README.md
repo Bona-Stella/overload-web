@@ -47,6 +47,8 @@ WORK 06-B-02의 첫 상세 페이지는 `/guide/routine/schedule/`입니다. `sr
 
 운동 수행 가이드는 `/guide/workout/exercises/`, `/guide/workout/time/`, `/guide/workout/cardio/`입니다. 같은 이름의 Markdown에서 목차와 설명, 단계별 문구를 관리합니다. `src/components/guide/workout/Walkthrough.astro`는 단계 버튼과 좌우 방향키를 지원합니다. 종목 이동 예시에서만 화면을 좌우로 밀 수 있습니다.
 
+중량과 기구 관리 가이드는 `/guide/weight/equipment/`, `/guide/weight/approval/`, `/guide/weight/advice/`입니다. `src/components/guide/weight/`에서 앱 화면과 추천 예시를 관리합니다. 추천 예시는 60kg 원판식 8~10회 3세트로 고정한 설명용 계산입니다. 기준을 바꾸면 `advice.md`의 예시와 `AdviceExample.astro`의 판정을 함께 확인합니다.
+
 ### 상세 가이드 작성 원칙
 
 - 시연은 조작 방법부터 실제 변화와 최종 결과까지 보여 줍니다. 결과를 알아볼 수 있도록 충분히 표시하고 재생이 끝나도 마지막 상태를 유지합니다.
@@ -71,7 +73,7 @@ WORK 06-B-02의 첫 상세 페이지는 `/guide/routine/schedule/`입니다. `sr
 
 ## 수동 확인
 
-1. 열한 경로를 직접 열고 헤더, 푸터, 본문 건너뛰기와 설치 안내를 키보드 및 터치로 확인합니다.
+1. 모든 경로를 직접 열고 헤더, 푸터, 본문 건너뛰기와 설치 안내를 키보드 및 터치로 확인합니다.
 2. 320·393·768·1440px, 가로 화면, 글자 확대에서 넘침과 조작 영역을 확인합니다. iPhone Safari에서 주소창이 접힐 때 이미지와 제목이 움직이지 않는지 확인합니다.
 3. 브라우저 콘솔 및 네트워크에서 글꼴과 이미지, 라이선스 파일의 로딩을 점검합니다. 미설정 상태에서 운영 링크와 인증 요청이 없어야 합니다.
 4. `/#features`에서 좌우 방향키와 Home·End, 터치 및 빠른 연속 선택으로 네 기능을 전환합니다. 설명과 이미지가 맞는지, 페이지 높이와 스크롤이 유지되는지 확인합니다.

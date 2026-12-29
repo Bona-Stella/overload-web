@@ -1,0 +1,104 @@
+---
+interface Props {
+  example: {
+    title: string; context: string; hint: string;
+    presets: {label: string; reps: number[]}[];
+    up: string; down: string; same: string;
+  }
+}
+const { example } = Astro.props;
+const initial = example.presets[0].reps;
+---
+<figure class="advice" data-up={example.up} data-down={example.down} data-same={example.same}>
+  <h3>{example.title}</h3>
+  <p>{example.context}</p>
+  <div class="interactive" hidden>
+    <div class="presets" role="group" aria-label="반복 횟수 예시">
+      {example.presets.map(preset => (
+        <button type="button" data-reps={preset.reps.join(',')}>{preset.label}</button>
+      ))}
+    </div>
+    <div class="rows">
+      {initial.map((count, index) => (
+        <div class="row" role="group" aria-label={index + 1 + '세트 횟수'}>
+          <span>{index + 1}세트</span>
+          <button type="button" aria-label={index + 1 + '세트 1회 줄이기'}>−</button>
+          <b><span>{count}</span>회</b>
+          <button type="button" aria-label={index + 1 + '세트 1회 늘리기'}>+</button>
+        </div>
+      ))}
+    </div>
+    <div class="answer" aria-live="polite" aria-atomic="true">
+      <div><span class="total"></span><strong></strong></div>
+      <p></p>
+    </div>
+    <p class="hint">{example.hint}</p>
+  </div>
+  <noscript>{example.presets.map(preset => <p>{preset.label} · {preset.reps.join('회 / ')}회</p>)}</noscript>
+</figure>
+<script>
+  const figure = document.querySelector<HTMLElement>('.advice')!;
+  const presets = [...figure.querySelectorAll<HTMLButtonElement>('[data-reps]')];
+  const rows = [...figure.querySelectorAll<HTMLElement>('.row')];
+  const result = figure.querySelector<HTMLElement>('.answer')!;
+  const reps = rows.map(row => Number(row.querySelector('b span')!.textContent));
+  function showAdvice() {
+    const low = reps.flatMap((count, i) => count < 8 ? [i + 1] : []);
+    const mode = low.length ? 'down' : reps.every(count => count >= 10) ? 'up' : 'same';
+    const labels = { up: '증량 · 65kg', same: '유지 · 60kg', down: '감량 · 55kg' };
+    rows.forEach((row, i) => {
+      row.querySelector('b span')!.textContent = String(reps[i]);
+      const [minus, plus] = row.querySelectorAll('button');
+      minus.disabled = reps[i] <= 1;
+      plus.disabled = reps[i] >= 999;
+      row.dataset.range = reps[i] < 8 ? 'low' : reps[i] >= 10 ? 'high' : 'inside';
+    });
+    presets.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.reps === reps.join(','))));
+    result.dataset.mode = mode;
+    result.querySelector('.total')!.textContent = '총 ' + reps.reduce((a, b) => a + b, 0) + '회';
+    result.querySelector('strong')!.textContent = labels[mode];
+    result.querySelector('p')!.textContent = (low.length ? low.join('·') + '세트가 ' : '') + figure.dataset[mode];
+  }
+  rows.forEach((row, i) => row.querySelectorAll('button').forEach((button, j) => {
+    button.addEventListener('click', () => {
+      reps[i] += j === 0 ? -1 : 1;
+      showAdvice();
+    });
+  }));
+  presets.forEach(button => button.addEventListener('click', () => {
+    button.dataset.reps!.split(',').forEach((value, i) => { reps[i] = Number(value); });
+    showAdvice();
+  }));
+  showAdvice();
+  figure.querySelector<HTMLElement>('.interactive')!.hidden = false;
+</script>
+<style>
+  figure { border: 1px solid #344b66; background: linear-gradient(155deg,#1c3450,#152236 65%); border-radius: 1.15rem; margin-block: 1.2rem; padding: clamp(.75rem, 4cqi, 1.4rem); }
+  h3 { font-size: 1.15rem; }
+  figure p { font-size: .95rem; }
+  .presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; margin-block: .9rem; }
+  button { min-height: var(--touch); font-weight: 640; background: #172336; border: 1px solid #435269; color: var(--secondary); border-radius: .7rem; }
+  .presets button { line-height: 1.35; padding: .45rem .15rem; font-size: .92rem; }
+  button[aria-pressed="true"] { background: #183d63; color: #badaff; border-color: var(--highlight); }
+  button:disabled { opacity: .5; }
+  button:hover:enabled { border-color: var(--focus); }
+  .rows { background: var(--onyx); border-radius: .95rem; padding: .15rem clamp(.45rem, 3cqi, 1.2rem); }
+  .row { display: grid; align-items: center; grid-template-columns: 1fr var(--touch) minmax(3.8rem, 25%) var(--touch); padding-block: .55rem; font-variant-numeric: tabular-nums; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row button { font-size: 1.45rem; border-color: #353d49; background: var(--card); }
+  .row b { text-align: center; font-size: 1.15rem; }
+  .row[data-range="low"] b, [data-mode="down"] strong { color: #ffb69f; }
+  .row[data-range="high"] b, [data-mode="up"] strong { color: #8cdeb7; }
+  .answer { margin-top: .85rem; }
+  .answer > div { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .answer strong { color: var(--link); font-size: 1.25rem; }
+  .answer p { margin-top: .4rem; min-height: 3.4em; }
+  .hint { color: #aebed1; margin-top: .7rem; padding-top: .6rem; border-top: 1px solid #354963; font-size: .88rem; }
+  @container article (max-width: 16rem) {
+    .presets { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr 1fr; gap: .35rem; }
+    .row > span { font-size: .86rem; }
+    .row b { grid-row: 1; grid-column: 2; font-size: .95rem; white-space: nowrap; }
+    .row button { grid-row: 2; }
+  }
+</style>
