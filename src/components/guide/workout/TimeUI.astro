@@ -1,0 +1,54 @@
+---
+import Sample from './Sample.astro';
+interface Props { view: 'intervals' | 'rest' | 'clock'; step?: number }
+const { view, step = 0 } = Astro.props;
+const intervals = [['1~5회','03:30'],['6~10회','03:00'],['11~15회','02:00'],['16회 이상','01:30']];
+---
+<Sample>
+  {view === 'intervals' && <>
+    <div class="card split">
+      <div class="line">
+        <div>반복 구간별 휴식 시간<small>목표 반복 횟수에 따른 휴식 기준</small></div>
+        <div class="mini">편집</div>
+      </div>
+      <div class="intervals center divider">
+        {intervals.map(([range, time], index) => (
+          <div class:list={{mark: index === step + 1}}><small>{range}</small><b>{time}</b></div>
+        ))}
+      </div>
+    </div>
+    <div class="result center">
+      <small>목표 상한 {step === 0 ? 10 : 12}회 · 실제 수행 8회</small>
+      <b>휴식 {step === 0 ? 3 : 2}분</b>
+    </div>
+  </>}
+  {view === 'rest' && <>
+    <div class="rest center">
+      <span class="mini mark">×</span>
+      <small>남은 휴식 시간</small>
+      <b class="timer">90<small>초</small></b>
+    </div>
+    <div class="line"><div class="pill primary">휴식 종료</div><div class="pill mark">+30초</div></div>
+  </>}
+  {view === 'clock' && <div class="card summary center">
+    <div>전체<b>50:00</b><small>전체 운동 시간</small><b>15:00</b><small>비수행 시간</small></div>
+    <div>웨이트<b>20:00</b><small>수행 시간</small><b>3/3</b><small>목표 달성/계획 종목</small></div>
+    <div>유산소<b>15:00</b><small>수행 시간</small><b>1/1</b><small>목표 달성/계획 종목</small></div>
+  </div>}
+</Sample>
+<style>
+  small, b { display: block; }
+  .intervals, .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqi; }
+  .intervals > div { padding: 2cqi 0; border-radius: 2cqi; }
+  .intervals .mark small { color: #c9e4ff; }
+  .intervals b { font-size: 4.8cqi; }
+  .result { padding: 1.8cqi; }
+  .result b { color: var(--link); font-size: 6.3cqi; }
+  .rest { position: relative; background: #090a0e; padding: 13cqi 0 9cqi; border-radius: 3.5cqi; }
+  .rest .mini { position: absolute; top: 2.5cqi; right: 2.5cqi; font-size: 6cqi; line-height: 1; width: 10cqi; height: 10cqi; }
+  .rest .timer { font-size: 14cqi; }
+  .timer small { display: inline; font-size: 6cqi; margin-left: 1cqi; }
+  .summary { grid-template-columns: repeat(3,1fr); }
+  .summary b { margin-top: 2.5cqi; font-size: 5.2cqi; }
+  .summary small { font-size: 3.2cqi; }
+</style>

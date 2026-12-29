@@ -1,0 +1,78 @@
+---
+import Sample from './Sample.astro';
+interface Props { view: 'move' | 'order' | 'reps' | 'replace'; step?: number }
+const { view, step = 0 } = Astro.props;
+const names = ['벤치 프레스', '시티드 로우'];
+const done = view === 'reps' && step !== 1;
+---
+<Sample>
+  {view === 'move' && <>
+    <div class="line">
+      <div class="title">0{step + 1}. {names[step]}</div>
+      <div class="mini">종목 보기/변경</div>
+    </div>
+    <div class="card">
+      <div class="line"><small>진행 중량 · 잠금</small><span class="link">중량 변경</span></div>
+      <div class="load">{step === 0 ? 60 : 40}<small> kg</small></div>
+    </div>
+  </>}
+  {(view === 'move' || view === 'reps') && <div class="card split">
+    <div class="line">세트 기록<small>8–10회 × 3세트</small><b>{done ? 1 : 0}/3</b></div>
+    <div class="progress">{done && <div />}</div>
+    <div class="grid">{['세트', '기존 기록', '이번 기록', '상태'].map(label => <small>{label}</small>)}</div>
+    {[0,1,2].map(i => {
+      const completed = i === 0 && done;
+      const highlight = view === 'reps' && i === 0;
+      const value = highlight && step > 0 ? 8 : 10 - i;
+      return <div class="grid set">
+        <b>0{i + 1}</b><small>{10 - i}회</small>
+        <div class:list={['value', {mark: highlight && !done}]}>
+          {!completed && <span>−</span>}{value}회{!completed && <span>＋</span>}
+        </div>
+        <span class:list={['circle', {completed, target: highlight && step === 0}]}>
+          {completed && <svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>}
+        </span>
+      </div>;
+    })}
+  </div>}
+  {view === 'order' && <>
+    <div class="title">이번 운동 종목</div>
+    <small>WEIGHT</small>
+    {names.map((name, i) => <div class="line order">
+      <span class="num">0{i + 1}</span>
+      <div>{name}<small>0/3세트 완료</small></div>
+      <span class:list={['handle', {mark: i === 1}]}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    </div>)}
+    <div class="line divider"><div class="pill">목록 닫기</div><div class="pill primary disabled">변경하기</div></div>
+  </>}
+  {view === 'replace' && <>
+    <div class="card split">
+      <small>변경은 이번 운동에만 적용됩니다. 완료 세트를 취소한 뒤 교체하거나 제외할 수 있습니다.</small>
+      <div class="pill">＋ 다음 종목 추가</div>
+      <div class="pill mark">현재 종목 교체</div>
+      <div class="pill danger">현재 종목 제외</div>
+    </div>
+    <div class="pill primary">편집 닫기</div>
+  </>}
+</Sample>
+<style>
+  .link { color: var(--link); font-size: 3.7cqi; }
+  .load { font-size: 8cqi; font-weight: 730; }
+  .load small { font-size: 4.5cqi; }
+  .progress { height: 1.1cqi; border-radius: 1cqi; overflow: hidden; background: #363c47; }
+  .progress div { width: 33.33%; background: var(--highlight); height: 100%; }
+  .grid { display: grid; text-align: center; grid-template-columns: 13fr 26fr 42fr 19fr; align-items: center; }
+  .set { min-height: 9cqi; }
+  .value { padding: 1.7cqi; border-radius: 2cqi; font-weight: 680; }
+  .value:has(span) { display: flex; align-items: center; justify-content: space-between; }
+  .value span { color: var(--secondary); }
+  .circle { justify-self: center; width: 6.5cqi; height: 6.5cqi; border: 1.5px solid #767e8b; border-radius: 50%; }
+  .completed { background: var(--electric-blue); border-color: transparent; }
+  .target { outline: 1.5px solid #86c7ff; outline-offset: 1.2cqi; }
+  .num { background: #292d35; padding: 1.8cqi; border-radius: 1.5cqi; }
+  .order div { flex: 1; margin-left: 1.8cqi; }
+  .order small { display: block; margin-top: .65cqi; }
+  .handle { width: 10cqi; padding: 2cqi; border-radius: 2cqi; }
+  .disabled { opacity: .45; }
+  .danger { color: #ff9e9e; }
+</style>

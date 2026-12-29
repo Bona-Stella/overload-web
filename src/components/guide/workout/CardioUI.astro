@@ -1,0 +1,38 @@
+---
+import Sample from './Sample.astro';
+interface Props { step: number }
+const { step } = Astro.props;
+---
+<Sample>
+  {step === 0 ? <>
+    <div class="card center measured">
+      <small>실제 활동 시간 · 일시정지 제외</small>
+      <div class="timer">00:30:00</div>
+      <span>측정 중</span>
+    </div>
+    <div class="line">
+      <div class="pill">일시정지</div>
+      <div class="pill mark">유산소 완료</div>
+    </div>
+  </> : <>
+    <div class="card split">
+      <div class="title">{step === 1 ? '완료 기록 확인' : '실제 완료 기록'}</div>
+      <div class="line divider">
+        <span>실제 활동 시간{step === 1 && ' · 필수'}</span>
+        <b>{step === 1 ? '00:30:00' : '30:00'}</b>
+        {step === 1 && <svg viewBox="0 0 24 24"><path d="M15 5l4 4m-16 12 5-1L22 6l-4-4L4 16Z" /></svg>}
+      </div>
+      <div class="line divider"><span>실제 거리</span><b>3 km</b></div>
+      <div class="line divider"><span>{step === 1 && '실제 '}평균 속도</span><b>6 km/h</b></div>
+      <div class="pill">{step === 1 ? '완료 취소 · 일시정지로 돌아가기' : '유산소 완료 취소'}</div>
+    </div>
+    {step === 1 && <div class="pill primary">유산소 기록 확정</div>}
+  </>}
+</Sample>
+<style>
+  .measured { padding-block: 7cqi; }
+  .measured span { color: #8bc8ff; }
+  .timer { margin: 2cqi 0; }
+  .line b { margin-left: auto; font-size: 4.6cqi; }
+  svg { width: 4.7cqi; fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; }
+</style>

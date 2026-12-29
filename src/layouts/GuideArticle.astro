@@ -97,7 +97,7 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
   summary :global(svg:last-child) { transform: rotate(90deg); width: .95rem; }
   details[open] summary :global(svg:last-child) { transform: rotate(-90deg); }
   nav a { color: var(--secondary); font-size: .95rem; font-weight: 530; border-left: 2px solid #343945; padding: .4rem .9rem; }
-  nav span { font-size: .8rem; font-variant-numeric: tabular-nums; }
+  nav span { flex: none; font-size: .8rem; font-variant-numeric: tabular-nums; }
   nav a[aria-current] { color: var(--link); border-color: var(--highlight); background: linear-gradient(90deg,#128bff15,transparent); }
   .related { margin-top: 2.75rem; }
   h2 { font-size: 1.18rem; margin-bottom: .75rem; }
@@ -126,6 +126,8 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
     @container (max-width: 17rem) {
       aside .mobile { display: none; }
       aside details { max-width: 100%; margin-left: auto; }
+      nav { padding: .35rem; }
+      nav a { gap: .35rem; padding-inline: .35rem; }
       article .desktop { display: flex; }
     }
   }

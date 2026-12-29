@@ -1,0 +1,41 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import ExerciseUI from '../../../components/guide/workout/ExerciseUI.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/exercises.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="exercises" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]}>
+    <Intro />
+    <Walkthrough example={content.move} swipe>
+      {[0, 1].map(step => <ExerciseUI view="move" step={step} />)}
+    </Walkthrough>
+    <p>{content.movement}</p>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]} note={content.orderNote}>
+    <p>{content.order}</p>
+    <GuideFigure label="이번 운동 종목 목록에서 시티드 로우 오른쪽의 세 줄 손잡이를 끌어 순서를 바꿔요.">
+      <ExerciseUI view="order" />
+    </GuideFigure>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <p>{content.edit}</p>
+    <Walkthrough example={content.reps}>
+      {[0, 1, 2].map(step => <ExerciseUI view="reps" step={step} />)}
+    </Walkthrough>
+    <GuideLink topic="time" anchor="intervals">{content.timeLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]} note={content.evaluation}>
+    <p>{content.replace}</p>
+    <GuideFigure label="운동·세트 편집에서 다음 종목 추가와 현재 종목 제외 사이에 있는 현재 종목 교체를 선택해요.">
+      <ExerciseUI view="replace" />
+    </GuideFigure>
+    <Comparison items={content.actions} />
+  </GuideSection>
+</GuideArticle>

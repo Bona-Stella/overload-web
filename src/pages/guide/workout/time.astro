@@ -1,0 +1,41 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideFigure from '../../../components/guide/GuideFigure.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import TimeUI from '../../../components/guide/workout/TimeUI.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/time.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="time" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]}>
+    <Intro />
+    <Walkthrough example={content.intervals}>
+      {[0, 1].map(step => <TimeUI view="intervals" step={step} />)}
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]} note={content.restNote}>
+    <p>{content.rest}</p>
+    <GuideFigure label="90초가 남았을 때 오른쪽 아래 +30초를 누르면 120초로 늘어나요. 오른쪽 위 ×로 화면을 줄일 수 있어요.">
+      <TimeUI view="rest" />
+    </GuideFigure>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <p>{content.alert}</p>
+    <p class="sound">{content.sound}</p>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]} note={content.missing}>
+    <p>{content.clocks}</p>
+    <GuideFigure label="종료 요약 예시. 전체 운동 50분 중 웨이트 20분, 유산소 15분, 비수행 15분이에요.">
+      <TimeUI view="clock" />
+    </GuideFigure>
+    <Comparison items={content.breakdown} />
+    <GuideLink topic="cardio" anchor="correct">{content.cardioLink}</GuideLink>
+  </GuideSection>
+</GuideArticle>
+<style>
+  .sound { margin-top: .9rem; }
+</style>

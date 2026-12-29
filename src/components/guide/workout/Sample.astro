@@ -1,0 +1,21 @@
+<div class="sample"><slot /></div>
+<style>
+  .sample {
+    background: var(--onyx); padding: 3.8cqi; border-radius: 4.5cqi; border: 1px solid #393e48;
+    font-size: 4cqi; font-weight: 590; font-variant-numeric: tabular-nums; line-height: 1.4;
+    display: flex; flex-direction: column; gap: 3cqi; justify-content: center;
+  }
+  .sample :global(.card) { background: var(--card); padding: 4cqi; border: 1px solid #303540; border-radius: 3.6cqi; }
+  .sample :global(.line) { display: flex; align-items: center; justify-content: space-between; gap: 2cqi; }
+  .sample :global(.title) { font-size: 5.1cqi; font-weight: 720; }
+  .sample :global(small) { font-size: 3.55cqi; font-weight: 520; color: var(--muted); }
+  .sample :global(.mini) { border: 1px solid #454b56; border-radius: 10cqi; font-size: 3.6cqi; padding: 1.8cqi 3cqi; }
+  .sample :global(.pill) { border: 1px solid #414752; font-weight: 660; padding: 3.3cqi 2cqi; border-radius: 12cqi; text-align: center; }
+  .sample :global(.line .pill) { flex: 1; }
+  .sample :global(.primary) { color: white; background: var(--electric-blue); border-color: transparent; }
+  .sample :global(.mark) { background: #173457; color: #badaff; outline: 1.5px solid #5caeff; }
+  .sample :global(.split) { display: grid; gap: 2.6cqi; }
+  .sample :global(.divider) { padding-top: 2.8cqi; border-top: 1px solid #363b44; }
+  .sample :global(.center) { text-align: center; }
+  .sample :global(.timer) { font-size: 9.3cqi; font-weight: 700; letter-spacing: -.035em; }
+</style>

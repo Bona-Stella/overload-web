@@ -1,0 +1,110 @@
+---
+import GuideFigure from '../GuideFigure.astro';
+interface Props {
+  example: { label: string; steps: { label: string; text: string }[] };
+  swipe?: boolean;
+}
+const { example, swipe } = Astro.props;
+---
+<div class="walkthrough" data-swipe={swipe}>
+  <GuideFigure demo label={example.label}>
+    <div class="frames"><slot /></div>
+    <div class="controls" slot="controls">
+      <div role="group" aria-label="예시 단계" hidden>
+        {example.steps.map((step, i) => (
+          <button type="button" aria-pressed={i === 0}>{step.label}</button>
+        ))}
+      </div>
+      <div class="captions" aria-live="polite" aria-atomic="true">
+        {example.steps.map(step => <p>{step.text}</p>)}
+      </div>
+    </div>
+  </GuideFigure>
+</div>
+<script>
+  for (const demo of document.querySelectorAll<HTMLElement>('.walkthrough')) {
+    const frames = demo.querySelector<HTMLElement>('.frames')!;
+    const controls = demo.querySelector<HTMLElement>('[role="group"]')!;
+    const buttons = [...controls.querySelectorAll('button')];
+    const captions = [...demo.querySelectorAll<HTMLElement>('.captions p')];
+    let current = 0;
+    function select(index: number) {
+      current = Math.min(buttons.length - 1, Math.max(0, index));
+      [...frames.children].forEach((frame, i) => {
+        (frame as HTMLElement).style.setProperty('--offset', (i - current) * 100 + '%');
+      });
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === current));
+        captions[i].style.visibility = current === i ? 'visible' : 'hidden';
+      });
+    }
+    select(0);
+    controls.hidden = false;
+    buttons.forEach((button, i) => {
+      button.addEventListener('click', () => select(i));
+      button.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        select(i + (event.key === 'ArrowLeft' ? -1 : 1));
+        buttons[current].focus();
+      });
+    });
+    if (!demo.hasAttribute('data-swipe')) continue;
+    let start: { id: number; x: number; y: number; width: number; lastX: number; lastAt: number; velocity: number } | undefined;
+    frames.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      start = { id: event.pointerId, x: event.clientX, y: event.clientY, width: frames.clientWidth,
+        lastX: event.clientX, lastAt: event.timeStamp, velocity: 0 };
+      frames.setPointerCapture(event.pointerId);
+    });
+    frames.addEventListener('pointermove', event => {
+      if (!start || start.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      start.velocity = (event.clientX - start.lastX) / Math.max(1, event.timeStamp - start.lastAt);
+      start.lastX = event.clientX;
+      start.lastAt = event.timeStamp;
+      if (Math.abs(dx) > Math.abs(event.clientY - start.y)) {
+        const edge = current === 0 && dx > 0 || current === buttons.length - 1 && dx < 0;
+        const offset = edge ? Math.min(28, Math.abs(dx) / 4) : Math.min(start.width, Math.abs(dx));
+        frames.classList.add('dragging');
+        frames.style.setProperty('--drag', Math.sign(dx) * offset + 'px');
+      }
+    });
+    function release(event: PointerEvent) {
+      if (!start || start.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      const fast = Math.abs(dx) >= 24 && event.timeStamp - start.lastAt <= 100 && start.velocity * Math.sign(dx) >= .55;
+      const move = Math.abs(dx) >= start.width * .35 || fast;
+      start = undefined;
+      frames.classList.remove('dragging');
+      frames.style.removeProperty('--drag');
+      if (event.type === 'pointerup' && move && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        select(current - Math.sign(dx));
+      }
+    }
+    frames.addEventListener('pointerup', release);
+    frames.addEventListener('lostpointercapture', release);
+  }
+</script>
+<style>
+  .frames { display: grid; overflow: hidden; border-radius: 4.5cqi; }
+  .frames > :global(*) { grid-area: 1/1; transform: translateX(calc(var(--offset, 0%) + var(--drag, 0px))); }
+  .frames > :global(:not(:first-child)) { --offset: 100%; }
+  [data-swipe] .frames { touch-action: pan-y pinch-zoom; user-select: none; cursor: grab; }
+  [data-swipe] .frames:active { cursor: grabbing; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-swipe] .frames:not(.dragging) > :global(*) { transition: transform .24s ease-out; }
+  }
+  .controls { padding: .95rem; }
+  [role="group"]:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .45rem; margin-bottom: .6rem; }
+  button { min-height: var(--touch); font-size: .93rem; font-weight: 630; border-radius: .7rem; color: var(--secondary); border: 1px solid #435269; padding: .4rem .2rem; line-height: 1.4; }
+  button[aria-pressed="true"] { background: #183d63; color: #badaff; border-color: var(--highlight); }
+  button:hover { border-color: var(--focus); }
+  .captions { display: grid; gap: .5rem; font-size: .95rem; }
+  [role="group"]:not([hidden]) + .captions p { grid-area: 1/1; }
+  @container article (max-width: 16rem) {
+    .controls { padding: .65rem; }
+    [role="group"]:not([hidden]) { grid-auto-flow: row; }
+  }
+</style>

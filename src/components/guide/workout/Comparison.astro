@@ -1,0 +1,16 @@
+---
+interface Props { items: {title: string; text: string}[] }
+const { items } = Astro.props;
+---
+<dl>
+  {items.map(item => <div><dt>{item.title}</dt><dd><p>{item.text}</p></dd></div>)}
+</dl>
+<style>
+  dl { margin: 1.2rem 0 0; }
+  dl div { display: grid; grid-template-columns: 7.6rem 1fr; gap: .7rem; align-items: baseline; padding-block: .85rem; border-top: 1px solid var(--line); }
+  dt { font-weight: 650; color: var(--link); }
+  dd { margin: 0; }
+  @container article (max-width: 27rem) {
+    dl div { grid-template-columns: 1fr; gap: .3rem; }
+  }
+</style>
