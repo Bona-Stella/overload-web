@@ -10,7 +10,7 @@ const { example, swipe } = Astro.props;
   <GuideFigure demo label={example.label}>
     <div class="frames"><slot /></div>
     <div class="controls" slot="controls">
-      <div role="group" aria-label="예시 단계" hidden>
+      <div class:list={{many: example.steps.length > 3}} role="group" aria-label="예시 단계" hidden>
         {example.steps.map((step, i) => (
           <button type="button" aria-pressed={i === 0}>{step.label}</button>
         ))}
@@ -106,6 +106,7 @@ const { example, swipe } = Astro.props;
   }
   .controls { padding: .95rem; }
   [role="group"]:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .45rem; margin-bottom: .6rem; }
+  [role="group"].many:not([hidden]) { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6rem), 1fr)); }
   button { min-height: var(--touch); font-size: .93rem; font-weight: 630; border-radius: .7rem; color: var(--secondary); border: 1px solid #435269; padding: .4rem .2rem; line-height: 1.4; }
   button[aria-pressed="true"] { background: #183d63; color: #badaff; border-color: var(--highlight); }
   @media (hover: hover) { button:hover { border-color: var(--focus); } }

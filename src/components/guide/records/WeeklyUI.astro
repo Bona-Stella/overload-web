@@ -1,29 +1,35 @@
 ---
 interface Props { step: number }
 const { step } = Astro.props;
-const wednesday = [4, 5, 0][step] / 5;
-const days = 1 + wednesday;
+const makeup = step === 4;
+const [routine, completed] = ([
+  ['상체', 4], ['상체', 5], ['하체', 5], ['일정 밖', 0], ['상체', 4],
+] as const)[step];
+const wednesday = completed / 5;
+const days = 1 + wednesday + Number(makeup);
 const percent = days / 3 * 100;
 const schedule = [
-  ['월', '하체', '5/5종목', '1일'],
-  ['수', '상체', ['4/5종목', '5/5종목', '하체 수행'][step], wednesday + '일'],
-  ['금', '전신', '미수행', '0일'],
+  ['월', '하체', '하체 5/5', '1일'],
+  ['수', '상체', completed ? routine + ' ' + completed + '/5' : routine, wednesday + '일'],
+  ['금', '전신', makeup ? '– 다른 날 수행' : '미수행', makeup ? '토요일 ↓' : '0일'],
 ];
 ---
 <div class="weekly">
   <div class="row"><b>주간 루틴 달성</b><strong>{Math.round(percent)}%</strong></div>
   <div class="track"><div style={{width: percent + '%'}}></div></div>
-  <div class="row"><span>계획한 3일 중</span><b>{days}일 완료</b></div>
+  <div class="row"><span>계획한 3일 중</span><b>{days}일 인정</b></div>
+  <div class="note">요일 · 계획 / 실제 수행 / 인정 일수</div>
   <div class="schedule">
     {schedule.map(([day, plan, actual, credit]) => (
-      <div>
+      <div class:list={{focus: day === (makeup ? '금' : '수')}}>
         <span>{day} · {plan}</span>
         <b>{actual}</b>
         <em>{credit}</em>
       </div>
     ))}
   </div>
-  <div class="note">{step === 2 ? '하체 운동량은 기록 · 상체 달성은 0일' : '수요일 상체 운동량과 달성 모두 반영'}</div>
+  <div class:list={["note", {makeup}]}>{makeup ? '토 · 하체 5/5 → 금요일 1일 보충' :
+    completed ? '수요일 ' + routine + ' · 일정 안에서 수행' : '수요일 · 운동량만 반영'}</div>
 </div>
 <style>
   .weekly { background: var(--onyx); border-radius: 1rem; padding: 4cqi; font-size: .94rem; font-variant-numeric: tabular-nums; }
@@ -33,10 +39,11 @@ const schedule = [
   .track div { height: 100%; background: var(--highlight); border-radius: inherit; }
   .schedule { display: grid; text-align: center; grid-template-columns: repeat(3,1fr); margin-block: .85rem; }
   .schedule div { display: grid; align-items: center; gap: .25rem; padding: .6rem .05rem; border-radius: .7rem; }
-  .schedule div:nth-child(2) { background: #173457; }
+  .schedule .focus, .makeup { background: #173457; }
+  .weekly .makeup { padding: .5rem; border-radius: .7rem; color: #c5e3ff; font-weight: 650; }
   span, .note { color: var(--secondary); font-size: .88rem; }
   em { font-style: normal; font-weight: 680; color: var(--focus); }
-  .note { text-align: center; }
+  .note { text-align: center; margin-top: .4rem; }
   @container (max-width: 20rem) {
     .schedule { grid-template-columns: 1fr; gap: .25rem; }
     .schedule div { grid-template-columns: 1fr 1.2fr .65fr; }

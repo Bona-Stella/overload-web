@@ -36,6 +36,7 @@ const sections: Section[] = content.sections;
         <SetComparison handoff sent={1} state="두 번째 세트 전송 대기" result={content.cases.steps[0].result} />
         <SetComparison handoff sent={2} state="두 번째 세트 저장 완료" result={content.cases.steps[1].result} />
       </Walkthrough>
+      <p>{content.kept}</p>
     </GuideSection>
     <GuideSection number={4} section={sections[3]}>
       <p>{content.retry}</p>

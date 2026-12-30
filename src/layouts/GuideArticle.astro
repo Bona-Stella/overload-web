@@ -2,7 +2,7 @@
 import Page from './Page.astro';
 import Icon from '../components/guide/Icon.astro';
 import Library from '../components/guide/Library.astro';
-import { categories, tips } from '../components/guide/catalog';
+import { categories, tips, topics } from '../components/guide/catalog';
 
 interface Props {
   topic: string;
@@ -11,14 +11,15 @@ interface Props {
   related?: string[];
 }
 const { topic, lead, sections, related = [] } = Astro.props;
-const category = categories.find(c => c.topics.some(t => t.id === topic))!;
-const { title } = category.topics.find(t => t.id === topic)!;
+const category = categories.find(c => c.topics.some(t => t.id === topic));
+const parentUrl = category ? '/guide/#category-' + category.id : '/guide/';
+const { title } = topics.find(t => t.id === topic)!;
 const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
 ---
 <Page title={title} description={lead}>
   <div class="wrap article-layout">
     <aside>
-      <a class="category mobile" href={'/guide/#category-' + category.id}><Icon name={category.id} />{category.title}</a>
+      <a class="category mobile" href={parentUrl}><Icon name={category?.id ?? 'contents'} />{category?.title ?? '사용 가이드'}</a>
       <details>
         <summary><Icon name="contents" /> 이 글의 목차 <Icon name="next" /></summary>
         <nav aria-label="이 글의 목차">
@@ -29,7 +30,7 @@ const relatedTips = related.map(id => tips.find(tip => tip.id === id)!);
       </details>
     </aside>
     <article>
-      <a class="category desktop" href={'/guide/#category-' + category.id}><Icon name={category.id} />{category.title}</a>
+      <a class="category desktop" href={parentUrl}><Icon name={category?.id ?? 'contents'} />{category?.title ?? '사용 가이드'}</a>
       <h1>{title}</h1>
       <p class="lead">{lead}</p>
       <slot />

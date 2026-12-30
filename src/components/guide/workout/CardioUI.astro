@@ -23,7 +23,7 @@ const saved = step === 6;
     <div class="card split">
       <div class="title">{saved ? '실제 완료 기록' : '완료 기록 확인'}</div>
       <div class="line divider">
-        <span>실제 활동 시간{!saved && ' · 필수'}{step >= 5 && <small> (수정됨)</small>}</span>
+        <span>실제 활동 시간{!saved && ' · 필수'}</span>
         <b>{saved ? '30:00' : step === 5 ? '00:30:00' : '00:32:00'}</b>
         {!saved && <svg class:list={{mark: step === 3}} viewBox="0 0 24 24"><path d="M15 5l4 4m-16 12 5-1L22 6l-4-4L4 16Z" /></svg>}
       </div>
@@ -42,7 +42,7 @@ const saved = step === 6;
 </Sample>
 <style>
   .measured { padding-block: 7cqi; }
-  .measured span, .line small { color: var(--link); }
+  .measured span { color: var(--link); }
   .timer { margin: 2cqi 0; }
   .line b { margin-left: auto; font-size: max(1em, 4.6cqi); }
   .wheel { font-size: max(1em, 5cqi); background: #292d35; padding-block: 3cqi; border-radius: 2cqi; }

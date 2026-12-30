@@ -59,8 +59,9 @@ const suggestions = relatedSearch.flatMap(({ query, links }) => links.map(([id, 
   const entries = [...results.querySelectorAll<HTMLAnchorElement>('a[data-fields]')].map(link => {
     const fields: SearchField[] = JSON.parse(link.dataset.fields!);
     const label = link.querySelector('small')!;
+    const title = link.querySelector('strong')!;
     return {
-      link, label, baseLabel: label.textContent, href: link.getAttribute('href')!,
+      title, baseTitle: title.textContent, link, label, baseLabel: label.textContent, href: link.getAttribute('href')!,
       question: link.querySelector<HTMLElement>('.question')!,
       fields: fields.map(field => ({ ...field, normalized: normalize(field.text) })),
     };
@@ -69,7 +70,7 @@ const suggestions = relatedSearch.flatMap(({ query, links }) => links.map(([id, 
   function update() {
     const query = normalize(input.value);
     const matches: { link: HTMLAnchorElement; rank: number }[] = [];
-    for (const { link, label, question, baseLabel, href, fields } of entries) {
+    for (const { title, baseTitle, link, label, question, baseLabel, href, fields } of entries) {
       let rank = 0;
       let best: SearchField | undefined;
       if (!query) {
@@ -89,13 +90,15 @@ const suggestions = relatedSearch.flatMap(({ query, links }) => links.map(([id, 
       link.setAttribute('href', best.anchor ? href + '#' + best.anchor : href);
       const detail = best.section ? ' · ' + best.section : '';
       label.textContent = baseLabel + detail;
+      title.textContent = best.resultTitle ?? baseTitle;
       question.textContent = best.kind === 'question' ? best.text : '';
       matches.push({ link, rank });
     }
-    results.append(...matches.sort((a, b) => b.rank - a.rank).map(match => match.link));
+    results.prepend(...matches.sort((a, b) => b.rank - a.rank).map(match => match.link));
     let count = matches.length;
     for (const link of related) {
-      link.hidden = matches.length > 0 || normalize(link.dataset.related!) !== query;
+      // The workout guide answers this query directly. Keep the three narrower actions too.
+      link.hidden = normalize(link.dataset.related!) !== query || (matches.length > 0 && query !== '운동취소');
       if (!link.hidden) count++;
     }
     clear.hidden = !input.value;

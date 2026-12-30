@@ -4,7 +4,7 @@ import Featured from '../components/guide/Featured.astro';
 import Search from '../components/guide/Search.astro';
 import Icon from '../components/guide/Icon.astro';
 import Library from '../components/guide/Library.astro';
-import { categories, topics, install } from '../components/guide/catalog';
+import { categories, topics, demo, install } from '../components/guide/catalog';
 ---
 <Page title="사용 가이드" description="OVERLOAD의 루틴과 운동 기록, 디로딩, 기록 보호에 관한 사용 팁과 기기별 앱 설치 안내를 찾아보세요.">
   <div class="wrap guide">
@@ -15,7 +15,7 @@ import { categories, topics, install } from '../components/guide/catalog';
       <section aria-labelledby="categories">
         <div class="heading">
           <h2 id="categories">카테고리</h2>
-          <span>가이드 {topics.length}개</span>
+          <span>전체 가이드 {topics.length}개</span>
         </div>
         <div class="grid">
           {categories.map(category => (
@@ -27,7 +27,10 @@ import { categories, topics, install } from '../components/guide/catalog';
           ))}
         </div>
       </section>
-      <a class="install" href="#install"><Icon name="phone" />{install.title}<Icon name="next" /></a>
+      <div class="entry-links">
+        <a class="install" href="#install"><Icon name="phone" />{install.title}<Icon name="next" /></a>
+        <a class="install" href={demo.url}><Icon name="demo" />{demo.title}<Icon name="next" /></a>
+      </div>
     </div>
     <Library />
   </div>
@@ -56,7 +59,8 @@ import { categories, topics, install } from '../components/guide/catalog';
   a[href="#category-deload"] :global(svg) { color: var(--deload); }
   strong { font-weight: inherit; }
   .grid span { margin-top: .23rem; font-weight: 450; }
-  .install { align-items: center; gap: .7rem; min-height: 3.75rem; margin-top: 1.375rem; }
+  .entry-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem; margin-top: 1.375rem; }
+  .install { align-items: center; gap: .7rem; min-height: 3.75rem; }
   .install :global(svg:last-child) { width: 1.25rem; margin-left: auto; color: var(--muted); }
   @media (hover: hover) {
     a:hover { background-color: #242932; }

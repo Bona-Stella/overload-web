@@ -1,0 +1,57 @@
+---
+import GuideArticle from '../../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import GuideLink from '../../../components/guide/routine/RoutineLink.astro';
+import Walkthrough from '../../../components/guide/workout/Walkthrough.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
+import Sample from '../../../components/guide/workout/Sample.astro';
+import { frontmatter as content, Content as Intro } from '../../../content/guide/finish.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="finish" lead={content.lead} sections={sections} related={content.related}>
+  <GuideSection number={1} section={sections[0]} note={content.warning}>
+    <Intro />
+    <Walkthrough example={content.example}>
+      {[false, true].map(cancel => (
+        <Sample>
+          <div class="line"><strong>벤치 프레스</strong><span>2 / 3세트</span></div>
+          <div class="sets">{['10회 ✓', '8회 ✓', '미완료'].map(text => <span>{text}</span>)}</div>
+          <div class="actions">
+            <span>설정</span><span class:list={{mark: cancel}}>운동 취소</span><span class:list={{mark: !cancel}}>운동 종료</span>
+          </div>
+          <div class="card split center">
+            <b class="title">{cancel ? '운동을 취소할까요?' : '운동을 종료할까요?'}</b>
+            <small>{cancel ? '이번 기록은 모두 지워지고 되돌릴 수 없어요.' : '미완료 종목이 있어요. 완료한 기록만 요약에 표시돼요.'}</small>
+            <div class:list={['pill', cancel ? 'danger' : 'primary']}>{cancel ? '운동 취소' : '운동 종료'}</div>
+          </div>
+          <div class="line divider"><small>확정 후</small><b class:list={{discard: cancel}}>{cancel ? '이번 운동 삭제 · 복구 불가' : '2세트 저장 · 요약 확인'}</b></div>
+        </Sample>
+      ))}
+    </Walkthrough>
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <p>{content.start}</p>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]}>
+    <Comparison items={content.limits} />
+    <GuideLink topic="offline" anchor="retry">{content.syncLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]}>
+    <p>{content.records}</p>
+    <p>{content.correct}</p>
+    <GuideLink topic="correction" anchor="edit">{content.correctLink}</GuideLink>
+    <GuideLink topic="demo" anchor="storage">{content.demoLink}</GuideLink>
+  </GuideSection>
+</GuideArticle>
+<style>
+  .sets, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45em; color: var(--secondary); }
+  .sets span, .actions span { text-align: center; padding: .5em .3em; flex: 1 1 auto; border-radius: .55em; }
+  .sets span { background: #16395d; color: #c5e4ff; }
+  .sets span:last-child { background: #242930; color: var(--muted); }
+  .card small { text-wrap: balance; }
+  .card .danger { background: #742c37; color: #fff; border-color: #bc535d; }
+  .divider b { color: var(--link); }
+  .divider .discard { color: #ffabb0; }
+  p + p { margin-top: .75rem; }
+</style>

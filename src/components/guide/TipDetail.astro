@@ -16,7 +16,7 @@ const { tip, topic } = Astro.props;
     {tip.result.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}
   </dl> : <p>{tip.result}</p>}
   <p class="note">{tip.note}</p>
-  {topic?.url && <a href={topic.url}>
+  {topic?.url && <a href={tip.anchor ? topic.url + '#' + tip.anchor : topic.url}>
     <span><small>관련 가이드</small>{topic.title}</span>
     <Icon name="next" />
   </a>}

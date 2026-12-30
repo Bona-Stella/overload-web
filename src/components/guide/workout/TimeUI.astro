@@ -1,28 +1,40 @@
 ---
 import Sample from './Sample.astro';
-interface Props { view: 'intervals' | 'toggle' | 'clock'; step?: number }
+interface Props { view: 'intervals' | 'toggle' | 'clock' | 'settings'; step?: number }
 const { view, step = 0 } = Astro.props;
-const intervals = [['1~5회','03:30'],['6~10회','03:00'],['11~15회','02:00'],['16회 이상','01:30']];
+const intervals = [['1~10회','03:00'],['11~12회','02:30'],['13~15회','02:00'],['16회 이상','01:30']];
 ---
 <Sample>
+  {view === 'settings' && <>
+    <small>웨이트 화면 하단</small>
+    <div class="footer"><b>설정</b><span>운동 취소</span><span>운동 종료</span></div>
+    <small class="divider">설정 상단</small>
+    <div class="card line"><span>운동 진행 중</span><b>운동으로 돌아가기 ›</b></div>
+  </>}
   {view === 'intervals' && <>
+    <b>세트 사이 휴식</b>
+    <div class="card split">
+      <div class="line"><span>한 번에 적용</span><span class:list={['switch', {on: step === 2}]}>{step === 2 ? '켬' : '끔'}</span></div>
+      {step === 2 && <div class="single center mark">120초</div>}
+    </div>
     <div class="card split">
       <div class="line">
-        <div>반복 구간별 휴식 시간<small>목표 반복 횟수에 따른 휴식 기준</small></div>
-        <div class="mini">편집</div>
+        <span>구간별 적용</span>
+        {step !== 2 && <span class="mini">편집</span>}
+        <span class:list={['switch', {on: step !== 2}]}>{step === 2 ? '끔' : '켬'}</span>
       </div>
-      <div class="intervals center divider">
+      {step !== 2 && <div class="intervals center divider">
         {intervals.map(([range, time], index) => (
-          <div class:list={{mark: index === step + 1}}><small>{range}</small><b>{time}</b></div>
+          <div class:list={{mark: index === step}}><small>{range}</small><b>{time}</b></div>
         ))}
-      </div>
+      </div>}
     </div>
     <div class="center">
       실제 수행 8회
       <div class="rule">
-        <div><small>목표 상한</small><b>{step ? 12 : 10}회</b></div>→
-        <div><small>설정 구간</small><b>{intervals[step + 1][0]}</b></div>→
-        <div><small>휴식 시간</small><b>{step ? 2 : 3}분</b></div>
+        <div><small>목표 상한</small><b>{step ? 12 : 10}회</b></div><span class="arrow" aria-hidden="true"></span>
+        <div><small>적용 기준</small><b>{step === 2 ? "일괄" : intervals[step][0]}</b></div><span class="arrow" aria-hidden="true"></span>
+        <div><small>휴식 시간</small><b>{["3분", "2분 30초", "2분"][step]}</b></div>
       </div>
     </div>
   </>}
@@ -55,6 +67,15 @@ const intervals = [['1~5회','03:30'],['6~10회','03:00'],['11~15회','02:00'],[
   </div>}
 </Sample>
 <style>
+  .footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1em 0; padding-block: .75rem; color: var(--secondary); }
+  .footer > * { flex: 1 0 auto; padding: 0 .4em; text-align: center; }
+  .footer b { color: var(--link); }
+  .footer span { border-left: 1px solid #495465; }
+  .footer span:last-child { color: #ffabab; }
+  .switch { display: inline-flex; align-items: center; gap: .4em; margin-left: auto; color: var(--muted); }
+  .switch::after { content: ''; width: 2.2em; height: 1.3em; border-radius: 1em; background: radial-gradient(circle at .65em, white .43em, transparent .47em), #505662; }
+  .switch.on::after { background: radial-gradient(circle at 1.55em, white .43em, transparent .47em), var(--electric-blue); }
+  .single { padding: .7em; border-radius: .6em; font-size: 1.1em; }
   small, b { display: block; }
   .intervals, .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqi; }
   .intervals > div { padding: 2cqi 0; border-radius: 2cqi; }
@@ -62,6 +83,7 @@ const intervals = [['1~5회','03:30'],['6~10회','03:00'],['11~15회','02:00'],[
   .intervals b { font-size: 4.8cqi; }
   .rule, .toggle, .parts div { display: grid; gap: 2cqi; }
   .rule { margin-top: 2.5cqi; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; }
+  .arrow::before { content: "→"; }
   .rule b { font-size: 5cqi; }
   .rule div:last-child, .compact b { color: var(--link); }
   .toggle { grid-template-columns: 1fr 1fr; }
@@ -91,5 +113,6 @@ const intervals = [['1~5회','03:30'],['6~10회','03:00'],['11~15회','02:00'],[
     .summary b { grid-column: 1; margin: 0; }
     .summary small { text-align: left; }
     .rule { grid-template-columns: 1fr; }
+    .arrow::before { content: "↓"; }
   }
 </style>

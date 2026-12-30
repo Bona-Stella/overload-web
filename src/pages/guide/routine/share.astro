@@ -1,6 +1,7 @@
 ---
 import GuideArticle from '../../../layouts/GuideArticle.astro';
 import GuideSection, { type Section } from '../../../components/guide/GuideSection.astro';
+import Comparison from '../../../components/guide/workout/Comparison.astro';
 import OutcomeRows from '../../../components/guide/OutcomeRows.astro';
 import ShareExample from '../../../components/guide/routine/ShareExample.astro';
 import RoutineLink from '../../../components/guide/routine/RoutineLink.astro';
@@ -41,6 +42,10 @@ const weights: { label: string; value: string }[] = content.weights;
     <ShareExample view="import" />
     <p>{content.importResult}</p>
     <RoutineLink topic="today" anchor="choose">{content.todayLink}</RoutineLink>
+  </GuideSection>
+  <GuideSection number={5} section={sections[4]} note={content.copyNote}>
+    <Comparison items={content.copyPaths} />
+    <p>{content.copyResult}</p>
   </GuideSection>
 </GuideArticle>
 <style>

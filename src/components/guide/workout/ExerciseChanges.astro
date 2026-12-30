@@ -43,6 +43,9 @@ const changes = [
               <li><span>0{index + 1}</span>{name}{name === alternative && <b>{action.label}</b>}</li>
             ))}
           </ol>
+          {i !== 1 && <div class="tags">
+            {i === 0 ? <><span>{bench}에서 변경</span><b>대체 운동</b></> : <><span>{bench}</span><b>오늘 제외</b></>}
+          </div>}
           <dl>
             <dt>수행 기록</dt><dd>{action.record}</dd>
             <dt>처음 목표</dt><dd>{action.goal}</dd>
@@ -88,6 +91,8 @@ const changes = [
   li + li { border-top: 1px solid var(--line); }
   li span { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
   li b { margin-left: auto; color: var(--focus); font-size: .85rem; }
+  .tags { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; color: var(--secondary); font-size: .88rem; }
+  .tags b { border: 1px solid #567591; padding: .08rem .4rem; border-radius: .4rem; color: #c7e2ff; }
   dl, dd { margin: 0; }
   dt { margin-top: 1rem; font-size: .92rem; color: var(--focus); font-weight: 680; }
   dd { margin-top: .2rem; line-height: 1.65; color: #dae2ee; text-wrap: pretty; }

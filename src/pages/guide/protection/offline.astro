@@ -15,6 +15,7 @@ const sections: Section[] = content.sections;
   <div class="protection-guide">
     <GuideSection number={1} section={sections[0]}>
       <Intro />
+      <GuideLink topic="demo" anchor="storage">{content.demoLink}</GuideLink>
       <Walkthrough example={content.example}>
         <SaveUI view="online" />
         <SaveUI view="offline" />
@@ -45,6 +46,7 @@ const sections: Section[] = content.sections;
     </GuideSection>
     <GuideSection number={5} section={sections[4]} note={content.retryNote}>
       <p>{content.retry}</p>
+      <GuideLink topic="finish" anchor="start">{content.finishLink}</GuideLink>
       <Walkthrough example={content.recovery}>
         <SaveUI view="failed" />
         <SaveUI view="details" />

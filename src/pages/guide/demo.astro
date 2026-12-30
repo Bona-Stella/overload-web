@@ -1,0 +1,49 @@
+---
+import GuideArticle from '../../layouts/GuideArticle.astro';
+import GuideSection, { type Section } from '../../components/guide/GuideSection.astro';
+import GuideLink from '../../components/guide/routine/RoutineLink.astro';
+import Walkthrough from '../../components/guide/workout/Walkthrough.astro';
+import Comparison from '../../components/guide/workout/Comparison.astro';
+import Sample from '../../components/guide/workout/Sample.astro';
+import { frontmatter as content, Content as Intro } from '../../content/guide/demo.md';
+
+const sections: Section[] = content.sections;
+---
+<GuideArticle topic="demo" lead={content.lead} sections={sections}>
+  <GuideSection number={1} section={sections[0]}>
+    <Intro />
+  </GuideSection>
+  <GuideSection number={2} section={sections[1]}>
+    <p>{content.trial}</p>
+    <p>{content.result}</p>
+    <Walkthrough example={content.example}>
+      {[true, false].map(trial => (
+        <Sample>
+          <div class="line"><small>운동 진행</small><b class:list={{trial}}>{trial ? '체험 중' : '저장 완료'}</b></div>
+          <div class="card split">
+            <strong class="title">{trial ? '체험 운동 결과' : '운동 기록 요약'}</strong>
+            <div class="line divider"><b>벤치 프레스</b><small>2세트</small></div>
+            {[10, 8].map((reps, i) => (
+              <div class="line"><small>0{i + 1}</small><span>60kg × {reps}회</span></div>
+            ))}
+          </div>
+          <div class="line"><small>결과를 닫으면</small><b class:list={{trial}}>{trial ? '체험 내용 삭제' : '기록에서 다시 보기'}</b></div>
+        </Sample>
+      ))}
+    </Walkthrough>
+    <GuideLink topic="finish" anchor="compare">{content.finishLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={3} section={sections[2]} note={content.warning}>
+    <p>{content.storage}</p>
+    <GuideLink topic="offline" anchor="automatic">{content.saveLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={4} section={sections[3]}>
+    <Comparison items={content.access} />
+  </GuideSection>
+</GuideArticle>
+<style>
+  p + p { margin-top: .75rem; }
+  .line b { color: var(--link); }
+  .line b.trial { color: #ffd291; }
+  .card .line b { color: var(--text); }
+</style>

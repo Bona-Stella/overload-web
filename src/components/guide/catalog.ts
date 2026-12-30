@@ -25,6 +25,7 @@ interface Category {
 }
 export interface Tip extends Topic {
   caption?: string;
+  anchor?: string;
   topic?: string;
   path: string;
   steps: string[];
@@ -37,7 +38,8 @@ export const relatedSearch: { query: string; links: [topic: string, anchor: stri
 export const categories: Category[] = frontmatter.categories;
 export const groups: { title: string; tips: Tip[] }[] = frontmatter.groups;
 export const install: Entry = frontmatter.install;
-export const topics = categories.flatMap(category => category.topics);
+export const demo: Topic = frontmatter.demo;
+export const topics = [...categories.flatMap(category => category.topics), demo];
 export const tips = groups.flatMap(group => group.tips);
 
 export function questionId(section: string, index: number) {

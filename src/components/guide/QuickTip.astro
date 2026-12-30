@@ -1,0 +1,94 @@
+---
+import TipDemo from './TipDemo.astro';
+import Icon from './Icon.astro';
+
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<TipDemo id={id} expanded>
+  {id === 'copy' && <div class="sample" role="img" aria-label="상체 운동 상세에서 루틴 복제를 누르면 목표를 고쳐 생성할 수 있어요. 카드 더보기에서 복제를 누르면 상체 운동 복사본으로 바로 저장돼요.">
+    <div class="row"><b>상체 운동</b><span class="muted">루틴 상세</span></div>
+    <div class="row options"><span class="danger">루틴 삭제</span><strong>루틴 복제</strong></div>
+    <div class="row"><span>이름·목표 수정 후</span><b>루틴 생성</b></div>
+    <div class="row divide"><b>상체 운동</b><span class="muted">더보기 ···</span></div>
+    <div class="row panel"><strong>복제</strong><Icon name="next" /><b>상체 운동 복사본</b></div>
+  </div>}
+  {id === 'makeup' && <div class="sample" role="img" aria-label="월·수·금 중 금요일만 미수행한 주에 토요일 휴식일에 상체 운동을 모두 완료하면 2일에서 3일로 올라가요.">
+    <div class="row"><b>주간 루틴 달성</b><b class="accent">67% → 100%</b></div>
+    <div class="track"></div>
+    <div class="row"><span>월 · 하체</span><b>5/5 종목</b></div>
+    <div class="row"><span>수 · 상체</span><b>5/5 종목</b></div>
+    <div class="panel">
+      <div class="row"><b>금 · 전신</b><span>– 다른 날 수행</span></div>
+      <div class="row"><b>토 · 휴식일</b><b class="accent">상체 5/5 종목</b></div>
+    </div>
+    <div class="result">토요일 수행으로 금요일 1일 보충</div>
+  </div>}
+  {id === 'first' && <div class="sample" role="img" aria-label="벤치 프레스 전체 기간 그래프. 3일의 채운 점은 첫 기록 60kg, 10일과 17일의 빈 점은 공식 승인 62.5kg과 65kg이에요.">
+    <div class="row"><b>벤치 프레스</b><strong>전체</strong></div>
+    <div class="plot">
+      <div class="line"><span>65</span></div><div class="line"><span>62.5</span></div><div class="line"><span>60</span></div>
+      <div class="series">
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 100 0" vector-effect="non-scaling-stroke" /></svg>
+        {['3일', '10일', '17일'].map((day,i) => <div class="point" style={{left: i*50+'%'}}><i style={{top: 100-i*50+'%'}}></i><span>{day}</span></div>)}
+      </div>
+    </div>
+    <div class="row panel"><b class="accent">● 첫 기록</b><b>60kg</b></div>
+    <div class="row"><span>○ 공식 승인</span><b>62.5kg → 65kg</b></div>
+  </div>}
+  {id === 'delay' && <div class="sample" role="img" aria-label="웨이트 준비 중 운동 시작하기 왼쪽의 30초 추가를 누르면 2분에서 2분 30초로 늘어요. 휴식 종료 옆에서는 휴식만 늘어나요.">
+    <div class="row"><b>웨이트 준비</b><span class="accent">2:00 → 2:30</span></div>
+    <div class="row actions"><strong>+30초</strong><b>운동 시작하기 <span>2:30</span></b></div>
+    <div class="row divide"><b>세트 사이 휴식</b><span class="muted">1:00 → 1:30</span></div>
+    <div class="row actions rest"><span>+30초</span><b>휴식 종료</b></div>
+  </div>}
+  {id === 'kept' && <div class="sample" role="img" aria-label="홈의 저장하지 못한 운동 1건에서 확인하기를 누르면 이 기기의 원본이 열려요. 예시는 상체 운동의 벤치 프레스 60kg 10회예요.">
+    <div class="row"><b>저장하지 못한 운동 1건</b><strong>확인하기</strong></div>
+    <div class="panel">
+      <div class="row"><b>상체 운동</b><span class="muted">12.16 · 18:00</span></div>
+      <div class="row"><span>벤치 프레스 1세트</span><b>60kg × 10회</b></div>
+      <div class="danger remove">이 기기에서 지우기</div>
+    </div>
+    <div class="result">이 기기에만 보관 · 통계 미반영</div>
+  </div>}
+</TipDemo>
+
+<style>
+  .sample { font-size: max(.875rem, 1em); padding: 1em; line-height: 1.45; font-weight: 550; overflow-wrap: anywhere; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4em; }
+  .row + .row, .panel, .remove, .result { margin-top: .75em; }
+  .row :global(svg) { width: 1.1em; color: var(--muted); }
+  .panel { border: 1px solid #363c46; background: #20242c; border-radius: .8em; padding: .75em; }
+  .divide { border-top: 1px solid #363c46; padding-top: 1em; }
+  .muted { color: var(--secondary); }
+  strong, .options span, .remove, .actions > * { padding: .48em .65em; border-radius: .55em; text-align: center; }
+  strong { color: #c5e5ff; border: 1px solid #54adff; background: #16395d; }
+  .danger { color: #ffb5b8; background: #42232c; }
+  .options > *, .actions b { flex: 1 1 auto; }
+  .accent, .result { color: #92cbff; font-weight: 700; }
+  .result { text-align: center; }
+  .actions b { color: white; background: #0869ca; }
+  .actions b span { margin-left: .3em; }
+  .rest > span, .rest b { background: #29303a; }
+  .track { height: .44em; background: linear-gradient(to right, #339cff 66.67%, #92cbff 66.67%); margin: .65em 0 1em; border-radius: 1em; }
+  .plot { position: relative; margin: 1.5em 0 2.5em; height: 5em; display: flex; flex-direction: column; justify-content: space-between; }
+  .line { display: flex; align-items: center; height: 0; gap: .7em; color: var(--secondary); }
+  .line span { width: 2.5em; text-align: right; }
+  .line::after { content: ''; border-top: 1px dashed #435064; flex: 1; }
+  .series { position: absolute; inset: 0 1.5em 0 4.4em; }
+  .series svg { height: 100%; width: 100%; stroke: #469eff; stroke-width: 2.5; }
+  .point { position: absolute; top: 0; height: 100%; }
+  .point span { position: absolute; top: calc(100% + .45em); white-space: nowrap; transform: translateX(-50%); }
+  i { position: absolute; width: .85em; height: .85em; border: .18em solid #55aeff; border-radius: 50%; background: #13161c; transform: translate(-50%, -50%); }
+  .series .point:first-of-type i { background: #c5e5ff; box-shadow: 0 0 0 .25em #329aff44; }
+  @container (max-width: 15rem) {
+    .sample { padding: .6em; }
+    .panel { padding: .5em; }
+    .row { gap: .5em; }
+    .options > *, .actions > *, .panel strong { flex-basis: 100%; }
+    .panel :global(svg) { display: none; }
+    .series { left: 3.4em; right: 1em; }
+    .point span { display: none; }
+    .plot { margin-bottom: 1.5em; }
+  }
+</style>

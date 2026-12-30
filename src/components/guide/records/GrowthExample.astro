@@ -1,7 +1,7 @@
 ---
 import Icon from '../Icon.astro';
 const points = [
-  { day: '12.02', kg: 55, entries: [{routine: '상체 운동', from: 50}] },
+  { day: '12.02', kg: 55, entries: [{routine: '상체 운동', from: null}] },
   { day: '12.09', kg: 60, entries: [{routine: '상체 운동', from: 55}] },
   { day: '12.16', kg: 65, entries: [{routine: '상체 운동', from: 60}, {routine: '전신 운동', from: 62.5}] },
   { day: '12.23', kg: 70, entries: [{routine: '상체 운동', from: 65}] },
@@ -11,17 +11,17 @@ const x = (i: number) => 12 + i * 76 / (points.length - 1);
 const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
 ---
 <figure class="growth-points">
-  <div class="heading"><b>중량 변화 그래프</b><small>승인 중량</small></div>
-  <small>벤치 프레스 · 12월<br />승인 날짜(일) · kg</small>
-  <div class="plot" role="group" aria-label="승인한 날짜와 중량">
+  <div class="heading"><b>중량 변화 그래프</b><small class="first">첫 운동 기록</small><small>승인 중량</small></div>
+  <small>벤치 프레스 · 12월<br />기록 날짜(일) · kg</small>
+  <div class="plot" role="group" aria-label="첫 운동과 승인 날짜별 중량">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {points.map(point => <path d={'M0 ' + y(point.kg) + 'h100'} stroke="#435064" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />)}
       <polyline points={points.map((p,i) => x(i) + ',' + y(p.kg)).join(' ')} fill="none" stroke="#469eff" stroke-width="2.5" vector-effect="non-scaling-stroke" />
     </svg>
     {points.map((point, i) => (
       <span class="tick" aria-hidden="true" style={{top: y(point.kg) + '%'}}>{point.kg}</span>
-      <button type="button" disabled class:list={['point', {overlap: point.entries.length > 1}]}
-        aria-label={point.day + ' · ' + point.kg + 'kg · 승인 기록 ' + point.entries.length + '개'}
+      <button type="button" disabled class:list={['point', {first: point.entries[0].from === null, overlap: point.entries.length > 1}]}
+        aria-label={point.day + ' · ' + point.kg + 'kg · ' + (point.entries[0].from === null ? '첫 운동 기록' : '승인 기록 ' + point.entries.length + '개')}
         aria-pressed="false" style={{left: x(i) + '%', top: y(point.kg) + '%'}}>
         <i></i>
         {point.entries.length > 1 && <b>{point.entries.length}건</b>}
@@ -35,7 +35,7 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
       {points.map((point,i) => point.entries.map((item,j) => (
         <div class="entry" data-point={i}>
           <small>2026.{point.day} · 18:00:00</small>
-          <div>{item.routine} <span>{item.from}kg → {point.kg}kg <b>+{point.kg - item.from}kg</b></span></div>
+          <div>{item.routine} {item.from === null ? <span>첫 운동 기록 · {point.kg}kg</span> : <span>{item.from}kg → {point.kg}kg <b>+{point.kg - item.from}kg</b></span>}</div>
           <span class="sr-only">{point.entries.length}개 중 {j+1}번째</span>
         </div>
       )))}
@@ -91,6 +91,9 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
   .heading, .entry > div { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; justify-content: space-between; }
   small { color: var(--muted); font-size: .88rem; }
   .heading small::before { content: ''; display: inline-block; vertical-align: middle; width: .6rem; height: .6rem; background: var(--highlight); border-radius: 50%; margin-right: .3rem; }
+  .heading b { flex: 1 0 100%; }
+  .heading small:not(.first)::before { background: transparent; border: 2px solid var(--highlight); }
+  .heading .first::before, .first i { background: #d4eaff; border-color: #d4eaff; }
   .plot, .dates { position: relative; margin-left: 1.65rem; }
   .plot { height: 12rem; margin-top: .45rem; }
   .plot svg { width: 100%; height: 100%; }
@@ -103,7 +106,7 @@ const y = (kg: number) => 85 - (kg - 55) * 70 / 15;
   i { width: .77rem; height: .77rem; background: var(--card); border: 2px solid var(--highlight); border-radius: 50%; }
   .overlap i { outline: 2px dashed var(--link); outline-offset: .22rem; }
   .overlap b { position: absolute; bottom: calc(50% + .83rem); padding: .05rem .42rem; color: var(--focus); background: #173457; border-radius: 1rem; font-size: .85rem; white-space: nowrap; }
-  .point[aria-pressed=true] i { background: white; box-shadow: 0 0 0 .22rem #2276bf; }
+  .point[aria-pressed=true] i { box-shadow: 0 0 0 .22rem #2276bf; }
   .point[aria-pressed=true]::before { content: ''; position: absolute; inset: 0; background: #329aff1c; border-radius: 50%; }
   figcaption { margin-top: .9rem; padding: .7rem; background: #142942; border-radius: .7rem; color: #bcddff; }
   figcaption:not(:has(.arrows.current)) .facts { padding-block: calc((var(--touch) + .45rem) / 2); }

@@ -23,7 +23,7 @@ const featured = Object.entries(demos).map(([id, Demo]) => {
   <div class="carousel">
     <div class="cards" aria-live="polite">
       {featured.map(({ id, title, caption, Demo }, i) => (
-        <div class="feature" aria-hidden={i !== 0}>
+        <div class="feature" aria-hidden={i !== 0} inert={i !== 0}>
           <a href={'#tip-' + id} draggable="false">
             <strong>{title}</strong>
             <span class="caption">{caption}</span>
@@ -47,34 +47,98 @@ const featured = Object.entries(demos).map(([id, Demo]) => {
   const slides = [...cards.querySelectorAll<HTMLElement>('.feature')];
   const dots = carousel.querySelector<HTMLElement>('.dots')!;
   const controls = [...dots.querySelectorAll('button')];
-  let current = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const wrap = (index: number) => (index + slides.length) % slides.length;
+  let current = history.state?.guideSlide ?? 0;
+  let target = current;
+  let direction = 1;
+  let motion: { from: number; to: number; animations: Animation[] } | undefined;
 
-  function show(index: number) {
-    current = (index + slides.length) % slides.length;
-    if (current !== (history.state?.guideSlide ?? 0)) {
-      history.replaceState({ ...history.state, guideSlide: current }, '');
-    }
+  function select(index: number) {
+    const focusCard = cards.contains(document.activeElement);
+    current = index;
     slides.forEach((slide, i) => {
+      slide.inert = i !== current;
       slide.setAttribute('aria-hidden', String(i !== current));
-      controls[i].setAttribute('aria-pressed', String(i === current));
     });
+    if (focusCard) slides[current].querySelector('a')!.focus({ preventScroll: true });
   }
-  controls.forEach((button, i) => button.addEventListener('click', () => show(i)));
+
+  function stopAt(index: number) {
+    const previous = motion;
+    motion = undefined;
+    previous?.animations.forEach(animation => animation.cancel());
+    select(index);
+    slides.forEach(slide => slide.removeAttribute('data-moving'));
+    cards.removeAttribute('data-sliding');
+  }
+
+  function slideToTarget() {
+    if (reduced.matches || document.hidden) {
+      stopAt(target);
+      return;
+    }
+    if (motion) {
+      // Reverse the live pair in place. Other rapid inputs coalesce at the next boundary.
+      if (target === motion.from) {
+        [motion.from, motion.to] = [motion.to, motion.from];
+        motion.animations.forEach(animation => animation.reverse());
+      }
+      return;
+    }
+    if (target === current) return;
+    const from = slides[current];
+    const to = slides[target];
+    cards.setAttribute('data-sliding', '');
+    from.setAttribute('data-moving', '');
+    to.setAttribute('data-moving', '');
+    const offset = (i: number) => ({ transform: 'translateX(' + i * 100 + '%)' });
+    const timing: KeyframeAnimationOptions = { duration: 250, easing: 'cubic-bezier(.22,.68,.3,1)', fill: 'both' };
+    const animations = [
+      from.animate([offset(0), offset(-direction)], timing),
+      to.animate([offset(direction), offset(0)], timing),
+    ];
+    motion = { from: current, to: target, animations };
+    animations[0].onfinish = () => {
+      if (motion?.animations !== animations) return;
+      stopAt(motion.to);
+      slideToTarget();
+    };
+  }
+
+  function choose(index: number, step?: number) {
+    const next = wrap(index);
+    if (next === target) return;
+    direction = step ?? (target === slides.length - 1 && next === 0 ? 1
+      : target === 0 && next === slides.length - 1 ? -1 : Math.sign(next - target));
+    target = next;
+    history.replaceState({ ...history.state, guideSlide: target }, '');
+    controls.forEach((button, i) => button.setAttribute('aria-pressed', String(i === target)));
+    slideToTarget();
+  }
+
+  controls.forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === target));
+    button.addEventListener('click', () => choose(i));
+  });
+  select(current);
   dots.hidden = false;
-  show(history.state?.guideSlide ?? 0);
+  carousel.setAttribute('data-ready', '');
+  window.addEventListener('pagehide', () => stopAt(target));
+  reduced.addEventListener('change', () => { if (reduced.matches) stopAt(target); });
 
   carousel.addEventListener('keydown', event => {
-    const keys = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 };
+    const keys = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: slides.length - 1 };
     if (!Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
-    const focusDots = dots.contains(document.activeElement);
-    show(keys[event.key as keyof typeof keys]);
-    const target = focusDots ? controls[current] : slides[current].querySelector('a')!;
-    target.focus({ preventScroll: true });
+    choose(keys[event.key as keyof typeof keys]);
+    if (dots.contains(document.activeElement)) controls[target].focus({ preventScroll: true });
   });
 
   let start: Touch | undefined;
+  let swiped = false;
   cards.addEventListener('touchstart', event => {
+    swiped = false;
     start = event.touches.length === 1 ? event.touches[0] : undefined;
   }, { passive: true });
   cards.addEventListener('touchcancel', () => { start = undefined; });
@@ -85,8 +149,16 @@ const featured = Object.entries(demos).map(([id, Demo]) => {
     start = undefined;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (event.cancelable) event.preventDefault();
-    show(current + (dx < 0 ? 1 : -1));
+    swiped = true;
+    const step = dx < 0 ? 1 : -1;
+    choose(target + step, step);
   }, { passive: false });
+  cards.addEventListener('pointerdown', () => { swiped = false; });
+  cards.addEventListener('click', event => {
+    if (!motion && !(swiped && event.detail)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 </script>
 
 <style>
@@ -115,7 +187,12 @@ const featured = Object.entries(demos).map(([id, Demo]) => {
     line-height: 1.4;
     touch-action: pan-y pinch-zoom;
   }
-  .feature[aria-hidden="true"] { visibility: hidden; }
+  .feature[aria-hidden="true"]:not([data-moving]) { visibility: hidden; }
+  .cards[data-sliding] { overflow: clip; }
+  .cards[data-sliding] .feature { pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .carousel[data-ready] .dots button::before { transition: width .25s ease-out, background-color .25s ease-out; }
+  }
   .feature a {
     display: flex; flex-direction: column; align-self: stretch; justify-content: space-between;
     padding-block: clamp(.85rem, 3.6vw, 1.125rem);

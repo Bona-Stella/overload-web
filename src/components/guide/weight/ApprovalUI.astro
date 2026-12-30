@@ -11,13 +11,12 @@ const assist = view === 'assist';
     <div>현재 승인 중량 60kg</div>
     <div class="line wheel"><span>−</span><b>55 <small>kg</small></b><span>＋</span></div>
     <small>변경 방식</small>
-    <div class:list={['choice', {mark: step === 0}]}>
-      <div>오늘만 변경<small>이번 운동에 적용하며 기준 기록에서 제외합니다.</small></div>
+    <div class="choice">
+      <span class:list={{mark: step === 0}}>오늘만 변경</span>
+      <span class:list={{mark: step === 1}}>진행 중량 변경</span>
     </div>
-    <div class:list={['choice', {mark: step === 1}]}>
-      <div>진행 중량 변경<small>승인 요청을 서버에 저장하며, 적용 여부를 별도로 확인합니다.</small></div>
-    </div>
-    <small>완료한 세트는 보존됩니다.</small>
+    <small>{step === 0 ? '이번 운동에만 적용하고 기준 기록에는 넣지 않아요.' : '루틴의 승인 중량도 변경 요청해요.'}</small>
+    <small>완료한 세트는 그대로예요.</small>
     <div class="line"><div class="pill">취소</div><div class="pill primary">확인</div></div>
     <div class="outcome">
       <div><small>1세트</small>60kg</div>
@@ -28,11 +27,11 @@ const assist = view === 'assist';
   </>}
   {view === 'pending' && <div class="card split approval">
     <b>벤치 프레스 · 승인 확인 필요</b>
-    <small>다른 곳에서 루틴이 바뀌었습니다. 실제 수행 기록은 보존되었습니다. 아래 선택은 과거 수행의 승인 문맥을 바꾸지 않습니다.</small>
-    <div class="pill">현재 루틴 중량 유지</div>
-    <small>지금 다시 승인할 중량</small>
+    <small>루틴이 변경됐어요. 이미 수행한 세트는 그대로 남아요.</small>
+    <small>승인할 중량</small>
     <div class="line wheel"><span>−</span><b>55 <small>kg</small></b><span>＋</span></div>
-    <div class="pill primary">이 중량으로 지금 재승인</div>
+    <div class="line"><div class="pill">현재 중량 유지</div><div class="pill primary">이 중량 승인</div></div>
+    <small class="center">이 중량 승인 → 중량 승인으로 확인</small>
   </div>}
   {(view === 'review' || assist) && <div class="card split approval">
     <div class="line heading"><b>중량 변경 검토 사항</b><span class="mini">승인 보류</span><span class="mini primary">전체 승인</span></div>
@@ -53,11 +52,10 @@ const assist = view === 'assist';
   .outcome div:last-of-type { color: var(--link); border-left: 1px solid #435269; }
   .wheel { background: #252931; border-radius: 3cqi; padding: 2.4cqi 4cqi; color: var(--secondary); font-size: 5.5cqi; }
   .wheel b { font-size: 6.5cqi; color: var(--text); }
-  .choice { display: flex; align-items: flex-start; gap: 2.6cqi; border-radius: 3cqi; padding: 2.4cqi 3cqi; background: var(--card); }
-  .choice::before { content: ''; flex: none; width: 4.5cqi; height: 4.5cqi; border: 1.5px solid #8793a3; border-radius: 50%; margin-top: .48cqi; }
-  .choice.mark::before { background: var(--highlight); border-color: var(--highlight); box-shadow: inset 0 0 0 .72cqi #173457; }
-  .choice small, .result small { display: block; margin-top: .65cqi; }
-  .choice.mark small { color: #cad7e6; }
+  .choice { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); background: #252931; border-radius: 3cqi; padding: 1cqi; text-align: center; }
+  .choice span { display: grid; place-items: center; border-radius: 2.4cqi; padding: 2cqi 1cqi; }
+  .choice .mark { font-weight: 750; }
+  .result small { display: block; margin-top: .65cqi; }
   .heading b { font-size: 3.85cqi; }
   .heading span:first-of-type { margin-left: auto; }
   .heading .mini { font-size: 3.35cqi; padding: 1.8cqi 2.3cqi; }
@@ -68,9 +66,9 @@ const assist = view === 'assist';
   .result b.lower { color: #ffae92; }
   @container (max-width: 22rem) {
     :global(.sample):has(.choice, .approval) { font-size: .88rem; }
-    :global(.sample):has(.choice) > small, .choice, .choice small, .wheel small, .outcome small { font-size: .83rem; }
+    :global(.sample):has(.choice) > small, .choice, .wheel small, .outcome small { font-size: .83rem; }
     :global(.sample):has(.choice) > .title { font-size: 1rem; }
-    .choice::before { width: 1em; height: 1em; }
+
     .wheel { font-size: 1rem; }
     .wheel b { font-size: 1.25rem; }
     .approval .divider .mini, .approval .heading b, .approval .heading .mini, .approval small { font-size: .8rem; }

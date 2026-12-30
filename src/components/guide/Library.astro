@@ -7,6 +7,7 @@ import InfoTip from './InfoTip.astro';
 import SyncTip from './SyncTip.astro';
 import RoutineTip from './RoutineTip.astro';
 import ChartTip from './ChartTip.astro';
+import QuickTip from './QuickTip.astro';
 import AppTip from './AppTip.astro';
 import TipDetail from './TipDetail.astro';
 import SwapTip from './SwapTip.astro';
@@ -46,6 +47,7 @@ const demos = { swap: SwapTip, swipe: SwipeTip, reps: RepsTip, info: InfoTip, sy
           {Demo ? <Demo expanded /> :
             ['filter', 'preview', 'again', 'restore'].includes(tip.id) ? <RoutineTip id={tip.id} /> :
             ['points', 'bars'].includes(tip.id) ? <ChartTip id={tip.id} /> :
+            ['copy', 'makeup', 'first', 'delay', 'kept'].includes(tip.id) ? <QuickTip id={tip.id} /> :
             <AppTip id={tip.id} />}
         </TipDetail>
       </section>

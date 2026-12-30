@@ -47,6 +47,8 @@ function setupPlayback(demo: HTMLElement, end: number, render: Render) {
   function sync() {
     cancelAnimationFrame(frame);
     frame = 0;
+    // Freeze the outgoing frame and hold the incoming demo until the slide settles.
+    if (slide?.hasAttribute('data-moving')) return;
     const selected = slide ? slide.getAttribute('aria-hidden') === 'false' : inline || (dialog.open && !panel.hidden);
     if (!selected || reduced.matches) {
       elapsed = reduced.matches ? end : 0;
@@ -76,7 +78,7 @@ function setupPlayback(demo: HTMLElement, end: number, render: Render) {
     sync();
   }, { threshold: .45 }).observe(demo);
   const observer = new MutationObserver(sync);
-  if (!inline) observer.observe(slide ?? panel, { attributeFilter: [slide ? 'aria-hidden' : 'hidden'] });
+  if (!inline) observer.observe(slide ?? panel, { attributeFilter: slide ? ['aria-hidden', 'data-moving'] : ['hidden'] });
   observer.observe(dialog, { attributeFilter: ['open'] });
   document.addEventListener('fontsettled', sync, { once: true });
   document.addEventListener('visibilitychange', sync);

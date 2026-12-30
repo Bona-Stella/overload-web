@@ -15,7 +15,7 @@ const sections: Section[] = content.sections;
   <GuideSection number={1} section={sections[0]}>
     <Intro />
     <Walkthrough example={content.intervals}>
-      {[0, 1].map(step => <TimeUI view="intervals" step={step} />)}
+      {[0, 1, 2].map(step => <TimeUI view="intervals" step={step} />)}
     </Walkthrough>
   </GuideSection>
   <GuideSection number={2} section={sections[1]} note={content.restNote}>
@@ -36,6 +36,14 @@ const sections: Section[] = content.sections;
     </GuideFigure>
     <Comparison items={content.breakdown} />
     <GuideLink topic="cardio" anchor="correct">{content.cardioLink}</GuideLink>
+  </GuideSection>
+  <GuideSection number={5} section={sections[4]}>
+    <p>{content.start}</p>
+    <Comparison items={content.timers} />
+    <p>{content.back}</p>
+    <GuideFigure label="운동 하단의 설정을 누르면 설정 맨 위에서 운동으로 돌아갈 수 있어요. 운동 취소와 운동 종료는 별도 버튼이에요.">
+      <TimeUI view="settings" />
+    </GuideFigure>
   </GuideSection>
 </GuideArticle>
 <style>
