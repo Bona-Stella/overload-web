@@ -64,11 +64,12 @@ export const workout = {
   third: [8, 9], elapsed: 135, setTime: 24,
 };
 // Plate-loaded bench press example from DL-40, DL-42 and DL-43.
-export const lighter = { ...bench, kg: 50, sets: 2, min: 8, max: 8 };
+export const lighter = { ...bench, kg: 50, sets: 2, min: 6, max: 8 };
+export const repRange = (item: { min: number; max: number }) => item.min + '–' + item.max;
 export const deload = [
   { label: '중량', unit: 'kg', before: bench.kg, after: lighter.kg },
   { label: '세트', unit: '세트', before: bench.sets, after: lighter.sets },
-  { label: '반복', unit: '회', before: bench.max, after: lighter.max },
+  { label: '반복', unit: '회', before: repRange(bench), after: repRange(lighter) },
 ];
 
 export const clock = (seconds: number) => new Date(seconds * 1000).toISOString().slice(11, 19);

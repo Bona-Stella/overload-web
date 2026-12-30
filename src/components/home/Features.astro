@@ -10,7 +10,7 @@ const features = [
     id: 'routine', name: '루틴 관리',
     icon: 'M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM8 3v4m8-4v4M3 10h18M9 15l2 2 4-4',
     title: '요일별로 루틴을 준비하세요',
-    lines: ['요일마다 운동할 루틴을 정하고', '여러 주간 일정을 자동으로 순환하세요.'],
+    lines: ['요일마다 운동할 루틴을 정하고', '여러 주간 일정을 자동 순환하도록 설정하세요.'],
     Demo: RoutineDemo, alt: schedules[0].name + '의 월요일은 완료, 화요일은 부분 달성, 수요일은 미수행입니다. 다음 주에는 ' + schedules[1].name + '으로 바뀌고 그다음 주에 원래 루틴으로 돌아옵니다.',
   },
   {
@@ -18,14 +18,14 @@ const features = [
     icon: 'M3 15l6 6 2-2-6-6Zm10-10 6 6 2-2-6-6ZM7 15l8-8m-6 10 8-8M2 18l4 4M18 2l4 4',
     title: '한 세트씩 기록하세요',
     lines: ['이전 기록과 목표를 보며 중량과 횟수를 적고', '세트를 마치면 휴식 시간을 확인하세요.'],
-    Demo: WorkoutDemo, alt: bench.name+' '+bench.kg+'kg, 두 세트 완료 후 휴식하고 세 번째 세트를 마칩니다. 다음 종목 '+incline.name+' '+incline.kg+'kg은 시작을 기다립니다.',
+    Demo: WorkoutDemo, alt: bench.name+' '+bench.kg+'kg. ‘2세트 완료’를 누르고 휴식을 일찍 종료합니다. ‘3세트 완료’를 눌러 10·10·9회를 기록한 뒤 ‘다음 종목으로’를 누릅니다. '+incline.name+' '+incline.kg+'kg은 시작을 기다립니다.',
   },
   {
     id: 'growth', name: '성장 분석',
     icon: 'M3 3v16q0 2 2 2h16M6 15l5-6 4 3 6-8',
-    title: '승인한 중량의 변화를 한눈에',
-    lines: ['운동 결과를 보고 직접 승인한 중량이', '어떻게 변했는지 기간별로 확인하세요.'],
-    Demo: GrowthDemo, alt: bench.name+' 공식 승인 중량이 '+approvals.length+'주 동안 '+approvals[0].kg+'kg에서 유지와 증감 과정을 거쳐 '+approvals.at(-1)!.kg+'kg으로 회복한 예시',
+    title: '첫 운동부터 중량 변화를 한눈에',
+    lines: ['첫 운동에서 기록한 중량부터 이후 승인한', '중량의 변화까지 확인하세요.'],
+    Demo: GrowthDemo, alt: bench.name+' 주별 승인 중량이 '+approvals.length+'주 동안 '+approvals[0].kg+'kg에서 유지와 증감 과정을 거쳐 '+approvals.at(-1)!.kg+'kg으로 회복한 예시',
   },
   {
     id: 'deload', name: '디로딩',

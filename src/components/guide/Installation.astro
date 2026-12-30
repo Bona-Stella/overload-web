@@ -24,7 +24,7 @@ const devices = [
     <div class="steps"><Installation /></div>
     {appHref && <div class="action"><ButtonLink href={appHref}>앱 열기</ButtonLink></div>}
     <p class="note">메뉴는 브라우저와 버전에 따라 다를 수 있어요. 지원되는 환경에서는 앱의 <strong>설정 → 앱 설치</strong>에서도 안내를 확인할 수 있어요.</p>
-    <p class="note">회원은 앱의 <strong>설정 → 사용 가이드</strong>에서 원하는 항목을 골라 다시 볼 수 있어요. 첫 운동 시작하기, 루틴 및 주간 일정, 운동 수행, 운동 기록까지 네 가지예요. 예시 조작은 실제 기록에 남지 않아요. 계산 기준이나 예외는 이 웹 가이드에서 확인하세요.</p>
+    <p id="install-guide" class="note">회원은 앱의 <strong>설정 → 사용 가이드</strong>에서 원하는 항목을 골라 다시 볼 수 있어요. 첫 운동 시작하기, 루틴 및 주간 일정, 운동 수행, 운동 기록까지 네 가지예요. 예시 조작은 실제 기록에 남지 않아요. 계산 기준이나 예외는 이 웹 가이드에서 확인하세요.</p>
   </section>
 
 
@@ -102,6 +102,13 @@ const devices = [
   .steps :global(#pc li:nth-child(2)) { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5'/%3E%3C/svg%3E"); }
   .steps :global(li:last-child) { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12l3 3 5-6'/%3E%3C/svg%3E"); }
   .note, .steps :global(section > p) { font-size: .94rem; color: var(--muted); }
+  #install-guide { scroll-margin-block: 1.5rem; }
+  #install-guide:is(:target, [aria-current]) {
+    border-radius: .35rem;
+    background: #6c93c61a;
+    box-shadow: 0 0 0 .55rem #6c93c61a;
+  }
+  #install-guide:is(:target, [aria-current]) strong { color: var(--focus); }
   .action, .note { margin-top: 1.25rem; }
   .action :global(a[data-app-link]) { color: white; text-decoration: none; }
   @media (max-width: 40rem) {

@@ -1,4 +1,4 @@
-import { bench, clock, incline, points, schedules, weekdays, workout } from './demo';
+import { bench, clock, incline, points, repRange, schedules, weekdays, workout } from './demo';
 
 const smooth = (t: number) => t*t*(3 - 2*t);
 
@@ -42,14 +42,18 @@ function makeScene(panel: HTMLElement) {
     text('[data-plan][data-selected] [data-weekday]', weekdays[day] + '요일');
   }
 
-  // Times are presentation cues. The user ends the rest early and starts the next set.
-  const secondDone = 2400, restStart = 2700, restEnd = 5300;
-  const thirdInput = 6800, thirdDone = 7750, move = 9500;
+  // Each press precedes its result on the same pausable timeline as the set clock.
+  const secondDone = 3000, restEnd = 6500, thirdInput = 8000, thirdDone = 9500, move = 12000;
+  const presses = [secondDone, restEnd, thirdDone, move];
+  const pressDuration = 360;
+  const end = move + 2000;
+  const secondsUntil = (start: number, stop: number) =>
+    Array.from({ length: Math.floor((stop - start) / 1000) }, (_, i) => start + (i + 1) * 1000);
   function sets(ms: number) {
     const next = ms >= move;
     const item = next ? incline : bench;
     const done = next ? 0 : ms >= thirdDone ? bench.sets : ms >= secondDone ? 2 : 1;
-    const resting = ms >= restStart && ms < restEnd;
+    const resting = ms >= secondDone && ms < restEnd;
     const complete = done === bench.sets;
     const third = ms >= restEnd;
     const current = [
@@ -59,18 +63,18 @@ function makeScene(panel: HTMLElement) {
     const card = get('.workout');
     card.toggleAttribute('data-ready', next);
     card.toggleAttribute('data-rest', resting);
-    card.toggleAttribute('data-complete', complete);
+    card.toggleAttribute('data-press', presses.some(at => ms >= at - pressDuration && ms < at));
     card.style.setProperty('--position', next ? '2' : '1');
     text('[data-position]', next ? 2 : 1);
     text('[data-elapsed]', clock(workout.elapsed + Math.floor(ms / 1000)));
     text('[data-phase]', next ? '종목 준비' : complete ? '세트 기록' : resting ? '휴식 시간' : '현재 세트 시간');
-    const seconds = resting ? workout.rest - Math.floor((ms - restStart) / 1000)
+    const seconds = resting ? workout.rest - Math.floor((ms - secondDone) / 1000)
       : third ? Math.floor((ms - restEnd) / 1000) : workout.setTime + Math.floor(ms / 1000);
     text('[data-time]', next ? '준비 중' : complete ? '완료' : clock(seconds));
     text('[data-name]', item.name);
     text('[data-caption]', ('equipment' in item ? item.equipment + ' · ' : '') + '승인 중량 ' + item.kg + 'kg');
     text('[data-kg]', next ? item.kg : workout.kg);
-    text('[data-target]', item.min + '–' + item.max + '회 × ' + item.sets + '세트');
+    text('[data-target]', repRange(item) + '회 × ' + item.sets + '세트');
     text('[data-count]', done);
     get('.progress').style.setProperty('--filled', String(done / item.sets));
     panel.querySelectorAll<HTMLElement>('[data-set]').forEach((row, i) => {
@@ -79,8 +83,8 @@ function makeScene(panel: HTMLElement) {
       row.querySelector('[data-prior]')!.textContent = next ? '—' : workout.previous[i] + '회';
       row.querySelector('[data-reps]')!.textContent = String(next ? item.min : current[i]);
     });
-    text('.action', next ? '운동 시작하기' : complete ? '3세트 완료' : resting ? '휴식 종료'
-      : third ? '3세트 진행 중' : done === 2 ? '2세트 완료' : '2세트 진행 중');
+    text('.action', next ? '운동 시작하기' : complete ? '다음 종목으로' : resting ? '휴식 종료'
+      : (done + 1) + '세트 완료');
   }
 
   // A single travelling tip follows the same cubic as the SVG. Only completed
@@ -127,9 +131,11 @@ function makeScene(panel: HTMLElement) {
   const scenes = {
     'routine-panel': { render: routine, marks: [...visits.map(v => v.at), ...resultsAt].sort((a,b) => a-b), end: 9600, still: 5350 },
     'workout-panel': {
-      render: sets, end: 11500, still: thirdDone,
-      marks: [850, 1000, 1650, 2000, secondDone, restStart, 3000, 3700, 4000, 4700, 5000,
-        restEnd, 6000, 6300, thirdInput, 7000, 7300, thirdDone, 8000, 9000, move, 10000, 11000],
+      render: sets, end, still: thirdDone,
+      marks: [
+        850, 1650, thirdInput, ...presses.flatMap(at => [at - pressDuration, at]),
+        ...secondsUntil(0, end), ...secondsUntil(restEnd, thirdDone),
+      ].sort((a, b) => a - b),
     },
     'growth-panel': { render: growth, marks: arrivals, end: 7800, still: 7800 },
     'deload-panel': { render: deload, marks: [850, ...reveal, 5100], end: 7600, still: 7600 },

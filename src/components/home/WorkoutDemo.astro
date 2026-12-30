@@ -1,5 +1,5 @@
 ---
-import { bench, clock, lighter, totalExercises, workout } from './demo';
+import { bench, clock, lighter, repRange, totalExercises, workout } from './demo';
 interface Props { recovery?: boolean }
 const { recovery = false } = Astro.props;
 const item = recovery ? lighter : bench;
@@ -22,7 +22,7 @@ const count = recovery ? 0 : 1;
       <strong><span data-kg>{item.kg}</span><small> kg</small></strong>
     </div>
     <div class="heading"><b>세트 기록</b>
-      <span data-target>{recovery ? item.max : item.min+'–'+item.max}회 × {item.sets}세트</span>
+      <span data-target>{repRange(item)}회 × {item.sets}세트</span>
       <b><span data-count>{count}</span>/{item.sets}</b>
     </div>
     <div class="progress" style={{'--filled': count/item.sets}}><i></i></div>
@@ -32,7 +32,7 @@ const count = recovery ? 0 : 1;
       <div class="value"><b><span data-reps>{i<count ? workout.first : item.min}</span>회</b></div>
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 4 5 6-11"/></svg>
     </div>)}
-    <div class="action">{recovery ? '운동 시작하기' : '2세트 진행 중'}</div>
+    <div class="action">{recovery ? '운동 시작하기' : '2세트 완료'}</div>
   </div>
 </div>
 <style>
@@ -73,10 +73,34 @@ const count = recovery ? 0 : 1;
   path { opacity: 0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   [data-checked] svg { stroke: var(--done); }
   [data-checked] path { opacity: 1; }
-  .action { display: grid; place-items: center; min-height: 2.4em; margin-top: .38em; border-radius: 2em; background: #6c93c615; color: #b9d3fa; font-weight: 650; }
-  [data-ready] .action, [data-recovery] .action, [data-rest] .action { background: var(--accent); color: #111820; }
-  [data-complete] .action { color: #a2d4b7; background: #74a68a18; }
+  .action {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 2.4em;
+    margin-top: .38em;
+    border-radius: 2em;
+    color: #111820;
+    background: var(--accent);
+    font-weight: 650;
+  }
   @media (prefers-reduced-motion: no-preference) {
+    .action { transition: background-color .14s; }
+    .action::after {
+      content: '';
+      position: absolute;
+      right: 18%;
+      width: 1em;
+      height: 1em;
+      border-radius: 50%;
+      background: #ffffffa6;
+      box-shadow: 0 0 0 .1em #ffffffdc, 0 0 0 .34em #16233538;
+      opacity: 0;
+      transform: scale(.65);
+      transition: opacity .12s, transform .18s ease-out;
+    }
+    [data-press] .action { background: #91b5e1; }
+    [data-press] .action::after { opacity: 1; transform: scale(1); }
     [data-checked] path, .workout:not([data-ready]) .progress i { transition: opacity .15s, transform .25s ease-out; }
     [data-ready] .body { animation: move .28s cubic-bezier(.2,.7,.3,1); }
     @keyframes move { from { opacity: .18; transform: translateX(6%); } }

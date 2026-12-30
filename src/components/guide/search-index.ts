@@ -53,7 +53,7 @@ export const results = [
   ])),
   entry(install.title, '설치 안내', '#install', install.keywords, [
     ...['앱 사용 가이드 다시 보기', '가이드 재생', '사용법 다시 보기'].map(text => ({
-      kind: 'alias' as const, text, section: '설정 › 사용 가이드', resultTitle: '앱 사용 가이드 다시 보기',
+      kind: 'alias' as const, text, anchor: 'install-guide', section: '설정 › 사용 가이드', resultTitle: '앱 사용 가이드 다시 보기',
     })),
   ]),
 ];

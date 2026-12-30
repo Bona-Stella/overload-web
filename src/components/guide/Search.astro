@@ -87,7 +87,7 @@ const suggestions = relatedSearch.flatMap(({ query, links }) => links.map(([id, 
       }
       link.hidden = !best;
       if (!best) continue;
-      link.setAttribute('href', best.anchor ? href + '#' + best.anchor : href);
+      link.setAttribute('href', best.anchor ? href.split('#')[0] + '#' + best.anchor : href);
       const detail = best.section ? ' · ' + best.section : '';
       label.textContent = baseLabel + detail;
       title.textContent = best.resultTitle ?? baseTitle;
