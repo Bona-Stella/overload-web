@@ -1,0 +1,7 @@
+# Import inside the dedicated WEB HTTPS site only after public access approval.
+# The WEB image supplies CSP, cache policy and compression.
+reverse_proxy overload-web:8080 {
+	header_up -Cookie
+	header_up -Authorization
+	header_down -Set-Cookie
+}

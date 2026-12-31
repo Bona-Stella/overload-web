@@ -1,0 +1,15 @@
+# HOMELAB registration example. No public port or PWA/backend connection.
+services:
+  overload-web:
+    image: ${OVERLOAD_WEB_IMAGE:?set approved GHCR image with digest}
+    platform: linux/amd64
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [proxy_net]
+
+networks:
+  proxy_net:
+    external: true
