@@ -1,6 +1,8 @@
 ---
 import Document from '../layouts/Document.astro';
+import { appHref } from '../config/site';
 ---
 <Document title="이용약관" description="OVERLOAD 서비스 이용약관" noindex>
-  <p>이용약관은 공식 내용이 확정되면 이 페이지에서 안내합니다.</p>
+  <p>앱에서 로그인 없이 이용약관을 볼 수 있어요.</p>
+  {appHref && <a href={new URL('/terms', appHref)}>이용약관 보기</a>}
 </Document>

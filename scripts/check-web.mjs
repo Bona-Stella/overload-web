@@ -20,7 +20,7 @@ for (const entry of readdirSync('dist', { recursive: true, withFileTypes: true }
   if (route.startsWith('/_astro/')) {
     assert(/\.[\w-]{8}\.(css|js)$/.test(route), 'Unexpected immutable path ' + route);
   } else if (!route.endsWith('/')) {
-    assert(/^(brand\/[\w.-]+\.(svg|png)|fonts\/[\w.-]+\.woff2|licenses\/[\w.-]+\.txt|favicon\.ico)$/.test(name), name);
+    assert(/^(brand\/[\w.-]+\.(svg|png)|fonts\/[\w.-]+\.woff2|licenses\/[\w.-]+\.txt|favicon\.ico|robots\.txt|sitemap\.xml)$/.test(name), name);
   }
   if (!route.endsWith('/')) continue;
   pages.push(route);
@@ -39,6 +39,43 @@ assert.equal(pages.length, 24, 'Review the page inventory when routes change');
 for (const route of ['/', '/guide/', '/guide/demo/', '/guide/workout/finish/', '/privacy/', '/terms/', '/licenses/']) {
   assert(files.has(route), route);
 }
+
+const web = 'https://overload.comma.my';
+const app = files.get('/').toString().match(/<a href="(https:[^"]+)" data-app-link/)?.[1];
+assert(app, 'Missing app link');
+const legal = ['/terms/', '/privacy/'];
+const icon = files.get('/brand/icon-512.png');
+assert(icon && icon.readUInt32BE(16) === 512 && icon.readUInt32BE(20) === 512);
+const indexed = [];
+for (const route of pages) {
+  const html = files.get(route).toString();
+  const head = html.split('</head>')[0];
+  const og = new Map([...head.matchAll(/<meta property="og:([^"]+)" content="([^"]*)"/g)]
+    .map(([, key, value]) => [key, value]));
+  assert.equal(og.get('url'), web + route, route);
+  assert.equal(og.get('image'), web + '/brand/icon-512.png', route);
+  assert.equal(og.get('image:width'), '512', route);
+  assert.equal(og.get('image:height'), '512', route);
+  assert(og.get('image:alt')?.trim(), route);
+  const footer = html.split('<footer')[1];
+  for (const path of legal) assert(footer.includes('href="' + path + '"'), route);
+  const noindex = head.includes('<meta name="robots" content="noindex"');
+  assert.equal(noindex, legal.includes(route), route);
+  if (noindex) {
+    const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    const target = new URL(route.slice(0, -1), app).href;
+    assert(article?.includes('href="' + target + '"'), target);
+    if (route === '/privacy/') assert.match(article, /Cloudflare/);
+  } else {
+    assert(head.includes('<link rel="canonical" href="' + web + route + '"'), route);
+    indexed.push(web + route);
+  }
+}
+const xml = files.get('/sitemap.xml').toString();
+assert(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert.deepEqual(locations.sort(), indexed.sort(), 'Sitemap must match indexable pages');
+assert.equal(files.get('/robots.txt').toString().trim(), 'User-agent: *\nAllow: /\nSitemap: ' + web + '/sitemap.xml');
 
 // Only print a candidate. Changes to executable code and its allowlist need review together.
 for (const tag of ['script', 'style']) {

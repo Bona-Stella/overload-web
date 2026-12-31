@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
+  site: 'https://overload.comma.my',
   output: 'static',
   trailingSlash: 'ignore',
   server: { host: '127.0.0.1', port: 4321 },
