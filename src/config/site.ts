@@ -6,8 +6,8 @@ export const site: {
   contactEmail: `${string}@${string}` | null;
 } = {
   name: 'OVERLOAD',
-  appUrl: null,
-  appLinksEnabled: false,
+  appUrl: 'https://app.overload.comma.my',
+  appLinksEnabled: true,
   contactEmail: null,
 };
 
