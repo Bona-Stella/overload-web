@@ -38,6 +38,10 @@ npm run dev
 
 페이지는 디렉터리별 `index.html`로 생성됩니다. 내부 링크는 `/guide/`처럼 끝에 슬래시를 씁니다. Astro 개발·검수 환경에서는 슬래시 없이도 접근할 수 있습니다. 운영 호스트를 정할 때 디렉터리 인덱스와 주소 정규화를 확인합니다.
 
+## 배포 준비
+
+[WEB 배포 안내](docs/deployment.md)에 정적 이미지 빌드, CSP 확인, 격리 검증, HOMELAB 등록과 원복 기준을 정리했습니다. [WEB CI](.github/workflows/web.yml)는 PR과 main에서 검증합니다. 이미지 게시는 보호된 main에서만 별도 수동 선택으로 진행합니다. 운영 배포와 DNS 변경은 포함하지 않습니다.
+
 ### 가이드와 상세 콘텐츠
 
 가이드 메인과 탐색은 `src/pages/guide.astro`와 `src/components/guide/`에서 관리합니다. 전체 팁은 `catalog.md` 순서를 따릅니다. 대표 카드의 순서와 시연은 `Featured.astro`의 `demos`에서 정하고 제목과 `caption`은 같은 ID의 팁에서 가져옵니다. 팁의 `topic`은 관련 주제의 고유 ID를 가리킵니다. 검색은 같은 데이터에서 생성한 링크를 브라우저에서 필터링합니다. 설치 링크의 `#install` 식별자와 `install.md`의 기기별 구역을 유지합니다.
