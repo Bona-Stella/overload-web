@@ -89,7 +89,7 @@ const suggestions = relatedSearch.flatMap(({ query, links }) => links.map(([id, 
       if (!best) continue;
       link.setAttribute('href', best.anchor ? href.split('#')[0] + '#' + best.anchor : href);
       const detail = best.section ? ' · ' + best.section : '';
-      label.textContent = baseLabel + detail;
+      label.textContent = best.resultLabel ?? baseLabel + detail;
       title.textContent = best.resultTitle ?? baseTitle;
       question.textContent = best.kind === 'question' ? best.text : '';
       matches.push({ link, rank });
